@@ -1,0 +1,546 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW animus and elements",
+  ".type": "module",
+  ".description": "Animus pool and Elemental Flux active element. The pool is one per actor, in the animusPoints actor flag, for actors with an Initiator whose animus source is Mystic (start 1 + that Initiator's modifier, minimum 1) or Tap Animus (start 1). It is set to the start at the actor's first turn in combat, gains 1 at each later turn start and 1 at the end of a round in which the actor initiated a maneuver, and is cleared when the combat is deleted (the encounter hooks call these). Augmentation limits come from the maneuver's animus fields: minPoints, and maxPoints as a formula with @animusCap (1 + 1 per 7 initiator levels) and @animusPool, never above the pool. The active element is per Initiator; Active Element damage types resolve to its energy type (air electric, earth acid, fire fire, water cold), and the active element's line in a maneuver description is marked for the card.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Animus/main.mjs",
+  ".sourceHash": "3cbf2a9e0899f30b1cee30e0e86a42b7feb70b6de01dc1c729b4a645db6078fd",
+  ".imports": [
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "ITEM_TYPE",
+          "imported": "ITEM_TYPE"
+        },
+        {
+          "local": "MANEUVER_LEVELS",
+          "imported": "MANEUVER_LEVELS"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "styles/merritt-pow.css"
+  ],
+  "ELEMENT_ENERGY": {
+    ".name": "ELEMENT_ENERGY",
+    ".type": "constant",
+    ".description": "Energy damage type ID of each element: air electric, earth acid, fire fire, water cold.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "internal",
+    ".exported": true,
+    ".valueType": "object"
+  },
+  "ACTIVE_ELEMENT_TYPE": {
+    ".name": "ACTIVE_ELEMENT_TYPE",
+    ".type": "constant",
+    ".description": "Damage type placeholder resolved to the active element's energy type.",
+    ".descriptionSource": "reviewed",
+    ".line": 4,
+    ".access": "internal",
+    ".exported": true,
+    ".valueType": "string"
+  },
+  "ELEMENTAL_FLUX": {
+    ".name": "ELEMENTAL_FLUX",
+    ".type": "constant",
+    ".description": "Discipline ID of Elemental Flux, whose maneuvers use the active element.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "internal",
+    ".exported": true,
+    ".valueType": "string"
+  },
+  "POINTS_FLAG": {
+    ".name": "POINTS_FLAG",
+    ".type": "constant",
+    ".description": "Actor flag key holding the animus pool.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "INITIATED_FLAG": {
+    ".name": "INITIATED_FLAG",
+    ".type": "constant",
+    ".description": "Actor flag key holding the combat ID and round of the actor's last initiation.",
+    ".descriptionSource": "reviewed",
+    ".line": 11,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "ACTIVE_ELEMENT_CLASS": {
+    ".name": "ACTIVE_ELEMENT_CLASS",
+    ".type": "constant",
+    ".description": "CSS class marking the active element's description line.",
+    ".descriptionSource": "reviewed",
+    ".line": 12,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "initiatorsOf": {
+    ".name": "initiatorsOf",
+    ".type": "function",
+    ".description": "The actor's Initiator Items.",
+    ".descriptionSource": "reviewed",
+    ".line": 14,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "Item[]",
+      ".description": "Initiator Items."
+    }
+  },
+  "animusStart": {
+    ".name": "animusStart",
+    ".type": "function",
+    ".description": "Pool size at the first turn: the highest of 1 + modifier (minimum 1) for Mystic Initiators and 1 for Tap Animus Initiators; null when no Initiator has an animus source.",
+    ".descriptionSource": "reviewed",
+    ".line": 25,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "number|null",
+      ".description": "Start, or null."
+    }
+  },
+  "hasAnimus": {
+    ".name": "hasAnimus",
+    ".type": "function",
+    ".description": "Whether the actor has an animus source.",
+    ".descriptionSource": "reviewed",
+    ".line": 37,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True with a source."
+    }
+  },
+  "animusPoints": {
+    ".name": "animusPoints",
+    ".type": "function",
+    ".description": "Current pool, 0 when unset.",
+    ".descriptionSource": "reviewed",
+    ".line": 41,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Points."
+    }
+  },
+  "setAnimusPoints": {
+    ".name": "setAnimusPoints",
+    ".type": "function",
+    ".description": "Sets the pool, floored and at least 0.",
+    ".descriptionSource": "reviewed",
+    ".line": 45,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "points",
+        ".type": "number",
+        ".description": "Points."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Actor>",
+      ".description": "Update result."
+    }
+  },
+  "clearAnimus": {
+    ".name": "clearAnimus",
+    ".type": "function",
+    ".description": "Removes the pool flag when set.",
+    ".descriptionSource": "reviewed",
+    ".line": 53,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Actor>|null",
+      ".description": "Update result, or null."
+    }
+  },
+  "gainTurnAnimus": {
+    ".name": "gainTurnAnimus",
+    ".type": "function",
+    ".description": "Turn-start gain: sets the pool to the start on the first turn, otherwise adds 1; nothing without a source.",
+    ".descriptionSource": "reviewed",
+    ".line": 57,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "first",
+        ".type": "boolean",
+        ".description": "First turn of the combat."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Actor>|null",
+      ".description": "Update result, or null."
+    }
+  },
+  "animusCap": {
+    ".name": "animusCap",
+    ".type": "function",
+    ".description": "Elemental Flux augmentation cap: 1 + 1 per 7 initiator levels.",
+    ".descriptionSource": "reviewed",
+    ".line": 63,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Cap."
+    }
+  },
+  "combatOf": {
+    ".name": "combatOf",
+    ".type": "function",
+    ".description": "A started combat that has the actor as a combatant.",
+    ".descriptionSource": "reviewed",
+    ".line": 67,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "Combat|null",
+      ".description": "Combat, or null."
+    }
+  },
+  "recordInitiation": {
+    ".name": "recordInitiation",
+    ".type": "function",
+    ".description": "Announces an initiated maneuver and records the round for actors with animus.",
+    ".descriptionSource": "reviewed",
+    ".line": 71,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "maneuver",
+        ".type": "ItemPF",
+        ".description": "Initiated maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Actor>|null",
+      ".description": "Update result, or null."
+    }
+  },
+  "initiatedIn": {
+    ".name": "initiatedIn",
+    ".type": "function",
+    ".description": "Whether the actor's last initiation was in the combat and round.",
+    ".descriptionSource": "reviewed",
+    ".line": 79,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "combat",
+        ".type": "Combat",
+        ".description": "Combat."
+      },
+      {
+        ".name": "round",
+        ".type": "number",
+        ".description": "Round."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when it was."
+    }
+  },
+  "augmentLimits": {
+    ".name": "augmentLimits",
+    ".type": "function",
+    ".description": "Points a maneuver's augmentation allows: min (minPoints, at least 1) and max (maxPoints rolled with @animusCap and @animusPool, never above the pool), with the pool; null when the maneuver has no maxPoints or the actor no animus source.",
+    ".descriptionSource": "reviewed",
+    ".line": 84,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "object|null",
+      ".description": "{min, max, pool}, or null."
+    }
+  },
+  "augmentFormula": {
+    ".name": "augmentFormula",
+    ".type": "function",
+    ".description": "Total of an augmentation formula rolled with @animus set to the points; 0 without formula or points.",
+    ".descriptionSource": "reviewed",
+    ".line": 94,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "formula",
+        ".type": "string",
+        ".description": "Formula."
+      },
+      {
+        ".name": "points",
+        ".type": "number",
+        ".description": "Points spent."
+      },
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Total."
+    }
+  },
+  "activeElement": {
+    ".name": "activeElement",
+    ".type": "function",
+    ".description": "Active element of an Initiator, or of a maneuver's Initiator; blank when none.",
+    ".descriptionSource": "reviewed",
+    ".line": 99,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Initiator or maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Element ID or blank."
+    }
+  },
+  "usesElements": {
+    ".name": "usesElements",
+    ".type": "function",
+    ".description": "Whether the Initiator knows an Elemental Flux maneuver (known or stance lists).",
+    ".descriptionSource": "reviewed",
+    ".line": 104,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "maneuverType",
+        ".type": "string",
+        ".description": "Maneuver Item type."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when it does."
+    }
+  },
+  "resolveDamageTypes": {
+    ".name": "resolveDamageTypes",
+    ".type": "function",
+    ".description": "Damage types with Active Element replaced by the maneuver's active element energy type (dropped when none is chosen); untyped when empty.",
+    ".descriptionSource": "reviewed",
+    ".line": 113,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "types",
+        ".type": "Iterable<string>",
+        ".description": "Damage type IDs."
+      },
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "string[]",
+      ".description": "Damage type IDs."
+    }
+  },
+  "markElementLines": {
+    ".name": "markElementLines",
+    ".type": "function",
+    ".description": "Adds the active element class to list items and paragraphs whose leading bold label is the element's name.",
+    ".descriptionSource": "reviewed",
+    ".line": 122,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "container",
+        ".type": "HTMLElement",
+        ".description": "Description container."
+      },
+      {
+        ".name": "element",
+        ".type": "string",
+        ".description": "Element ID."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "INITIATED_HOOK": {
+    ".name": "INITIATED_HOOK",
+    ".type": "constant",
+    ".description": "Hook called with a maneuver once it is initiated.",
+    ".descriptionSource": "reviewed",
+    ".line": 10,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "EXTRA_POINTS_PREFIX": {
+    ".name": "EXTRA_POINTS_PREFIX",
+    ".type": "constant",
+    ".description": "Prefix of action config keys holding animus a feature adds to an initiation.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "extraAnimus": {
+    ".name": "extraAnimus",
+    ".type": "function",
+    ".description": "Animus added by features to an initiation.",
+    ".descriptionSource": "reviewed",
+    ".line": 49,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "config",
+        ".type": "object",
+        ".description": "Action config."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Points."
+    }
+  },
+  "FEAT_SOURCE_FLAG": {
+    ".name": "FEAT_SOURCE_FLAG",
+    ".type": "constant",
+    ".description": "Flag key marking a feat that gives an animus pool.",
+    ".descriptionSource": "reviewed",
+    ".line": 8,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "FEAT_START_FLAG": {
+    ".name": "FEAT_START_FLAG",
+    ".type": "constant",
+    ".description": "Flag on a feature with the formula of the animus pool's start.",
+    ".descriptionSource": "reviewed",
+    ".line": 9,
+    ".access": "module"
+  },
+  "featStart": {
+    ".name": "featStart",
+    ".type": "function",
+    ".description": "Start of the pool given by features with their own formula.",
+    ".descriptionSource": "reviewed",
+    ".line": 18,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor|null",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "number|null",
+      ".description": "Highest result, at least 1; null without such a feature."
+    }
+  }
+}

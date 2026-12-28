@@ -1,0 +1,785 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW actor tab",
+  ".type": "module",
+  ".description": "Maneuvers tab on pf1 character and NPC sheets, one sub-tab per Initiator Item. pf1 edit mode sets up the character: known maneuvers by level with readied and chosen-to-be-granted checkboxes and a Restore control on expended ones, stances, create, edit, delete, learn, drop and pf1's browse control on each section header, which opens the Maneuvers compendium browser with that section's filters. Play mode shows only what can be acted on: the readied maneuvers with pf1's attack, damage and range columns, with Use enabled only when the maneuver can be used and expended or not-granted ones shown disabled (not chosen out of combat, not yet granted in combat), and the known stances with Enter stance. The R checkbox is disabled for an unreadied maneuver whose prerequisite is not met, with the reason as its tooltip. Each Initiator sub-tab shows the actor's Animus pool with -1/+1 controls when the actor has an animus source, and an Active Element select when the Initiator knows an Elemental Flux maneuver, in edit and play mode.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/ActorTab/main.mjs",
+  ".sourceHash": "e3358f84d712933d8a34138bbb5d028f9fae46c99fc32cc32db1b2dc7b0781d0",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "ALLOW_ZERO_LEVEL_MANEUVERS",
+          "imported": "ALLOW_ZERO_LEVEL_MANEUVERS"
+        },
+        {
+          "local": "DISCIPLINES",
+          "imported": "DISCIPLINES"
+        },
+        {
+          "local": "USE_STANCES",
+          "imported": "USE_STANCES"
+        },
+        {
+          "local": "setting",
+          "imported": "setting"
+        }
+      ]
+    },
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "ELEMENTS",
+          "imported": "ELEMENTS"
+        },
+        {
+          "local": "ITEM_TYPE",
+          "imported": "ITEM_TYPE"
+        },
+        {
+          "local": "MANEUVER_LEVELS",
+          "imported": "MANEUVER_LEVELS"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        },
+        {
+          "local": "addManeuver",
+          "imported": "addManeuver"
+        },
+        {
+          "local": "maneuverPath",
+          "imported": "maneuverPath"
+        },
+        {
+          "local": "unreadyUpdate",
+          "imported": "unreadyUpdate"
+        }
+      ]
+    },
+    {
+      ".from": "../Animus/main.mjs",
+      ".names": [
+        {
+          "local": "animusPoints",
+          "imported": "animusPoints"
+        },
+        {
+          "local": "hasAnimus",
+          "imported": "hasAnimus"
+        },
+        {
+          "local": "setAnimusPoints",
+          "imported": "setAnimusPoints"
+        },
+        {
+          "local": "usesElements",
+          "imported": "usesElements"
+        }
+      ]
+    },
+    {
+      ".from": "../Candle/illumination.mjs",
+      ".names": [
+        {
+          "local": "hasIllumination",
+          "imported": "hasIllumination"
+        },
+        {
+          "local": "illuminationPoints",
+          "imported": "illuminationPoints"
+        },
+        {
+          "local": "setIlluminationPoints",
+          "imported": "setIlluminationPoints"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverItems/data.mjs",
+      ".names": [
+        {
+          "local": "MANEUVER_TYPE",
+          "imported": "MANEUVER_TYPE"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverKinds/main.mjs",
+      ".names": [
+        {
+          "local": "maneuverKindLabel",
+          "imported": "maneuverKindLabel"
+        },
+        {
+          "local": "maneuverKinds",
+          "imported": "maneuverKinds"
+        }
+      ]
+    },
+    {
+      ".from": "../sheet-tab.mjs",
+      ".names": [
+        {
+          "local": "injectTab",
+          "imported": "injectTab"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverBrowser/main.mjs",
+      ".names": [
+        {
+          "local": "BROWSER_ID",
+          "imported": "BROWSER_ID"
+        },
+        {
+          "local": "browseFilters",
+          "imported": "browseFilters"
+        }
+      ]
+    },
+    {
+      ".from": "../Prerequisites/main.mjs",
+      ".names": [
+        {
+          "local": "knownCounts",
+          "imported": "knownCounts"
+        },
+        {
+          "local": "prerequisiteMessage",
+          "imported": "prerequisiteMessage"
+        },
+        {
+          "local": "prerequisiteStatus",
+          "imported": "prerequisiteStatus"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "templates/actor-tab.hbs",
+    "styles/merritt-pow.css",
+    "lang/en.json"
+  ],
+  "TAB_ID": {
+    ".name": "TAB_ID",
+    ".type": "constant",
+    ".description": "Tab ID of the Maneuvers tab, also used as its part ID for pf1's expanded item summaries.",
+    ".valueType": "string",
+    ".initialExpression": "`${MODULE_ID}-maneuvers`",
+    ".line": 11,
+    ".access": "module"
+  },
+  "INITIATOR_GROUP": {
+    ".name": "INITIATOR_GROUP",
+    ".type": "constant",
+    ".description": "Tab group of the per-Initiator sub-tabs.",
+    ".valueType": "string",
+    ".initialExpression": "`${MODULE_ID}-initiators`",
+    ".line": 12,
+    ".access": "module"
+  },
+  "TEMPLATE": {
+    ".name": "TEMPLATE",
+    ".type": "constant",
+    ".description": "Path of the tab's template.",
+    ".valueType": "string",
+    ".initialExpression": "`modules/${MODULE_ID}/templates/actor-tab.hbs`",
+    ".line": 13,
+    ".access": "module"
+  },
+  "registerActorTab": {
+    ".name": "registerActorTab",
+    ".type": "function",
+    ".description": "Registers render hooks for pf1 character and NPC sheets that add the tab.",
+    ".descriptionSource": "reviewed",
+    ".line": 15,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "Hooks.on"
+    ],
+    ".effects": [
+      "Registers renderCharacterSheetPF and renderNPCSheetPF hooks."
+    ]
+  },
+  "sheetModes": {
+    ".name": "sheetModes",
+    ".type": "function",
+    ".description": "Returns editable (editable and not fragile), edit (editable and in pf1 edit mode) and play (editable and in pf1 play mode).",
+    ".descriptionSource": "reviewed",
+    ".line": 20,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ActorSheetPF",
+        ".description": "pf1 actor sheet."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "{editable, edit, play}."
+    }
+  },
+  "countLevels": {
+    ".name": "countLevels",
+    ".type": "function",
+    ".description": "Counts the entries of a per-level list group across maneuver levels 0-9.",
+    ".descriptionSource": "reviewed",
+    ".line": 25,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "lists",
+        ".type": "object",
+        ".description": "Lists keyed by maneuver level."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Entry count."
+    }
+  },
+  "kindLabel": {
+    ".name": "kindLabel",
+    ".type": "function",
+    ".description": "Localized label of a maneuver's subType from the type registry.",
+    ".descriptionSource": "reviewed",
+    ".line": 29,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Maneuver Item."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Label."
+    },
+    ".calls": [
+      "game.i18n.localize"
+    ]
+  },
+  "prerequisiteEntry": {
+    ".name": "prerequisiteEntry",
+    ".type": "function",
+    ".description": "Row fields for a maneuver's prerequisite: valid, and prerequisiteNote, the reason when it is not met (blank when met).",
+    ".descriptionSource": "reviewed",
+    ".line": 33,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Maneuver Item."
+      },
+      {
+        ".name": "tally",
+        ".type": "object",
+        ".description": "knownCounts result."
+      }
+    ],
+    ".return": {
+      ".type": "{valid: boolean, prerequisiteNote: string}",
+      ".description": "Row fields."
+    },
+    ".calls": [
+      "prerequisiteStatus",
+      "prerequisiteMessage"
+    ]
+  },
+  "maneuverEntry": {
+    ".name": "maneuverEntry",
+    ".type": "function",
+    ".description": "Builds one maneuver row: ID, name, image, level, kind label, discipline name (the stored ID when it is not in the Disciplines setting), DC, whether it is a stance, readied, expended, granted, chosen and active-stance state, whether it can be used (InitiatorData#canUse), and pf1's default action, attack summary and whether it has attack, damage and range, from the sheet's _prepareItem. Also valid and prerequisiteNote (prerequisiteEntry).",
+    ".descriptionSource": "reviewed",
+    ".line": 38,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Maneuver Item."
+      },
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "states",
+        ".type": "object",
+        ".description": "{readied, expended, granted, chosen} sets of embedded IDs and activeStance."
+      },
+      {
+        ".name": "disciplines",
+        ".type": "Map",
+        ".description": "Discipline ID to name."
+      },
+      {
+        ".name": "prepareItem",
+        ".type": "function",
+        ".description": "The sheet class's _prepareItem, given an Item."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Row data."
+    },
+    ".calls": [
+      "prepareItem",
+      "kindLabel",
+      "maneuverDC",
+      "InitiatorData#canInitiate",
+      "prerequisiteEntry"
+    ]
+  },
+  "initiatorContext": {
+    ".name": "initiatorContext",
+    ".type": "function",
+    ".description": "Builds one Initiator's sub-tab: ID, name, calculated level and modifier, initiating ability label, highest reachable maneuver level (half the initiator level rounded up, 1 to 9), known, readied, stances, chosen counts against the calculated maximums, the granted count (readied maneuvers in InitiatorData#grantedIds), whether the Initiator uses granted maneuvers, known maneuvers by level (levels with entries plus every level from 1, or 0 when Allow 0 Level Maneuvers is on, to the reachable level), the readied maneuvers sorted by level and name, stances when Use Stances is on, and the unassigned maneuvers. Each level also carries browse, the data-filters for that level (and strike, boost and counter when Use Stances is on) and the Initiator's available disciplines; browseStances carries stance, levels 0 to the reachable level and the disciplines. With Use Stances off, stance maneuvers are left out of every list. The states passed to each row carry the actor's known-maneuver tally. It adds animus ({points}, or null without an animus source) and element ({value, choices}, or null when the Initiator knows no Elemental Flux maneuver).",
+    ".descriptionSource": "reviewed",
+    ".line": 64,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Sheet actor."
+      },
+      {
+        ".name": "disciplines",
+        ".type": "Map",
+        ".description": "Discipline ID to name."
+      },
+      {
+        ".name": "useStances",
+        ".type": "boolean",
+        ".description": "Use Stances setting."
+      },
+      {
+        ".name": "unassigned",
+        ".type": "Item[]",
+        ".description": "Maneuver Items on the actor in no known or stances list of any Initiator."
+      },
+      {
+        ".name": "prepareItem",
+        ".type": "function",
+        ".description": "The sheet class's _prepareItem, given an Item."
+      },
+      {
+        ".name": "tally",
+        ".type": "object",
+        ".description": "knownCounts result for the actor."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Sub-tab data."
+    },
+    ".calls": [
+      "browseFilters"
+    ]
+  },
+  "owningIds": {
+    ".name": "owningIds",
+    ".type": "function",
+    ".description": "Embedded IDs in all known and stances lists of an Initiator.",
+    ".descriptionSource": "reviewed",
+    ".line": 124,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      }
+    ],
+    ".return": {
+      ".type": "string[]",
+      ".description": "IDs."
+    }
+  },
+  "actorTabContext": {
+    ".name": "actorTabContext",
+    ".type": "function",
+    ".description": "Returns null when the actor has no Initiator Items, so the tab is not shown. Otherwise the sheet modes, Use Stances setting, part ID, sub-tab group and one sub-tab per Initiator, with the sub-tab in the sheet's tab group, or the first, marked active. Adds browseCategory, the Maneuvers browser ID. With Use Stances off, stance maneuvers are left out of the unassigned list. Counts the actor's known maneuvers once (knownCounts) for every Initiator's rows.",
+    ".descriptionSource": "reviewed",
+    ".line": 129,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ActorSheetPF",
+        ".description": "pf1 actor sheet."
+      }
+    ],
+    ".return": {
+      ".type": "object|null",
+      ".description": "Template data."
+    },
+    ".calls": [
+      "setting",
+      "ActorSheetPF._prepareItem",
+      "initiatorContext",
+      "knownCounts"
+    ]
+  },
+  "injectActorTab": {
+    ".name": "injectActorTab",
+    ".type": "function",
+    ".description": "Adds, updates or removes the Maneuvers tab through injectTab, placing its link after Spells, or after Skills when the sheet has no Spells tab.",
+    ".descriptionSource": "reviewed",
+    ".line": 145,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ActorSheetPF",
+        ".description": "pf1 actor sheet."
+      },
+      {
+        ".name": "element",
+        ".type": "HTMLElement",
+        ".description": "Sheet element."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Completion."
+    },
+    ".calls": [
+      "injectTab"
+    ]
+  },
+  "warnIfFull": {
+    ".name": "warnIfFull",
+    ".type": "function",
+    ".description": "Warns when the known or stances count of the path's list group is already at or over its calculated maximum.",
+    ".descriptionSource": "reviewed",
+    ".line": 156,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "path",
+        ".type": "string",
+        ".description": "Known or stances list path."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "ui.notifications.warn"
+    ]
+  },
+  "learn": {
+    ".name": "learn",
+    ".type": "function",
+    ".description": "Adds a maneuver to the Initiator's known or stances list for its kind and level through addManeuver, warning first when the list group is full. Learning over the maximum is allowed. Refuses with the NoStances warning and returns null when the maneuver has no owning path (a stance with Use Stances off). Refuses with the PrerequisiteNotMet warning and returns null when prerequisiteStatus, counted from the Initiator actor's known maneuvers, is not met.",
+    ".descriptionSource": "reviewed",
+    ".line": 164,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Maneuver Item."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<string|null>",
+      ".description": "Embedded ID, or null."
+    },
+    ".calls": [
+      "addManeuver",
+      "warnIfFull"
+    ]
+  },
+  "setReadied": {
+    ".name": "setReadied",
+    ".type": "function",
+    ".description": "Readies or unreadies a maneuver (the 10-minute readying, done in edit mode). Unreadying removes the ID from the readied, expended, granted and chosen lists (unreadyUpdate). Readying is refused with a warning and returns null when the readied list is at its calculated maximum, or when the maneuver's prerequisite is not met (prerequisiteStatus, prerequisiteMessage).",
+    ".descriptionSource": "reviewed",
+    ".line": 180,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "id",
+        ".type": "string",
+        ".description": "Embedded maneuver Item ID."
+      },
+      {
+        ".name": "on",
+        ".type": "boolean",
+        ".description": "Ready when true."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Item>|null",
+      ".description": "The update, or null when refused."
+    },
+    ".calls": [
+      "Item#update",
+      "ui.notifications.warn",
+      "unreadyUpdate",
+      "prerequisiteStatus",
+      "prerequisiteMessage"
+    ]
+  },
+  "setChosen": {
+    ".name": "setChosen",
+    ".type": "function",
+    ".description": "Adds a readied maneuver to, or removes it from, maneuvers.granted.initial: the maneuvers chosen to be granted at the start of an encounter. Adding returns null without a change when the maneuver is not readied, and is refused with a warning when the chosen list is at the calculated granted.initial maximum.",
+    ".descriptionSource": "reviewed",
+    ".line": 197,
+    ".access": "module",
+    ".calls": [
+      "Item#update",
+      "ui.notifications.warn"
+    ],
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "id",
+        ".type": "string",
+        ".description": "Embedded maneuver Item ID."
+      },
+      {
+        ".name": "on",
+        ".type": "boolean",
+        ".description": "Choose when true."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Item>|null",
+      ".description": "The update, or null when refused."
+    }
+  },
+  "restoreManeuver": {
+    ".name": "restoreManeuver",
+    ".type": "function",
+    ".description": "Edit-mode correction for an accidental expend: removes only this ID from maneuvers.expended, leaving readied, granted and chosen unchanged. Returns null when it is not expended.",
+    ".descriptionSource": "reviewed",
+    ".line": 210,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "id",
+        ".type": "string",
+        ".description": "Embedded maneuver Item ID."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Item>|null",
+      ".description": "The update, or null."
+    },
+    ".calls": [
+      "Item#update"
+    ]
+  },
+  "createManeuver": {
+    ".name": "createManeuver",
+    ".type": "function",
+    ".description": "Creates a Maneuver Item on the actor with the level and kind, learns it and opens its sheet.",
+    ".descriptionSource": "reviewed",
+    ".line": 216,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "level",
+        ".type": "number",
+        ".description": "Maneuver level."
+      },
+      {
+        ".name": "kind",
+        ".type": "string",
+        ".description": "subType."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Completion."
+    },
+    ".calls": [
+      "Actor#createEmbeddedDocuments",
+      "learn"
+    ]
+  },
+  "onAction": {
+    ".name": "onAction",
+    ".type": "function",
+    ".description": "Runs a data-pow-action control for the Initiator of its sub-tab: ready and choose checkboxes (unchecked again when refused), stance and use (both Item#use with the event and the sheet's active token, which ManeuverData#use handles), restore (edit mode, undoes an expend), learn, create and editInitiator. element sets the Initiator's active element from the select; animus adds the control's delta to the actor's pool.",
+    ".descriptionSource": "reviewed",
+    ".line": 225,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ActorSheetPF",
+        ".description": "pf1 actor sheet."
+      },
+      {
+        ".name": "event",
+        ".type": "Event",
+        ".description": "Click or change event."
+      },
+      {
+        ".name": "target",
+        ".type": "HTMLElement",
+        ".description": "Control."
+      }
+    ],
+    ".return": {
+      ".type": "unknown",
+      ".description": "Result of the action."
+    },
+    ".calls": [
+      "setReadied",
+      "setChosen",
+      "Item#use",
+      "restoreManeuver",
+      "learn",
+      "createManeuver"
+    ]
+  },
+  "onDrop": {
+    ".name": "onDrop",
+    ".type": "function",
+    ".description": "Drop on an Initiator sub-tab. When the sheet is editable and in edit mode and the dropped document is a Maneuver Item, learns it for that Initiator; warns for any other Item.",
+    ".descriptionSource": "reviewed",
+    ".line": 247,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ActorSheetPF",
+        ".description": "pf1 actor sheet."
+      },
+      {
+        ".name": "event",
+        ".type": "DragEvent",
+        ".description": "Drop event."
+      },
+      {
+        ".name": "zone",
+        ".type": "HTMLElement",
+        ".description": "Sub-tab section."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Completion."
+    },
+    ".calls": [
+      "TextEditor.getDragEventData",
+      "fromUuid",
+      "learn"
+    ]
+  },
+  "reopenSummaries": {
+    ".name": "reopenSummaries",
+    ".type": "function",
+    ".description": "Reopens pf1 inline item summaries recorded for this tab in the sheet's expanded item set after a render, and drops entries whose row is gone.",
+    ".descriptionSource": "reviewed",
+    ".line": 259,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ActorSheetPF",
+        ".description": "pf1 actor sheet."
+      },
+      {
+        ".name": "section",
+        ".type": "HTMLElement",
+        ".description": "Tab section."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "ActorSheetPF#_toggleItemSummary"
+    ]
+  },
+  "activateTab": {
+    ".name": "activateTab",
+    ".type": "function",
+    ".description": "Wires data-pow-action controls (disabled when the sheet is not editable), makes rows draggable with the Item's drag data, makes each Initiator sub-tab a drop target, and reopens summaries. Checkboxes and selects listen for change, other controls for click.",
+    ".descriptionSource": "reviewed",
+    ".line": 269,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ActorSheetPF",
+        ".description": "pf1 actor sheet."
+      },
+      {
+        ".name": "section",
+        ".type": "HTMLElement",
+        ".description": "Tab section."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "onAction",
+      "onDrop",
+      "reopenSummaries"
+    ]
+  }
+}

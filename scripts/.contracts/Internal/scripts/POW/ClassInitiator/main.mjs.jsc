@@ -1,0 +1,408 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW class initiator",
+  ".type": "module",
+  ".description": "Gives an initiator class an Initiator Item when it is added to an actor: base classes get their own, prestige classes link to one the actor has.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/ClassInitiator/main.mjs",
+  ".sourceHash": "a96c16bf096dc22e1d0636e125af11ccf1701bc805b06c885141d44549cfa72b",
+  ".imports": [
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "ARCHETYPE_TYPE",
+          "imported": "ARCHETYPE_TYPE"
+        },
+        {
+          "local": "CLASS_FLAG",
+          "imported": "CLASS_FLAG"
+        },
+        {
+          "local": "ITEM_TYPE",
+          "imported": "ITEM_TYPE"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        },
+        {
+          "local": "classArchetypes",
+          "imported": "classArchetypes"
+        },
+        {
+          "local": "classFlag",
+          "imported": "classFlag"
+        },
+        {
+          "local": "losesInitiating",
+          "imported": "losesInitiating"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/InitiatorItems/data.mjs",
+    "scripts/POW/ClassTab/main.mjs",
+    "lang/en.json"
+  ],
+  "PRESTIGE": {
+    ".name": "PRESTIGE",
+    ".type": "constant",
+    ".description": "Class subtype that links to an existing Initiator.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "registerClassInitiator": {
+    ".name": "registerClassInitiator",
+    ".type": "function",
+    ".description": "Registers the createItem hook.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "Hooks.on"
+    ],
+    ".effects": [
+      "Registers a createItem hook."
+    ]
+  },
+  "initiatorsOf": {
+    ".name": "initiatorsOf",
+    ".type": "function",
+    ".description": "Initiator Items of an actor.",
+    ".descriptionSource": "reviewed",
+    ".line": 11,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "ActorPF",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "ItemPF[]",
+      ".description": "Initiator Items."
+    }
+  },
+  "hasNumbers": {
+    ".name": "hasNumbers",
+    ".type": "function",
+    ".description": "Whether a level has any count filled in, zero included.",
+    ".descriptionSource": "reviewed",
+    ".line": 15,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "maneuvers",
+        ".type": "object",
+        ".description": "Maneuver changes of one class level."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "A count is not zero."
+    }
+  },
+  "isInitiatorClass": {
+    ".name": "isInitiatorClass",
+    ".type": "function",
+    ".description": "Whether a class has an initiating ability, disciplines or maneuver counts.",
+    ".descriptionSource": "reviewed",
+    ".line": 19,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "cls",
+        ".type": "ItemPF",
+        ".description": "Class item."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "It is an initiator class."
+    },
+    ".calls": [
+      "classFlag",
+      "hasNumbers"
+    ]
+  },
+  "createInitiator": {
+    ".name": "createInitiator",
+    ".type": "function",
+    ".description": "Creates an Initiator with the class's name, image, ability, maneuver access and animus source, and links the class to it.",
+    ".descriptionSource": "reviewed",
+    ".line": 35,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "cls",
+        ".type": "ItemPF",
+        ".description": "Class item."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<ItemPF|null>",
+      ".description": "Initiator, or null without an actor."
+    },
+    ".effects": [
+      "Creates an Item on the actor.",
+      "Sets the class's link flag."
+    ]
+  },
+  "linkInitiator": {
+    ".name": "linkInitiator",
+    ".type": "function",
+    ".description": "Links a class to an existing Initiator and gives it the class's animus pool.",
+    ".descriptionSource": "reviewed",
+    ".line": 49,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "cls",
+        ".type": "ItemPF",
+        ".description": "Class item."
+      },
+      {
+        ".name": "initiator",
+        ".type": "ItemPF",
+        ".description": "Initiator Item."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once linked."
+    },
+    ".effects": [
+      "Sets the class's link flag.",
+      "May update the Initiator's animus source."
+    ]
+  },
+  "askInitiator": {
+    ".name": "askInitiator",
+    ".type": "function",
+    ".description": "Asks which Initiator a class links to.",
+    ".descriptionSource": "reviewed",
+    ".line": 55,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "cls",
+        ".type": "ItemPF",
+        ".description": "Class item."
+      },
+      {
+        ".name": "initiators",
+        ".type": "ItemPF[]",
+        ".description": "Initiators to choose from."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<ItemPF|null>",
+      ".description": "Chosen Initiator, or null when closed."
+    }
+  },
+  "onCreateClass": {
+    ".name": "onCreateClass",
+    ".type": "function",
+    ".description": "Creates or links the Initiator of an initiator class added by this user. A class already linked to one of the actor's Initiators is left alone.",
+    ".descriptionSource": "reviewed",
+    ".line": 72,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "ItemPF",
+        ".description": "Created item."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Creation options."
+      },
+      {
+        ".name": "userId",
+        ".type": "string",
+        ".description": "User who created it."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<ItemPF|null|void>",
+      ".description": "Resolves once linked."
+    },
+    ".calls": [
+      "isInitiatorClass",
+      "createInitiator",
+      "askInitiator",
+      "linkInitiator"
+    ]
+  },
+  "archetypeClass": {
+    ".name": "archetypeClass",
+    ".type": "function",
+    ".description": "Class of an archetype that takes initiating away.",
+    ".descriptionSource": "reviewed",
+    ".line": 82,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Archetype."
+      },
+      {
+        ".name": "userId",
+        ".type": "string",
+        ".description": "User id."
+      }
+    ],
+    ".return": {
+      ".type": "Item|null",
+      ".description": "Class."
+    }
+  },
+  "isUnused": {
+    ".name": "isUnused",
+    ".type": "function",
+    ".description": "Whether an initiator knows no maneuvers and no other class uses it.",
+    ".descriptionSource": "reviewed",
+    ".line": 87,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator."
+      },
+      {
+        ".name": "cls",
+        ".type": "Item",
+        ".description": "Class."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when unused."
+    }
+  },
+  "onCreateArchetype": {
+    ".name": "onCreateArchetype",
+    ".type": "function",
+    ".description": "Removes the unused initiator when the archetype loses initiating, or creates one when the archetype gives initiating to a class without it.",
+    ".descriptionSource": "reviewed",
+    ".line": 93,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Archetype."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Options."
+      },
+      {
+        ".name": "userId",
+        ".type": "string",
+        ".description": "User id."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Deletes the initiator."
+    ]
+  },
+  "onDeleteArchetype": {
+    ".name": "onDeleteArchetype",
+    ".type": "function",
+    ".description": "Restores the initiator a lost archetype took, or removes the unused one the archetype gave.",
+    ".descriptionSource": "reviewed",
+    ".line": 104,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Archetype."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Options."
+      },
+      {
+        ".name": "userId",
+        ".type": "string",
+        ".description": "User id."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Creates an initiator."
+    ]
+  },
+  "givesInitiating": {
+    ".name": "givesInitiating",
+    ".type": "function",
+    ".description": "Whether an archetype of a class gives it initiating.",
+    ".descriptionSource": "reviewed",
+    ".line": 25,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "cls",
+        ".type": "Item",
+        ".description": "Class."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True with an archetype that sets a modifier or maneuver numbers."
+    }
+  },
+  "startingSettings": {
+    ".name": "startingSettings",
+    ".type": "function",
+    ".description": "Modifier, access and animus a new initiator starts with; the archetypes of the class override the class.",
+    ".descriptionSource": "reviewed",
+    ".line": 29,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "cls",
+        ".type": "Item",
+        ".description": "Class."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Modifier, access and animus."
+    }
+  }
+}

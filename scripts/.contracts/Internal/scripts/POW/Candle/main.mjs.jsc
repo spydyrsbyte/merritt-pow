@@ -1,0 +1,881 @@
+{
+  ".schemaVersion": 1,
+  ".name": "Candle",
+  ".type": "module",
+  ".description": "The Knight-chandler's candle: its token, light and the buffs it gives allies.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Candle/main.mjs",
+  ".sourceHash": "da3a3e6fbe518eda17555520df9d80e42c215180e8c3732822dbdd287fa63138",
+  ".imports": [
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "ITEM_TYPE",
+          "imported": "ITEM_TYPE"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "../Animus/main.mjs",
+      ".names": [
+        {
+          "local": "ELEMENT_ENERGY",
+          "imported": "ELEMENT_ENERGY"
+        }
+      ]
+    },
+    {
+      ".from": "../PlacedBuffs/main.mjs",
+      ".names": [
+        {
+          "local": "createPlacedBuff",
+          "imported": "createPlacedBuff"
+        },
+        {
+          "local": "placedBuffs",
+          "imported": "placedBuffs"
+        }
+      ]
+    },
+    {
+      ".from": "./illumination.mjs",
+      ".names": [
+        {
+          "local": "encounterOf",
+          "imported": "encounterOf"
+        },
+        {
+          "local": "illuminationPoints",
+          "imported": "illuminationPoints"
+        },
+        {
+          "local": "registerIllumination",
+          "imported": "registerIllumination"
+        },
+        {
+          "local": "setIlluminationPoints",
+          "imported": "setIlluminationPoints"
+        }
+      ]
+    },
+    {
+      ".from": "./points.mjs",
+      ".names": [
+        {
+          "local": "candleData",
+          "imported": "candleData"
+        },
+        {
+          "local": "displace",
+          "imported": "displace"
+        },
+        {
+          "local": "nearestFree",
+          "imported": "nearestFree"
+        },
+        {
+          "local": "pickPosition",
+          "imported": "pickPosition"
+        },
+        {
+          "local": "sceneFeet",
+          "imported": "sceneFeet"
+        },
+        {
+          "local": "tokenDistance",
+          "imported": "tokenDistance"
+        },
+        {
+          "local": "tokenOf",
+          "imported": "tokenOf"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Candle/illumination.mjs",
+    "scripts/POW/Candle/points.mjs",
+    "scripts/POW/PlacedBuffs/main.mjs",
+    "scripts/POW/Animus/main.mjs"
+  ],
+  "CANDLE_FLAG": {
+    ".name": "CANDLE_FLAG",
+    ".type": "constant",
+    ".description": "Flag key of the Soul Candle feature and of the candle token.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "EFFECTS_FLAG": {
+    ".name": "EFFECTS_FLAG",
+    ".type": "constant",
+    ".description": "Flag key of the selectable candle effects.",
+    ".descriptionSource": "reviewed",
+    ".line": 8,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "PROJECTED_FLAG": {
+    ".name": "PROJECTED_FLAG",
+    ".type": "constant",
+    ".description": "Flag key of the chosen effects.",
+    ".descriptionSource": "reviewed",
+    ".line": 9,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "BONFIRE_FLAG": {
+    ".name": "BONFIRE_FLAG",
+    ".type": "constant",
+    ".description": "Flag key of the combat in which bonfire effects ended.",
+    ".descriptionSource": "reviewed",
+    ".line": 10,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "FROM_CANDLE_FLAG": {
+    ".name": "FROM_CANDLE_FLAG",
+    ".type": "constant",
+    ".description": "Flag key marking buffs given by the candle.",
+    ".descriptionSource": "reviewed",
+    ".line": 11,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "SHARED_FLAG": {
+    ".name": "SHARED_FLAG",
+    ".type": "constant",
+    ".description": "Flag key of the maneuvers shared with an ally.",
+    ".descriptionSource": "reviewed",
+    ".line": 12,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "CANDLE_QUERY": {
+    ".name": "CANDLE_QUERY",
+    ".type": "constant",
+    ".description": "Query run by the active GM.",
+    ".descriptionSource": "reviewed",
+    ".line": 13,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "AURA_FEET": {
+    ".name": "AURA_FEET",
+    ".type": "constant",
+    ".description": "Radius of the candle's effects.",
+    ".descriptionSource": "reviewed",
+    ".line": 14,
+    ".access": "module",
+    ".valueType": "number"
+  },
+  "LIGHT_FEET": {
+    ".name": "LIGHT_FEET",
+    ".type": "constant",
+    ".description": "Bright light per point.",
+    ".descriptionSource": "reviewed",
+    ".line": 15,
+    ".access": "module",
+    ".valueType": "number"
+  },
+  "CANDLE_IMAGE": {
+    ".name": "CANDLE_IMAGE",
+    ".type": "constant",
+    ".description": "Token image.",
+    ".descriptionSource": "reviewed",
+    ".line": 16,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "syncs": {
+    ".name": "syncs",
+    ".type": "constant",
+    ".description": "Running updates per feature.",
+    ".descriptionSource": "reviewed",
+    ".line": 17,
+    ".access": "module",
+    ".valueType": "Map"
+  },
+  "candleFeature": {
+    ".name": "candleFeature",
+    ".type": "function",
+    ".description": "Active Soul Candle feature.",
+    ".descriptionSource": "reviewed",
+    ".line": 19,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "Item|null",
+      ".description": "Feature."
+    }
+  },
+  "magicFeature": {
+    ".name": "magicFeature",
+    ".type": "function",
+    ".description": "Active Candle Magic feature.",
+    ".descriptionSource": "reviewed",
+    ".line": 23,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "Item|null",
+      ".description": "Feature."
+    }
+  },
+  "candlesOf": {
+    ".name": "candlesOf",
+    ".type": "function",
+    ".description": "Candle tokens of a feature in all scenes.",
+    ".descriptionSource": "reviewed",
+    ".line": 27,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "feature",
+        ".type": "Item",
+        ".description": "Soul Candle feature."
+      }
+    ],
+    ".return": {
+      ".type": "TokenDocument[]",
+      ".description": "Tokens."
+    }
+  },
+  "bonfireSpent": {
+    ".name": "bonfireSpent",
+    ".type": "function",
+    ".description": "Whether bonfire effects ended for this combat.",
+    ".descriptionSource": "reviewed",
+    ".line": 31,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when ended."
+    }
+  },
+  "projectedEffects": {
+    ".name": "projectedEffects",
+    ".type": "function",
+    ".description": "Effects the candle projects.",
+    ".descriptionSource": "reviewed",
+    ".line": 36,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "Options."
+    }
+  },
+  "candleLight": {
+    ".name": "candleLight",
+    ".type": "function",
+    ".description": "Light for the present illumination.",
+    ".descriptionSource": "reviewed",
+    ".line": 47,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Light data."
+    }
+  },
+  "radiated": {
+    ".name": "radiated",
+    ".type": "function",
+    ".description": "Buffs the candle gives, with their numbers.",
+    ".descriptionSource": "reviewed",
+    ".line": 52,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "feature",
+        ".type": "Item",
+        ".description": "Soul Candle feature."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "Buffs."
+    }
+  },
+  "alliesAround": {
+    ".name": "alliesAround",
+    ".type": "function",
+    ".description": "Allied actors within the radius.",
+    ".descriptionSource": "reviewed",
+    ".line": 69,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "candle",
+        ".type": "TokenDocument",
+        ".description": "Candle."
+      }
+    ],
+    ".return": {
+      ".type": "Set<Actor>",
+      ".description": "Allies."
+    }
+  },
+  "applyRadiance": {
+    ".name": "applyRadiance",
+    ".type": "function",
+    ".description": "Updates the light and gives, updates or removes the buffs.",
+    ".descriptionSource": "reviewed",
+    ".line": 75,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "feature",
+        ".type": "Item",
+        ".description": "Soul Candle feature."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Updates tokens and items."
+    ]
+  },
+  "syncCandle": {
+    ".name": "syncCandle",
+    ".type": "function",
+    ".description": "Queues an update of a candle for the active GM.",
+    ".descriptionSource": "reviewed",
+    ".line": 104,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "feature",
+        ".type": "Item",
+        ".description": "Soul Candle feature."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>|null",
+      ".description": "Running update."
+    }
+  },
+  "syncScene": {
+    ".name": "syncScene",
+    ".type": "function",
+    ".description": "Updates all candles on a scene.",
+    ".descriptionSource": "reviewed",
+    ".line": 117,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "scene",
+        ".type": "Scene",
+        ".description": "Scene."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "placeCandle": {
+    ".name": "placeCandle",
+    ".type": "function",
+    ".description": "Creates or moves the candle.",
+    ".descriptionSource": "reviewed",
+    ".line": 123,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "feature, scene, position, follows."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "True once placed."
+    },
+    ".effects": [
+      "Creates, moves or deletes tokens."
+    ]
+  },
+  "exhaustBonfire": {
+    ".name": "exhaustBonfire",
+    ".type": "function",
+    ".description": "Ends bonfire effects for the combat and sets illumination to 1.",
+    ".descriptionSource": "reviewed",
+    ".line": 153,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "buff."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "True when the effect was projected."
+    },
+    ".effects": [
+      "Updates the feature and actor."
+    ]
+  },
+  "sharedInitiator": {
+    ".name": "sharedInitiator",
+    ".type": "function",
+    ".description": "Initiator of the knight that shared.",
+    ".descriptionSource": "reviewed",
+    ".line": 163,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "buff",
+        ".type": "Item",
+        ".description": "Buff on the ally."
+      }
+    ],
+    ".return": {
+      ".type": "Item|null",
+      ".description": "Initiator."
+    }
+  },
+  "sharedManeuvers": {
+    ".name": "sharedManeuvers",
+    ".type": "function",
+    ".description": "Shared maneuvers that are still readied and unexpended.",
+    ".descriptionSource": "reviewed",
+    ".line": 167,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "buff",
+        ".type": "Item",
+        ".description": "Buff on the ally."
+      }
+    ],
+    ".return": {
+      ".type": "Item[]",
+      ".description": "Maneuvers."
+    }
+  },
+  "expendShared": {
+    ".name": "expendShared",
+    ".type": "function",
+    ".description": "Expends a shared maneuver of the knight.",
+    ".descriptionSource": "reviewed",
+    ".line": 174,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "buff, maneuver id."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "True once expended."
+    },
+    ".effects": [
+      "Updates the initiator."
+    ]
+  },
+  "OPERATIONS": {
+    ".name": "OPERATIONS",
+    ".type": "constant",
+    ".description": "Operations of the query.",
+    ".descriptionSource": "reviewed",
+    ".line": 184,
+    ".access": "module",
+    ".valueType": "object"
+  },
+  "runOperation": {
+    ".name": "runOperation",
+    ".type": "function",
+    ".description": "Runs an operation for a user that owns the item.",
+    ".descriptionSource": "reviewed",
+    ".line": 186,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "data",
+        ".type": "object",
+        ".description": "operation, feature or buff, and its data."
+      },
+      {
+        ".name": "user",
+        ".type": "User",
+        ".description": "Asking user."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "Result."
+    }
+  },
+  "request": {
+    ".name": "request",
+    ".type": "function",
+    ".description": "Runs an operation, through the active GM for players.",
+    ".descriptionSource": "reviewed",
+    ".line": 192,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "data",
+        ".type": "object",
+        ".description": "Operation data."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "Result."
+    }
+  },
+  "warn": {
+    ".name": "warn",
+    ".type": "function",
+    ".description": "Shows a candle warning.",
+    ".descriptionSource": "reviewed",
+    ".line": 202,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "key",
+        ".type": "string",
+        ".description": "Language key."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "False."
+    }
+  },
+  "summonCandle": {
+    ".name": "summonCandle",
+    ".type": "function",
+    ".description": "Brings the candle to the knight.",
+    ".descriptionSource": "reviewed",
+    ".line": 207,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "feature",
+        ".type": "Item",
+        ".description": "Soul Candle feature."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "True once placed."
+    }
+  },
+  "moveCandle": {
+    ".name": "moveCandle",
+    ".type": "function",
+    ".description": "Moves the candle to a picked space.",
+    ".descriptionSource": "reviewed",
+    ".line": 214,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "feature",
+        ".type": "Item",
+        ".description": "Soul Candle feature."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "True once moved."
+    }
+  },
+  "teleportToCandle": {
+    ".name": "teleportToCandle",
+    ".type": "function",
+    ".description": "Teleports the knight to the candle.",
+    ".descriptionSource": "reviewed",
+    ".line": 225,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "feature",
+        ".type": "Item",
+        ".description": "Soul Candle feature."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "True once moved."
+    }
+  },
+  "teleportBeside": {
+    ".name": "teleportBeside",
+    ".type": "function",
+    ".description": "Teleports an ally beside the knight.",
+    ".descriptionSource": "reviewed",
+    ".line": 236,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "buff",
+        ".type": "Item",
+        ".description": "Buff on the ally."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "True once moved."
+    }
+  },
+  "triggerBonfire": {
+    ".name": "triggerBonfire",
+    ".type": "function",
+    ".description": "Ends bonfire effects after an ally used one.",
+    ".descriptionSource": "reviewed",
+    ".line": 246,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "buff",
+        ".type": "Item",
+        ".description": "Buff on the ally."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "True once done."
+    }
+  },
+  "expendSharedManeuver": {
+    ".name": "expendSharedManeuver",
+    ".type": "function",
+    ".description": "Expends a shared maneuver.",
+    ".descriptionSource": "reviewed",
+    ".line": 250,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "buff",
+        ".type": "Item",
+        ".description": "Buff on the ally."
+      },
+      {
+        ".name": "maneuver",
+        ".type": "string",
+        ".description": "Maneuver id."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "True once expended."
+    }
+  },
+  "alliesWithin": {
+    ".name": "alliesWithin",
+    ".type": "function",
+    ".description": "Targeted allies within a distance.",
+    ".descriptionSource": "reviewed",
+    ".line": 254,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "targets",
+        ".type": "Token[]",
+        ".description": "Targets."
+      },
+      {
+        ".name": "feet",
+        ".type": "number",
+        ".description": "Feet."
+      }
+    ],
+    ".return": {
+      ".type": "Token[]",
+      ".description": "Allies."
+    }
+  },
+  "onUpdateToken": {
+    ".name": "onUpdateToken",
+    ".type": "function",
+    ".description": "Moves the candle with the knight and updates the scene.",
+    ".descriptionSource": "reviewed",
+    ".line": 261,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "token",
+        ".type": "TokenDocument",
+        ".description": "Token."
+      },
+      {
+        ".name": "changed",
+        ".type": "object",
+        ".description": "Changes."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onDeleteToken": {
+    ".name": "onDeleteToken",
+    ".type": "function",
+    ".description": "Updates candles after a token is removed.",
+    ".descriptionSource": "reviewed",
+    ".line": 272,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "token",
+        ".type": "TokenDocument",
+        ".description": "Token."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onUpdateActor": {
+    ".name": "onUpdateActor",
+    ".type": "function",
+    ".description": "Updates the candle after illumination or abilities change.",
+    ".descriptionSource": "reviewed",
+    ".line": 279,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "changed",
+        ".type": "object",
+        ".description": "Changes."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onUpdateItem": {
+    ".name": "onUpdateItem",
+    ".type": "function",
+    ".description": "Updates the candle after its items change.",
+    ".descriptionSource": "reviewed",
+    ".line": 283,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onDeleteItem": {
+    ".name": "onDeleteItem",
+    ".type": "function",
+    ".description": "Removes the candle and buffs with the feature.",
+    ".descriptionSource": "reviewed",
+    ".line": 287,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Deletes tokens and buffs."
+    ]
+  },
+  "registerCandle": {
+    ".name": "registerCandle",
+    ".type": "function",
+    ".description": "Adds the API, query and hooks.",
+    ".descriptionSource": "reviewed",
+    ".line": 294,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  }
+}

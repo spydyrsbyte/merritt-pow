@@ -1,0 +1,295 @@
+{
+  ".schemaVersion": 1,
+  ".name": "FeatureManeuvers",
+  ".type": "module",
+  ".description": "Maneuver parts of a feature use: initiate, expend, draw and swap.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/FeatureUse/maneuvers.mjs",
+  ".sourceHash": "d5242a54e7d5b6737132df021f309681928ef3017ec5d88555c3798dd839a3bc",
+  ".imports": [
+    {
+      ".from": "../ManeuverItems/data.mjs",
+      ".names": [
+        {
+          "local": "MANEUVER_TYPE",
+          "imported": "MANEUVER_TYPE"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverChoice/main.mjs",
+      ".names": [
+        {
+          "local": "chooseManeuvers",
+          "imported": "chooseManeuvers"
+        }
+      ]
+    },
+    {
+      ".from": "../Strikes/main.mjs",
+      ".names": [
+        {
+          "local": "isStandardStrike",
+          "imported": "isStandardStrike"
+        }
+      ]
+    },
+    {
+      ".from": "../Features/main.mjs",
+      ".names": [
+        {
+          "local": "evaluate",
+          "imported": "evaluate"
+        },
+        {
+          "local": "warnFeature",
+          "imported": "warnFeature"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/FeatureUse/main.mjs",
+    "scripts/POW/ManeuverChoice/main.mjs",
+    "scripts/POW/Strikes/main.mjs",
+    "scripts/POW/Features/main.mjs"
+  ],
+  "usable": {
+    ".name": "usable",
+    ".type": "function",
+    ".description": "Usable maneuvers that fit a request.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator."
+      },
+      {
+        ".name": "request",
+        ".type": "object",
+        ".description": "types, standard and disciplines."
+      }
+    ],
+    ".return": {
+      ".type": "Item[]",
+      ".description": "Maneuvers."
+    }
+  },
+  "chooseUsable": {
+    ".name": "chooseUsable",
+    ".type": "function",
+    ".description": "Asks for the maneuvers of a request.",
+    ".descriptionSource": "reviewed",
+    ".line": 12,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator."
+      },
+      {
+        ".name": "request",
+        ".type": "object",
+        ".description": "count, types, standard and disciplines."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "item, roll data and button text."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Item[]|null>",
+      ".description": "Maneuvers."
+    }
+  },
+  "initiateManeuvers": {
+    ".name": "initiateManeuvers",
+    ".type": "function",
+    ".description": "Initiates chosen maneuvers.",
+    ".descriptionSource": "reviewed",
+    ".line": 25,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "request",
+        ".type": "object",
+        ".description": "Request."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "item and roll data."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "True when at least one was initiated."
+    },
+    ".effects": [
+      "Uses maneuvers."
+    ]
+  },
+  "expendManeuvers": {
+    ".name": "expendManeuvers",
+    ".type": "function",
+    ".description": "Expends chosen maneuvers.",
+    ".descriptionSource": "reviewed",
+    ".line": 38,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "request",
+        ".type": "object",
+        ".description": "Request."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "item and roll data."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Item[]|null>",
+      ".description": "Maneuvers."
+    },
+    ".effects": [
+      "Updates the initiator."
+    ]
+  },
+  "knownManeuvers": {
+    ".name": "knownManeuvers",
+    ".type": "function",
+    ".description": "Known maneuvers of an initiator.",
+    ".descriptionSource": "reviewed",
+    ".line": 47,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator."
+      }
+    ],
+    ".return": {
+      ".type": "Item[]",
+      ".description": "Maneuvers."
+    }
+  },
+  "expendWithheld": {
+    ".name": "expendWithheld",
+    ".type": "function",
+    ".description": "Grants all readied maneuvers and expends the withheld ones.",
+    ".descriptionSource": "reviewed",
+    ".line": 52,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "True once done."
+    },
+    ".effects": [
+      "Updates the initiator."
+    ]
+  },
+  "expendHeld": {
+    ".name": "expendHeld",
+    ".type": "function",
+    ".description": "Expends all usable maneuvers.",
+    ".descriptionSource": "reviewed",
+    ".line": 61,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Item[]|null>",
+      ".description": "Maneuvers."
+    },
+    ".effects": [
+      "Updates the initiator."
+    ]
+  },
+  "drawManeuvers": {
+    ".name": "drawManeuvers",
+    ".type": "function",
+    ".description": "Grants random withheld maneuvers; the expended ones come back when none is left.",
+    ".descriptionSource": "reviewed",
+    ".line": 69,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator."
+      },
+      {
+        ".name": "count",
+        ".type": "number",
+        ".description": "Number to draw."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Item[]>",
+      ".description": "Drawn maneuvers."
+    },
+    ".effects": [
+      "Updates the initiator."
+    ]
+  },
+  "swapReadied": {
+    ".name": "swapReadied",
+    ".type": "function",
+    ".description": "Replaces readied maneuvers with other known ones.",
+    ".descriptionSource": "reviewed",
+    ".line": 91,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "request",
+        ".type": "object",
+        ".description": "max and sameLevel."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "item and roll data."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "True when at least one was swapped."
+    },
+    ".effects": [
+      "Updates the initiator."
+    ]
+  }
+}

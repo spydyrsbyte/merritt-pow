@@ -1,0 +1,18 @@
+{{#each entries}}
+<li class="directory-item merritt-pow-entry {{#if __hidden}}hidden{{/if}}" draggable="true" data-uuid="{{uuid}}" data-kind="{{system.subType}}"
+  {{#if system.description.summary}}data-tooltip-text="{{system.description.summary}}"{{/if}}>
+  <img class="profile" src="{{img}}" loading="lazy">
+  <div class="entry-details">
+    <div class="maneuver-line maneuver-title">
+      <h4 class="entry-name"><a>{{name}}</a></h4>
+      <span class="maneuver-level" data-tooltip="MERRITT_POW.Maneuver.Level">{{__maneuver.level}}</span>
+    </div>
+    <div class="maneuver-line">
+      <span class="maneuver-disc">{{__maneuver.discipline}} - {{__maneuver.kind}}</span>
+    </div>
+    <div class="maneuver-line">
+      <span class="maneuver-requires"><label>{{localize "MERRITT_POW.Browser.Requires"}}</label> {{__maneuver.requires}}</span>
+    </div>
+  </div>
+</li>
+{{/each}}

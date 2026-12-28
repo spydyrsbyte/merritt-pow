@@ -1,0 +1,18 @@
+<section class="choice-body">
+  {{#each rows}}
+  <div class="form-group">
+    {{#if label}}<label>{{label}}</label>{{/if}}
+    {{#if selects}}
+    <div class="form-fields">
+      {{#each selects}}
+      {{#if label}}<span>{{label}}</span>{{/if}}
+      <select name="{{name}}" {{disabled (not @root.editable)}}>
+        {{selectOptions options selected=value blank=""}}
+      </select>
+      {{/each}}
+    </div>
+    {{/if}}
+    {{#if hint}}<p class="hint">{{localize hint}}</p>{{/if}}
+  </div>
+  {{/each}}
+</section>

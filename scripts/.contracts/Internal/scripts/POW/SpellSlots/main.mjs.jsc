@@ -1,0 +1,166 @@
+{
+  ".schemaVersion": 1,
+  ".name": "SpellSlots",
+  ".type": "module",
+  ".description": "Finds and spends open spell slots and prepared spells.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/SpellSlots/main.mjs",
+  ".sourceHash": "475c2aa9368083772434c6102ee9d0651eed32512687c176e818ab6e8ff9eeab",
+  ".imports": [
+    {
+      ".from": "../Features/main.mjs",
+      ".names": [
+        {
+          "local": "choose",
+          "imported": "choose"
+        },
+        {
+          "local": "evaluate",
+          "imported": "evaluate"
+        },
+        {
+          "local": "warnFeature",
+          "imported": "warnFeature"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Features/main.mjs",
+    "scripts/POW/FeatureUse/main.mjs"
+  ],
+  "levelLabel": {
+    ".name": "levelLabel",
+    ".type": "function",
+    ".description": "Text of a slot in the choice.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "profile",
+        ".type": "Item",
+        ".description": "Spellcasting item."
+      },
+      {
+        ".name": "level",
+        ".type": "string",
+        ".description": "Spell level."
+      },
+      {
+        ".name": "left",
+        ".type": "number",
+        ".description": "Slots left."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Text."
+    }
+  },
+  "spontaneousSlots": {
+    ".name": "spontaneousSlots",
+    ".type": "function",
+    ".description": "Open slots of a spontaneous caster.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "profile",
+        ".type": "Item",
+        ".description": "Spellcasting item."
+      },
+      {
+        ".name": "fits",
+        ".type": "Function",
+        ".description": "Whether a level is allowed."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "level, label and spend."
+    }
+  },
+  "preparedSlots": {
+    ".name": "preparedSlots",
+    ".type": "function",
+    ".description": "Prepared spells that are not cast.",
+    ".descriptionSource": "reviewed",
+    ".line": 15,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "profile",
+        ".type": "Item",
+        ".description": "Spellcasting item."
+      },
+      {
+        ".name": "fits",
+        ".type": "Function",
+        ".description": "Whether a level is allowed."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "level, label and spend."
+    }
+  },
+  "openSlots": {
+    ".name": "openSlots",
+    ".type": "function",
+    ".description": "Open slots of an actor, lowest level first.",
+    ".descriptionSource": "reviewed",
+    ".line": 23,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "request",
+        ".type": "object",
+        ".description": "kinds, min and max."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "level, label and spend."
+    }
+  },
+  "pickSlot": {
+    ".name": "pickSlot",
+    ".type": "function",
+    ".description": "Asks for an open slot.",
+    ".descriptionSource": "reviewed",
+    ".line": 31,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "request",
+        ".type": "object",
+        ".description": "kinds and formulas for min and max."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "title and roll data."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<object|null>",
+      ".description": "Slot."
+    }
+  }
+}

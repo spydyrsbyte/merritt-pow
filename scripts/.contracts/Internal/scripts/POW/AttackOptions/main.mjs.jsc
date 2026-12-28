@@ -1,0 +1,784 @@
+{
+  ".schemaVersion": 1,
+  ".name": "AttackOptions",
+  ".type": "module",
+  ".description": "Choices of features in the attack dialog, with their bonuses, costs and notes.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/AttackOptions/main.mjs",
+  ".sourceHash": "9070532cfea5380a515b2aea4b545a946505c67ae7e624d9c46b3c12b0661bed",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "../Aid/main.mjs",
+      ".names": [
+        {
+          "local": "applyAid",
+          "imported": "applyAid"
+        }
+      ]
+    },
+    {
+      ".from": "../Strikes/main.mjs",
+      ".names": [
+        {
+          "local": "addSave",
+          "imported": "addSave"
+        },
+        {
+          "local": "usedManeuver",
+          "imported": "usedManeuver"
+        }
+      ]
+    },
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "DISCIPLINES",
+          "imported": "DISCIPLINES"
+        },
+        {
+          "local": "setting",
+          "imported": "setting"
+        }
+      ]
+    },
+    {
+      ".from": "../Animus/main.mjs",
+      ".names": [
+        {
+          "local": "activeElement",
+          "imported": "activeElement"
+        },
+        {
+          "local": "animusPoints",
+          "imported": "animusPoints"
+        },
+        {
+          "local": "resolveDamageTypes",
+          "imported": "resolveDamageTypes"
+        },
+        {
+          "local": "setAnimusPoints",
+          "imported": "setAnimusPoints"
+        }
+      ]
+    },
+    {
+      ".from": "../Features/main.mjs",
+      ".names": [
+        {
+          "local": "bearersOf",
+          "imported": "bearersOf"
+        },
+        {
+          "local": "buffRequest",
+          "imported": "buffRequest"
+        },
+        {
+          "local": "canSpend",
+          "imported": "canSpend"
+        },
+        {
+          "local": "evaluate",
+          "imported": "evaluate"
+        },
+        {
+          "local": "featureData",
+          "imported": "featureData"
+        },
+        {
+          "local": "featureLevel",
+          "imported": "featureLevel"
+        },
+        {
+          "local": "hasTaggedBuff",
+          "imported": "hasTaggedBuff"
+        },
+        {
+          "local": "poolCharges",
+          "imported": "poolCharges"
+        },
+        {
+          "local": "spendPool",
+          "imported": "spendPool"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Features/main.mjs",
+    "scripts/POW/Aid/main.mjs",
+    "scripts/POW/Strikes/main.mjs",
+    "scripts/POW/Animus/main.mjs"
+  ],
+  "OPTIONS_FLAG": {
+    ".name": "OPTIONS_FLAG",
+    ".type": "constant",
+    ".description": "Flag key of a feature's attack options.",
+    ".descriptionSource": "reviewed",
+    ".line": 8,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "GROUP_CLASS": {
+    ".name": "GROUP_CLASS",
+    ".type": "constant",
+    ".description": "CSS class of the added form groups.",
+    ".descriptionSource": "reviewed",
+    ".line": 9,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "fieldName": {
+    ".name": "fieldName",
+    ".type": "function",
+    ".description": "Form field name of an option.",
+    ".descriptionSource": "reviewed",
+    ".line": 11,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      },
+      {
+        ".name": "key",
+        ".type": "string",
+        ".description": "Option key."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Name."
+    }
+  },
+  "maneuverFits": {
+    ".name": "maneuverFits",
+    ".type": "function",
+    ".description": "Whether the used maneuver fits an option.",
+    ".descriptionSource": "reviewed",
+    ".line": 15,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "option",
+        ".type": "object",
+        ".description": "Attack option."
+      },
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      },
+      {
+        ".name": "shared",
+        ".type": "object",
+        ".description": "Shared data of the running action."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when it fits."
+    }
+  },
+  "weaponFits": {
+    ".name": "weaponFits",
+    ".type": "function",
+    ".description": "Whether the weapon fits an option.",
+    ".descriptionSource": "reviewed",
+    ".line": 33,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "option",
+        ".type": "object",
+        ".description": "Attack option."
+      },
+      {
+        ".name": "action",
+        ".type": "ItemAction",
+        ".description": "Action."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when it fits."
+    }
+  },
+  "optionData": {
+    ".name": "optionData",
+    ".type": "function",
+    ".description": "Roll data for an option's formulas.",
+    ".descriptionSource": "reviewed",
+    ".line": 46,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      },
+      {
+        ".name": "action",
+        ".type": "ItemAction",
+        ".description": "Action."
+      },
+      {
+        ".name": "extra",
+        ".type": "object",
+        ".description": "amount, maneuver and bearers."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Roll data."
+    }
+  },
+  "fits": {
+    ".name": "fits",
+    ".type": "function",
+    ".description": "Whether an option is offered for an action.",
+    ".descriptionSource": "reviewed",
+    ".line": 55,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "option",
+        ".type": "object",
+        ".description": "Attack option."
+      },
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      },
+      {
+        ".name": "action",
+        ".type": "ItemAction",
+        ".description": "Action."
+      },
+      {
+        ".name": "shared",
+        ".type": "object",
+        ".description": "Shared data of the running action."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when it is."
+    }
+  },
+  "optionsFor": {
+    ".name": "optionsFor",
+    ".type": "function",
+    ".description": "Options offered for an action.",
+    ".descriptionSource": "reviewed",
+    ".line": 68,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "action",
+        ".type": "ItemAction",
+        ".description": "Action."
+      },
+      {
+        ".name": "shared",
+        ".type": "object",
+        ".description": "Shared data of the running action."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "item, key, option and name."
+    }
+  },
+  "marked": {
+    ".name": "marked",
+    ".type": "function",
+    ".description": "Whether a target has the mark of an option.",
+    ".descriptionSource": "reviewed",
+    ".line": 75,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "mark",
+        ".type": "object",
+        ".description": "tag, maneuver, feature and shared."
+      },
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      },
+      {
+        ".name": "shared",
+        ".type": "object",
+        ".description": "Shared data of the running action."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when marked."
+    }
+  },
+  "defaultFor": {
+    ".name": "defaultFor",
+    ".type": "function",
+    ".description": "First value of an option.",
+    ".descriptionSource": "reviewed",
+    ".line": 81,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "option",
+        ".type": "object",
+        ".description": "Attack option."
+      },
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      },
+      {
+        ".name": "shared",
+        ".type": "object",
+        ".description": "Shared data of the running action."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "0 or 1."
+    }
+  },
+  "amountOf": {
+    ".name": "amountOf",
+    ".type": "function",
+    ".description": "Chosen value of an option.",
+    ".descriptionSource": "reviewed",
+    ".line": 86,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "entry",
+        ".type": "object",
+        ".description": "item, option and chosen amount."
+      },
+      {
+        ".name": "shared",
+        ".type": "object",
+        ".description": "Shared data of the running action."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Value."
+    }
+  },
+  "chosenOptions": {
+    ".name": "chosenOptions",
+    ".type": "function",
+    ".description": "Options chosen for an action use, with their amounts.",
+    ".descriptionSource": "reviewed",
+    ".line": 92,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "action",
+        ".type": "Action",
+        ".description": "Action used."
+      },
+      {
+        ".name": "shared",
+        ".type": "object",
+        ".description": "Shared data of the action use."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "Options."
+    }
+  },
+  "maxAmount": {
+    ".name": "maxAmount",
+    ".type": "function",
+    ".description": "Highest value of an option.",
+    ".descriptionSource": "reviewed",
+    ".line": 104,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "entry",
+        ".type": "object",
+        ".description": "item, option and chosen amount."
+      },
+      {
+        ".name": "action",
+        ".type": "ItemAction",
+        ".description": "Action."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Value."
+    }
+  },
+  "onRenderActionDialog": {
+    ".name": "onRenderActionDialog",
+    ".type": "function",
+    ".description": "Adds the options to the dialog.",
+    ".descriptionSource": "reviewed",
+    ".line": 111,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "app",
+        ".type": "ApplicationV2",
+        ".description": "Dialog."
+      },
+      {
+        ".name": "element",
+        ".type": "HTMLElement",
+        ".description": "Dialog element."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "pushChange": {
+    ".name": "pushChange",
+    ".type": "function",
+    ".description": "Adds a bonus to a roll.",
+    ".descriptionSource": "reviewed",
+    ".line": 133,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "changes",
+        ".type": "object[]",
+        ".description": "Changes, added in place."
+      },
+      {
+        ".name": "formula",
+        ".type": "number",
+        ".description": "Bonus."
+      },
+      {
+        ".name": "target",
+        ".type": "string",
+        ".description": "Change target."
+      },
+      {
+        ".name": "type",
+        ".type": "string",
+        ".description": "Bonus type."
+      },
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onAttackConfigure": {
+    ".name": "onAttackConfigure",
+    ".type": "function",
+    ".description": "Adds bonuses to attack rolls and widens the threat range.",
+    ".descriptionSource": "reviewed",
+    ".line": 138,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "action",
+        ".type": "ItemAction",
+        ".description": "Action."
+      },
+      {
+        ".name": "config",
+        ".type": "object",
+        ".description": "Attack configuration."
+      },
+      {
+        ".name": "rollOptions",
+        ".type": "object",
+        ".description": "Roll options."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "rollData, changes and options."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onDamageConfigure": {
+    ".name": "onDamageConfigure",
+    ".type": "function",
+    ".description": "Adds bonuses and dice to damage rolls.",
+    ".descriptionSource": "reviewed",
+    ".line": 149,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "action",
+        ".type": "ItemAction",
+        ".description": "Action."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Damage options."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "rollData, parts and changes."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "costOf": {
+    ".name": "costOf",
+    ".type": "function",
+    ".description": "Charges an option spends.",
+    ".descriptionSource": "reviewed",
+    ".line": 164,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "entry",
+        ".type": "object",
+        ".description": "item, option and chosen amount."
+      },
+      {
+        ".name": "data",
+        ".type": "object",
+        ".description": "Roll data."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Charges."
+    }
+  },
+  "augmentsFit": {
+    ".name": "augmentsFit",
+    ".type": "function",
+    ".description": "Checks the limit of animus augments.",
+    ".descriptionSource": "reviewed",
+    ".line": 168,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "chosen",
+        ".type": "object[]",
+        ".description": "Entries."
+      },
+      {
+        ".name": "action",
+        ".type": "ItemAction",
+        ".description": "Action."
+      },
+      {
+        ".name": "shared",
+        ".type": "object",
+        ".description": "Shared data of the running action."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True within the limit."
+    }
+  },
+  "onActionPrepared": {
+    ".name": "onActionPrepared",
+    ".type": "function",
+    ".description": "Checks costs, raises the save DC and adds the notes. Returns false to stop the action.",
+    ".descriptionSource": "reviewed",
+    ".line": 180,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actionUse",
+        ".type": "ActionUse",
+        ".description": "Running action."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "False when a cost cannot be paid."
+    }
+  },
+  "onActionFinished": {
+    ".name": "onActionFinished",
+    ".type": "function",
+    ".description": "Pays the costs and gives the buffs of the chosen options.",
+    ".descriptionSource": "reviewed",
+    ".line": 218,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "actionUse",
+        ".type": "ActionUse",
+        ".description": "Running action."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Updates actors and items."
+    ]
+  },
+  "registerAttackOptions": {
+    ".name": "registerAttackOptions",
+    ".type": "function",
+    ".description": "Adds the hooks.",
+    ".descriptionSource": "reviewed",
+    ".line": 240,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "isUnarmed": {
+    ".name": "isUnarmed",
+    ".type": "function",
+    ".description": "Whether an attack is an unarmed strike by its name.",
+    ".descriptionSource": "reviewed",
+    ".line": 24,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "action",
+        ".type": "Action",
+        ".description": "Action used."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True for unarmed strikes."
+    }
+  },
+  "isDisciplineWeapon": {
+    ".name": "isDisciplineWeapon",
+    ".type": "function",
+    ".description": "Whether a weapon belongs to the weapon groups of a discipline.",
+    ".descriptionSource": "reviewed",
+    ".line": 28,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "discipline",
+        ".type": "string",
+        ".description": "Discipline id."
+      },
+      {
+        ".name": "action",
+        ".type": "Action",
+        ".description": "Action used."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True with a shared group."
+    }
+  },
+  "elementSource": {
+    ".name": "elementSource",
+    ".type": "function",
+    ".description": "Item whose initiator gives the active element: the item or the maneuver that placed it.",
+    ".descriptionSource": "reviewed",
+    ".line": 50,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item with the option."
+      }
+    ],
+    ".return": {
+      ".type": "Item",
+      ".description": "Item."
+    }
+  },
+  "optionAttacks": {
+    ".name": "optionAttacks",
+    ".type": "function",
+    ".description": "Additional attacks of a chosen option.",
+    ".descriptionSource": "reviewed",
+    ".line": 96,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "entry",
+        ".type": "object",
+        ".description": "Chosen option."
+      },
+      {
+        ".name": "action",
+        ".type": "Action",
+        ".description": "Action used."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Attacks."
+    }
+  },
+  "optionMultiplier": {
+    ".name": "optionMultiplier",
+    ".type": "function",
+    ".description": "Damage multiplier of a chosen option.",
+    ".descriptionSource": "reviewed",
+    ".line": 100,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "entry",
+        ".type": "object",
+        ".description": "Chosen option."
+      },
+      {
+        ".name": "action",
+        ".type": "Action",
+        ".description": "Action used."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "At least 1."
+    }
+  }
+}

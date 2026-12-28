@@ -1,0 +1,55 @@
+<section class="merritt-pow-disciplines">
+  <aside class="merritt-pow-disciplines-list">
+    <ul>
+      {{#each rows}}
+      <li><a class="{{#if selected}}active{{/if}}" data-action="selectDiscipline" data-index="{{index}}">{{name}}</a></li>
+      {{/each}}
+    </ul>
+    <button type="button" data-action="addDiscipline"><i class="fa-solid fa-plus"></i> {{localize "MERRITT_POW.Disciplines.Add"}}</button>
+  </aside>
+
+  <div class="merritt-pow-disciplines-editor">
+    {{#if current}}
+    <div class="form-group">
+      <label>{{localize "MERRITT_POW.Disciplines.Name"}}</label>
+      <div class="form-fields">
+        <input type="text" name="name" value="{{current.name}}">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>{{localize "MERRITT_POW.Disciplines.Id"}}</label>
+      <div class="form-fields">
+        {{#if current.id}}<span>{{current.id}}</span>{{else}}<span class="hint">{{localize "MERRITT_POW.Disciplines.IdOnSave"}}</span>{{/if}}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>{{localize "MERRITT_POW.Disciplines.WeaponGroups"}}</label>
+      <div class="form-fields">
+        <multi-select name="weaponGroups">
+          {{selectOptions weaponGroups selected=current.weaponGroups localize=true}}
+        </multi-select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>{{localize "MERRITT_POW.Disciplines.Skill"}}</label>
+      <div class="form-fields">
+        <select name="skill">
+          {{selectOptions skills selected=current.skill blank=""}}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group stacked">
+      <label>{{localize "MERRITT_POW.Disciplines.Description"}}</label>
+      <prose-mirror name="description" value="{{current.description}}"></prose-mirror>
+    </div>
+
+    <button type="button" data-action="removeDiscipline"><i class="fa-solid fa-trash"></i> {{localize "MERRITT_POW.Disciplines.Remove"}}</button>
+    {{else}}
+    <p class="hint">{{localize "MERRITT_POW.Disciplines.None"}}</p>
+    {{/if}}
+  </div>
+</section>

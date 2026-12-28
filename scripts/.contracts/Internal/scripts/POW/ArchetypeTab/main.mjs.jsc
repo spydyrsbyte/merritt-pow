@@ -1,0 +1,142 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW archetype tab",
+  ".type": "module",
+  ".description": "Adds an Initiator tab to merritt-qol's archetype sheet for editing the archetype's flags.merritt-pow.initiator data.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/ArchetypeTab/main.mjs",
+  ".sourceHash": "cceb4d23c686444dd994b94fb43466f78d8970f56654e7448ad82b02a8c3ba2f",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "ALLOW_ZERO_LEVEL_INITIATORS",
+          "imported": "ALLOW_ZERO_LEVEL_INITIATORS"
+        },
+        {
+          "local": "DISCIPLINES",
+          "imported": "DISCIPLINES"
+        },
+        {
+          "local": "USE_STANCES",
+          "imported": "USE_STANCES"
+        },
+        {
+          "local": "setting",
+          "imported": "setting"
+        }
+      ]
+    },
+    {
+      ".from": "../Disciplines/import.mjs",
+      ".names": [
+        {
+          "local": "disciplineLabel",
+          "imported": "disciplineLabel"
+        }
+      ]
+    },
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "ACCESS_TYPES",
+          "imported": "ACCESS_TYPES"
+        },
+        {
+          "local": "ANIMUS_SOURCES",
+          "imported": "ANIMUS_SOURCES"
+        },
+        {
+          "local": "CLASS_FLAG",
+          "imported": "CLASS_FLAG"
+        },
+        {
+          "local": "CLASS_LEVELS",
+          "imported": "CLASS_LEVELS"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        },
+        {
+          "local": "classFlag",
+          "imported": "classFlag"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "templates/archetype-tab.hbs",
+    "scripts/POW/InitiatorItems/data.mjs",
+    "lang/en.json"
+  ],
+  "ARCHETYPE_TAB_HOOK": {
+    ".name": "ARCHETYPE_TAB_HOOK",
+    ".type": "constant",
+    ".description": "merritt-qol's archetype tab hook.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "TEMPLATE": {
+    ".name": "TEMPLATE",
+    ".type": "constant",
+    ".description": "Tab template path.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "archetypeTabContext": {
+    ".name": "archetypeTabContext",
+    ".type": "function",
+    ".description": "Builds the tab's template data: initiating modifier override, added and removed disciplines with the choices from the Disciplines setting, and one row of maneuver changes per class level (level 0 only when Allow 0 Level Initiators is on).",
+    ".descriptionSource": "reviewed",
+    ".line": 8,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Archetype Item."
+      },
+      {
+        ".name": "editable",
+        ".type": "boolean",
+        ".description": "Whether the sheet can be edited."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Template data."
+    },
+    ".calls": [
+      "classFlag",
+      "setting"
+    ]
+  },
+  "listenForArchetypeTabs": {
+    ".name": "listenForArchetypeTabs",
+    ".type": "function",
+    ".description": "Registers the tab when merritt-qol calls its hook. Called while the module loads, before any init hook.",
+    ".descriptionSource": "reviewed",
+    ".line": 42,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "Hooks.once"
+    ],
+    ".effects": [
+      "Registers a merritt-qol.registerArchetypeTabs hook."
+    ]
+  }
+}

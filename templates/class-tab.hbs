@@ -1,0 +1,79 @@
+<section class="tab merritt-pow-class-tab" data-group="primary" data-tab="merritt-pow">
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.ClassTab.Link"}}</label>
+    <div class="form-fields">
+      {{#if onActor}}
+      {{#if hasInitiators}}
+      <select name="{{base}}.link">
+        {{selectOptions initiators selected=link blank=""}}
+      </select>
+      {{/if}}
+      <button type="button" data-pow-create><i class="fa-solid fa-plus"></i> {{localize "MERRITT_POW.ClassTab.CreateInitiator"}}</button>
+      {{else}}
+      <p class="hint">{{localize "MERRITT_POW.ClassTab.NoActor"}}</p>
+      {{/if}}
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Initiator.ModifierLink"}}</label>
+    <div class="form-fields">
+      <select name="{{base}}.modifier">
+        {{selectOptions abilities selected=modifier blank="" localize=true}}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Initiator.Access"}}</label>
+    <div class="form-fields">
+      <select name="{{base}}.access">
+        {{selectOptions accessTypes selected=access blank="" localize=true}}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Animus.Source"}}</label>
+    <div class="form-fields">
+      <select name="{{base}}.animus">
+        {{selectOptions animusSources selected=animus blank="" localize=true}}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.ClassTab.LevelFormula"}}</label>
+    <div class="form-fields">
+      <input type="text" name="{{base}}.level.value" value="{{levelFormula}}" placeholder="{{defaultFormula}}">
+    </div>
+  </div>
+
+  <fieldset>
+    <legend>{{localize "MERRITT_POW.ClassTab.Delta"}}</legend>
+    <table class="merritt-pow-table">
+      <thead>
+        <tr>
+          <th>{{localize "MERRITT_POW.ClassTab.ClassLevel"}}</th>
+          {{#if useStances}}<th>{{localize "MERRITT_POW.Initiator.Stances"}}</th>{{/if}}
+          <th>{{localize "MERRITT_POW.Initiator.Known"}}</th>
+          <th>{{localize "MERRITT_POW.Initiator.Readied"}}</th>
+          <th>{{localize "MERRITT_POW.Initiator.GrantedInitial"}}</th>
+          <th>{{localize "MERRITT_POW.Initiator.GrantedTotal"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each rows}}
+        <tr>
+          <td>{{level}}</td>
+          {{#if @root.useStances}}<td><input type="number" name="{{path}}.stances" value="{{stances}}" step="1"></td>{{/if}}
+          <td><input type="number" name="{{path}}.known" value="{{known}}" step="1"></td>
+          <td><input type="number" name="{{path}}.readied" value="{{readied}}" step="1"></td>
+          <td><input type="number" name="{{path}}.granted.initial" value="{{grantedInitial}}" step="1"></td>
+          <td><input type="number" name="{{path}}.granted.total" value="{{grantedTotal}}" step="1"></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </fieldset>
+</section>

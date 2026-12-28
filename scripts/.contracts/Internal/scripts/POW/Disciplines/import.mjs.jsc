@@ -1,0 +1,129 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW discipline import",
+  ".type": "module",
+  ".description": "Copies disciplines that allowed compendium packs carry in their manifest flags into the world's discipline list, once per discipline ID. After import they are ordinary world disciplines.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Disciplines/import.mjs",
+  ".sourceHash": "0540c879d14886d1c244e2ef6f70bde0c03532414f0da24082c5869fa93b1e39",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "ALLOWED_SOURCEBOOKS",
+          "imported": "ALLOWED_SOURCEBOOKS"
+        },
+        {
+          "local": "DISCIPLINES",
+          "imported": "DISCIPLINES"
+        },
+        {
+          "local": "IMPORTED_DISCIPLINES",
+          "imported": "IMPORTED_DISCIPLINES"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        },
+        {
+          "local": "setting",
+          "imported": "setting"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "module.json"
+  ],
+  "packDisciplines": {
+    ".name": "packDisciplines",
+    ".type": "function",
+    ".description": "Returns a pack's metadata.flags[\"merritt-pow\"].disciplines list, or an empty list when it is missing or not a list.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "internal",
+    ".parameters": [
+      {
+        ".name": "pack",
+        ".type": "CompendiumCollection",
+        ".description": "Compendium pack."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "Discipline entries."
+    },
+    ".exported": true
+  },
+  "importPackDisciplines": {
+    ".name": "importPackDisciplines",
+    ".type": "function",
+    ".description": "Runs only for the active gamemaster. Walks game.packs in order, skipping packs whose collection ID is not in the Allowed Sourcebooks setting; each discipline of an allowed pack with a non-blank ID not yet in Imported Disciplines is recorded as imported and, when no world discipline has that ID, appended to the Disciplines setting with id, name, weaponGroups, skill and description. A discipline deleted after import is not imported again. Disallowing a pack later does not remove its disciplines. Writes both settings only when something was recorded.",
+    ".descriptionSource": "reviewed",
+    ".line": 22,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "packDisciplines",
+      "setting",
+      "game.settings.set"
+    ],
+    ".effects": [
+      "Writes the Disciplines and Imported Disciplines world settings."
+    ]
+  },
+  "disciplineLabel": {
+    ".name": "disciplineLabel",
+    ".type": "function",
+    ".description": "Name of a discipline: from the Disciplines setting, else from a compendium's list with a note that its sourcebook is not allowed, else a label with the ID.",
+    ".descriptionSource": "reviewed",
+    ".line": 8,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "id",
+        ".type": "string",
+        ".description": "Discipline ID."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Label."
+    },
+    ".calls": [
+      "packDisciplines"
+    ]
+  },
+  "disciplineOptions": {
+    ".name": "disciplineOptions",
+    ".type": "function",
+    ".description": "Names of the enabled disciplines by id, with the given ids included.",
+    ".descriptionSource": "reviewed",
+    ".line": 16,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "ids",
+        ".type": "string[]",
+        ".description": "Discipline ids to include."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Id to name."
+    },
+    ".calls": [
+      "disciplineLabel"
+    ]
+  }
+}

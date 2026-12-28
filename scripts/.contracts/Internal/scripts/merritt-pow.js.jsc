@@ -1,0 +1,292 @@
+{
+  ".schemaVersion": 1,
+  ".name": "merritt-pow",
+  ".type": "module",
+  ".description": "Registers the maneuver types (and calls the hook for other modules' types), Merritt POW's world settings, the disciplines settings menu, the allowed sourcebooks setting and menu, the Initiator and Maneuver Item subtypes, the Initiator tab on pf1 class sheets and on merritt-qol's archetype sheet, the Maneuvers tab on pf1 character and NPC sheets, the Item $meta links, the combat hooks for granted maneuvers and the Maneuvers section of pf1's Combat tab, the Maneuvers compendium browser, the prerequisite checks on readied maneuvers, the weapon strike hooks, and imports pack disciplines when the world is ready.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/merritt-pow.js",
+  ".sourceHash": "5a334b2cc724e8fa19b74b2d2d777e75bfd7f86859852f6186e676f2643a0105",
+  ".imports": [
+    {
+      ".from": "./POW/settings.mjs",
+      ".names": [
+        {
+          "local": "registerSettings",
+          "imported": "registerSettings"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/ManeuverKinds/main.mjs",
+      ".names": [
+        {
+          "local": "registerManeuverKinds",
+          "imported": "registerManeuverKinds"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/Disciplines/config.mjs",
+      ".names": [
+        {
+          "local": "registerDisciplinesMenu",
+          "imported": "registerDisciplinesMenu"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/Disciplines/import.mjs",
+      ".names": [
+        {
+          "local": "importPackDisciplines",
+          "imported": "importPackDisciplines"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/Sourcebooks/main.mjs",
+      ".names": [
+        {
+          "local": "registerSourcebooks",
+          "imported": "registerSourcebooks"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/ManeuverBrowser/main.mjs",
+      ".names": [
+        {
+          "local": "registerManeuverBrowser",
+          "imported": "registerManeuverBrowser"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/Prerequisites/main.mjs",
+      ".names": [
+        {
+          "local": "registerPrerequisiteHooks",
+          "imported": "registerPrerequisiteHooks"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/PlacedBuffs/main.mjs",
+      ".names": [
+        {
+          "local": "registerPlacedBuffs",
+          "imported": "registerPlacedBuffs"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/Aid/main.mjs",
+      ".names": [
+        {
+          "local": "registerAid",
+          "imported": "registerAid"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/Features/main.mjs",
+      ".names": [
+        {
+          "local": "registerFeatureData",
+          "imported": "registerFeatureData"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/FeatureUse/main.mjs",
+      ".names": [
+        {
+          "local": "registerFeatureUse",
+          "imported": "registerFeatureUse"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/AttackOptions/main.mjs",
+      ".names": [
+        {
+          "local": "registerAttackOptions",
+          "imported": "registerAttackOptions"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/Auras/main.mjs",
+      ".names": [
+        {
+          "local": "registerAuras",
+          "imported": "registerAuras"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/Candle/main.mjs",
+      ".names": [
+        {
+          "local": "registerCandle",
+          "imported": "registerCandle"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/WhileAnimus/main.mjs",
+      ".names": [
+        {
+          "local": "registerWhileAnimus",
+          "imported": "registerWhileAnimus"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/Rest/main.mjs",
+      ".names": [
+        {
+          "local": "registerRest",
+          "imported": "registerRest"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/Strikes/main.mjs",
+      ".names": [
+        {
+          "local": "registerStrikeHooks",
+          "imported": "registerStrikeHooks"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/Strikes/attacks.mjs",
+      ".names": [
+        {
+          "local": "registerStrikeAttacks",
+          "imported": "registerStrikeAttacks"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/ManeuverEffects/main.mjs",
+      ".names": [
+        {
+          "local": "registerManeuverEffects",
+          "imported": "registerManeuverEffects"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/InitiatorItems/main.mjs",
+      ".names": [
+        {
+          "local": "registerInitiatorItemType",
+          "imported": "registerInitiatorItemType"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/ManeuverItems/main.mjs",
+      ".names": [
+        {
+          "local": "registerManeuverItemType",
+          "imported": "registerManeuverItemType"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/ClassTab/main.mjs",
+      ".names": [
+        {
+          "local": "registerClassTab",
+          "imported": "registerClassTab"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/Disciplines/feature.mjs",
+      ".names": [
+        {
+          "local": "registerFeatureDisciplines",
+          "imported": "registerFeatureDisciplines"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/ClassInitiator/main.mjs",
+      ".names": [
+        {
+          "local": "registerClassInitiator",
+          "imported": "registerClassInitiator"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/ArchetypeTab/main.mjs",
+      ".names": [
+        {
+          "local": "listenForArchetypeTabs",
+          "imported": "listenForArchetypeTabs"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/ActorTab/main.mjs",
+      ".names": [
+        {
+          "local": "registerActorTab",
+          "imported": "registerActorTab"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/Choices/main.mjs",
+      ".names": [
+        {
+          "local": "registerChoices",
+          "imported": "registerChoices"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/Meta/main.mjs",
+      ".names": [
+        {
+          "local": "registerMeta",
+          "imported": "registerMeta"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/Encounter/main.mjs",
+      ".names": [
+        {
+          "local": "registerEncounterHooks",
+          "imported": "registerEncounterHooks"
+        }
+      ]
+    },
+    {
+      ".from": "./POW/CombatSection/main.mjs",
+      ".names": [
+        {
+          "local": "registerCombatSection",
+          "imported": "registerCombatSection"
+        }
+      ]
+    }
+  ],
+  ".effects": [
+    "Listens for merritt-qol's archetype tab hook when the module loads.",
+    "Registers the maneuver types, the world settings, the disciplines settings menu, the allowed sourcebooks setting and menu, the Initiator and Maneuver Item subtypes and their sheets, the class, character and NPC sheet render hooks, the Item $meta links, the combat hooks the Combat tab section the Maneuvers compendium browser and the prerequisite hooks during Foundry's init hook.",
+    "Imports pack disciplines during Foundry's ready hook."
+  ],
+  ".relatedSources": [
+    "module.json",
+    "lang/en.json",
+    "styles/merritt-pow.css"
+  ]
+}

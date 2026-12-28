@@ -1,0 +1,447 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW choice data",
+  ".type": "module",
+  ".description": "Reads the discipline choices (flags.merritt-pow.disciplines: list and choice) and other choices (flags.merritt-pow.classChoices: fields and values) of a feature.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Choices/data.mjs",
+  ".sourceHash": "33c76d47d75b080708e29b80b5e54b4a49c7639fd3a3e8629b6072466545ea73",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Disciplines/feature.mjs",
+    "scripts/POW/InitiatorItems/data.mjs"
+  ],
+  "CHOICES_FLAG": {
+    ".name": "CHOICES_FLAG",
+    ".type": "constant",
+    ".description": "Flag that holds a feature's choice fields and the chosen values.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "internal",
+    ".exported": true
+  },
+  "DISCIPLINES_FLAG": {
+    ".name": "DISCIPLINES_FLAG",
+    ".type": "constant",
+    ".description": "Flag that holds a feature's disciplines and discipline choices.",
+    ".descriptionSource": "reviewed",
+    ".line": 4,
+    ".access": "internal",
+    ".exported": true
+  },
+  "DISCIPLINE_VALUES": {
+    ".name": "DISCIPLINE_VALUES",
+    ".type": "constant",
+    ".description": "Key of the chosen disciplines in the values.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "internal",
+    ".exported": true
+  },
+  "DEITY_VALUE": {
+    ".name": "DEITY_VALUE",
+    ".type": "constant",
+    ".description": "Key of the deity's alignment in the values.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "internal",
+    ".exported": true
+  },
+  "CHOICE_ALIGNMENTS": {
+    ".name": "CHOICE_ALIGNMENTS",
+    ".type": "constant",
+    ".description": "Alignments covered by each condition of a discipline choice.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "internal",
+    ".exported": true
+  },
+  "FEATURE_TYPE": {
+    ".name": "FEATURE_TYPE",
+    ".type": "constant",
+    ".description": "Item type that carries choices.",
+    ".descriptionSource": "reviewed",
+    ".line": 15,
+    ".access": "module"
+  },
+  "PICK_FLAG": {
+    ".name": "PICK_FLAG",
+    ".type": "constant",
+    ".description": "Path of the merritt-qol flag that names the parent of a pick.",
+    ".descriptionSource": "reviewed",
+    ".line": 16,
+    ".access": "module"
+  },
+  "AXES": {
+    ".name": "AXES",
+    ".type": "constant",
+    ".description": "Neutral condition of each alignment axis and its two ends.",
+    ".descriptionSource": "reviewed",
+    ".line": 17,
+    ".access": "module"
+  },
+  "choiceFields": {
+    ".name": "choiceFields",
+    ".type": "function",
+    ".description": "Choice fields of a feature.",
+    ".descriptionSource": "reviewed",
+    ".line": 22,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "Fields; empty without any."
+    }
+  },
+  "ownValues": {
+    ".name": "ownValues",
+    ".type": "function",
+    ".description": "Values chosen on a feature.",
+    ".descriptionSource": "reviewed",
+    ".line": 27,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Values by field key."
+    }
+  },
+  "disciplineChoices": {
+    ".name": "disciplineChoices",
+    ".type": "function",
+    ".description": "Discipline choices of a feature, with trade for a discipline given up and all for every option at once.",
+    ".descriptionSource": "reviewed",
+    ".line": 31,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "Count, options and deity alignment condition of each choice."
+    }
+  },
+  "hasChoices": {
+    ".name": "hasChoices",
+    ".type": "function",
+    ".description": "Whether a feature has anything to choose.",
+    ".descriptionSource": "reviewed",
+    ".line": 43,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True for a feature with a field or a discipline choice."
+    }
+  },
+  "isPicked": {
+    ".name": "isPicked",
+    ".type": "function",
+    ".description": "Whether an item fills a pick.",
+    ".descriptionSource": "reviewed",
+    ".line": 47,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "Picked or not."
+    }
+  },
+  "pickParent": {
+    ".name": "pickParent",
+    ".type": "function",
+    ".description": "The feature whose pick an item fills.",
+    ".descriptionSource": "reviewed",
+    ".line": 51,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      }
+    ],
+    ".return": {
+      ".type": "Item|null",
+      ".description": "Parent feature."
+    }
+  },
+  "classFeatures": {
+    ".name": "classFeatures",
+    ".type": "function",
+    ".description": "Features of a class on its actor.",
+    ".descriptionSource": "reviewed",
+    ".line": 55,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "cls",
+        ".type": "Item|null",
+        ".description": "Class of the feature."
+      }
+    ],
+    ".return": {
+      ".type": "Item[]",
+      ".description": "Features whose class tag matches."
+    }
+  },
+  "choiceValues": {
+    ".name": "choiceValues",
+    ".type": "function",
+    ".description": "Values that apply to a feature: those of all features of the class, its own on top. The keys of its own fields come from the feature alone.",
+    ".descriptionSource": "reviewed",
+    ".line": 59,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      },
+      {
+        ".name": "cls",
+        ".type": "Item|null",
+        ".description": "Class of the feature."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Values by field key."
+    }
+  },
+  "fieldSlots": {
+    ".name": "fieldSlots",
+    ".type": "function",
+    ".description": "How many selections a field has at the class's level.",
+    ".descriptionSource": "reviewed",
+    ".line": 65,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "field",
+        ".type": "object",
+        ".description": "Choice field."
+      },
+      {
+        ".name": "cls",
+        ".type": "Item|null",
+        ".description": "Class of the feature."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Selections."
+    }
+  },
+  "choiceApplies": {
+    ".name": "choiceApplies",
+    ".type": "function",
+    ".description": "Whether a discipline choice is open to a deity's alignment.",
+    ".descriptionSource": "reviewed",
+    ".line": 71,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "choice",
+        ".type": "object",
+        ".description": "Discipline choice."
+      },
+      {
+        ".name": "alignment",
+        ".type": "string",
+        ".description": "Alignment id."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "Open or not."
+    }
+  },
+  "optionsFor": {
+    ".name": "optionsFor",
+    ".type": "function",
+    ".description": "Disciplines offered under an alignment condition.",
+    ".descriptionSource": "reviewed",
+    ".line": 75,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "choices",
+        ".type": "object[]",
+        ".description": "Discipline choices."
+      },
+      {
+        ".name": "condition",
+        ".type": "string",
+        ".description": "Condition key."
+      }
+    ],
+    ".return": {
+      ".type": "string[]",
+      ".description": "Discipline ids."
+    }
+  },
+  "barredDisciplines": {
+    ".name": "barredDisciplines",
+    ".type": "function",
+    ".description": "Disciplines an open choice cannot take because the deity is neutral on their axis.",
+    ".descriptionSource": "reviewed",
+    ".line": 79,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "choices",
+        ".type": "object[]",
+        ".description": "Discipline choices."
+      },
+      {
+        ".name": "choice",
+        ".type": "object",
+        ".description": "The choice."
+      },
+      {
+        ".name": "alignment",
+        ".type": "string",
+        ".description": "Alignment id."
+      }
+    ],
+    ".return": {
+      ".type": "string[]",
+      ".description": "Discipline ids."
+    }
+  },
+  "opposedDisciplines": {
+    ".name": "opposedDisciplines",
+    ".type": "function",
+    ".description": "Disciplines on the opposite end of the axis of a discipline.",
+    ".descriptionSource": "reviewed",
+    ".line": 84,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "choices",
+        ".type": "object[]",
+        ".description": "Discipline choices."
+      },
+      {
+        ".name": "discipline",
+        ".type": "string",
+        ".description": "Discipline id."
+      }
+    ],
+    ".return": {
+      ".type": "string[]",
+      ".description": "Discipline ids."
+    }
+  },
+  "chosenDisciplines": {
+    ".name": "chosenDisciplines",
+    ".type": "function",
+    ".description": "Valid disciplines chosen on a feature.",
+    ".descriptionSource": "reviewed",
+    ".line": 92,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      }
+    ],
+    ".return": {
+      ".type": "string[]",
+      ".description": "Discipline ids."
+    }
+  },
+  "featureDisciplines": {
+    ".name": "featureDisciplines",
+    ".type": "function",
+    ".description": "Disciplines a feature gives: its list and the chosen ones.",
+    ".descriptionSource": "reviewed",
+    ".line": 112,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      }
+    ],
+    ".return": {
+      ".type": "string[]",
+      ".description": "Discipline ids."
+    }
+  },
+  "tradedDisciplines": {
+    ".name": "tradedDisciplines",
+    ".type": "function",
+    ".description": "Disciplines given up through a feature's choices.",
+    ".descriptionSource": "reviewed",
+    ".line": 104,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      }
+    ],
+    ".return": {
+      ".type": "string[]",
+      ".description": "Discipline ids."
+    }
+  }
+}

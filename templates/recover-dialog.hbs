@@ -1,0 +1,12 @@
+<p>{{localize "MERRITT_POW.Recovery.Choose" count=count}}</p>
+<ol class="merritt-pow-recover-list">
+  {{#each entries}}
+  <li>
+    <label>
+      <input type="checkbox" name="recover" value="{{id}}">
+      <img src="{{img}}" alt="">
+      <span class="name">{{name}}</span>
+    </label>
+  </li>
+  {{/each}}
+</ol>

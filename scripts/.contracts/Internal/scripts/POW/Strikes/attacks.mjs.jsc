@@ -1,0 +1,162 @@
+{
+  ".schemaVersion": 1,
+  ".name": "Strikes/attacks",
+  ".type": "module",
+  ".description": "Number of attacks and damage multiplier of maneuvers made with a weapon.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Strikes/attacks.mjs",
+  ".sourceHash": "9419a26dc68e9289ac6f700e73df90caec588173d79bb30d6814a51d79c89452",
+  ".imports": [
+    {
+      ".from": "../AttackOptions/main.mjs",
+      ".names": [
+        {
+          "local": "chosenOptions",
+          "imported": "chosenOptions"
+        },
+        {
+          "local": "optionAttacks",
+          "imported": "optionAttacks"
+        },
+        {
+          "local": "optionMultiplier",
+          "imported": "optionMultiplier"
+        }
+      ]
+    },
+    {
+      ".from": "../Features/main.mjs",
+      ".names": [
+        {
+          "local": "evaluate",
+          "imported": "evaluate"
+        }
+      ]
+    },
+    {
+      ".from": "./main.mjs",
+      ".names": [
+        {
+          "local": "selectedStrike",
+          "imported": "selectedStrike"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Strikes/main.mjs",
+    "scripts/POW/AttackOptions/main.mjs"
+  ],
+  "copyOf": {
+    ".name": "copyOf",
+    ".type": "function",
+    ".description": "Copy of an attack with a number of its own.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "attack",
+        ".type": "AttackInstance",
+        ".description": "Attack."
+      },
+      {
+        ".name": "number",
+        ".type": "number",
+        ".description": "Number in the name."
+      }
+    ],
+    ".return": {
+      ".type": "AttackInstance",
+      ".description": "Copy."
+    }
+  },
+  "arrangeAttacks": {
+    ".name": "arrangeAttacks",
+    ".type": "function",
+    ".description": "Sets the attacks of an action use to those of the maneuver and its chosen options.",
+    ".descriptionSource": "reviewed",
+    ".line": 11,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actionUse",
+        ".type": "ActionUse",
+        ".description": "Action use."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "damageMultiplier": {
+    ".name": "damageMultiplier",
+    ".type": "function",
+    ".description": "Damage multiplier of the maneuver and its chosen options.",
+    ".descriptionSource": "reviewed",
+    ".line": 39,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "action",
+        ".type": "Action",
+        ".description": "Action used."
+      },
+      {
+        ".name": "shared",
+        ".type": "object",
+        ".description": "Shared data of the action use."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "At least 1."
+    }
+  },
+  "strikeDamage": {
+    ".name": "strikeDamage",
+    ".type": "function",
+    ".description": "Rolls damage, replacing the weapon damage or repeating it for the multiplier.",
+    ".descriptionSource": "reviewed",
+    ".line": 45,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "roll",
+        ".type": "Function",
+        ".description": "Original roll."
+      },
+      {
+        ".name": "action",
+        ".type": "Action",
+        ".description": "Action used."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Options."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<DamageRoll[]>",
+      ".description": "Rolls."
+    }
+  },
+  "registerStrikeAttacks": {
+    ".name": "registerStrikeAttacks",
+    ".type": "function",
+    ".description": "Wraps the damage roll of actions and the attack selection of action uses.",
+    ".descriptionSource": "reviewed",
+    ".line": 65,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  }
+}

@@ -1,0 +1,237 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW choices",
+  ".type": "module",
+  ".description": "Opens choice boxes, keeps them and the Initiator sheet current, and gives picks the choices of their parent.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Choices/main.mjs",
+  ".sourceHash": "93eda30134072cc4588df437c984248429bb09c67f91e7db7cbe48c5742de1a3",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "./box.mjs",
+      ".names": [
+        {
+          "local": "ChoiceBox",
+          "imported": "ChoiceBox"
+        }
+      ]
+    },
+    {
+      ".from": "./data.mjs",
+      ".names": [
+        {
+          "local": "CHOICES_FLAG",
+          "imported": "CHOICES_FLAG"
+        },
+        {
+          "local": "choiceFields",
+          "imported": "choiceFields"
+        },
+        {
+          "local": "featureDisciplines",
+          "imported": "featureDisciplines"
+        },
+        {
+          "local": "hasChoices",
+          "imported": "hasChoices"
+        },
+        {
+          "local": "ownValues",
+          "imported": "ownValues"
+        },
+        {
+          "local": "pickParent",
+          "imported": "pickParent"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Choices/box.mjs",
+    "scripts/POW/Choices/data.mjs"
+  ],
+  "boxes": {
+    ".name": "boxes",
+    ".type": "constant",
+    ".description": "Open boxes by item uuid.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "module"
+  },
+  "openChoices": {
+    ".name": "openChoices",
+    ".type": "function",
+    ".description": "Opens the choices of a feature.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature on an actor."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<ChoiceBox>|null",
+      ".description": "Null without an actor or choices."
+    }
+  },
+  "refreshBoxes": {
+    ".name": "refreshBoxes",
+    ".type": "function",
+    ".description": "Rerenders the open boxes of an item's actor.",
+    ".descriptionSource": "reviewed",
+    ".line": 17,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "inheritedValue": {
+    ".name": "inheritedValue",
+    ".type": "function",
+    ".description": "Value a pick takes over from its parent.",
+    ".descriptionSource": "reviewed",
+    ".line": 23,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "field",
+        ".type": "object",
+        ".description": "Choice field."
+      },
+      {
+        ".name": "parent",
+        ".type": "Item",
+        ".description": "Parent feature."
+      }
+    ],
+    ".return": {
+      ".type": "string|null",
+      ".description": "Initiator id or discipline id."
+    }
+  },
+  "inheritValues": {
+    ".name": "inheritValues",
+    ".type": "function",
+    ".description": "Stores the inherited values on a new pick.",
+    ".descriptionSource": "reviewed",
+    ".line": 30,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".effects": [
+      "Updates the item."
+    ]
+  },
+  "onUpdateItem": {
+    ".name": "onUpdateItem",
+    ".type": "function",
+    ".description": "Rerenders boxes and, for a feature with disciplines, the Initiator sheet.",
+    ".descriptionSource": "reviewed",
+    ".line": 38,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onCreateItem": {
+    ".name": "onCreateItem",
+    ".type": "function",
+    ".description": "Inherits values and rerenders boxes.",
+    ".descriptionSource": "reviewed",
+    ".line": 45,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Creation options."
+      },
+      {
+        ".name": "userId",
+        ".type": "string",
+        ".description": "Creating user."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onDeleteItem": {
+    ".name": "onDeleteItem",
+    ".type": "function",
+    ".description": "Closes the box of a deleted feature.",
+    ".descriptionSource": "reviewed",
+    ".line": 51,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "registerChoices": {
+    ".name": "registerChoices",
+    ".type": "function",
+    ".description": "Adds openChoices to the module api and registers the item hooks.",
+    ".descriptionSource": "reviewed",
+    ".line": 60,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  }
+}

@@ -1,0 +1,358 @@
+{
+  ".name": "merritt-pow",
+  ".description": "First-party source contracts for Merritt POW.",
+  ".type": "project",
+  ".dependencies": [],
+  ".sources": [
+    {
+      ".name": "merritt-pow",
+      ".type": "module",
+      ".description": "Foundry module entry point: settings, Initiator and Maneuver Items and class tab registration.",
+      ".source": "scripts/merritt-pow.js",
+      ".contract": "scripts/.contracts/Internal/scripts/merritt-pow.js.jsc"
+    },
+    {
+      ".name": "POW settings",
+      ".type": "module",
+      ".description": "World settings for Path of War rules.",
+      ".source": "scripts/POW/settings.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/settings.mjs.jsc"
+    },
+    {
+      ".name": "POW maneuver types",
+      ".type": "module",
+      ".description": "Maneuver type registry and its registration hook.",
+      ".source": "scripts/POW/ManeuverKinds/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/ManeuverKinds/main.mjs.jsc"
+    },
+    {
+      ".name": "POW disciplines",
+      ".type": "module",
+      ".description": "Disciplines settings menu.",
+      ".source": "scripts/POW/Disciplines/config.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Disciplines/config.mjs.jsc"
+    },
+    {
+      ".name": "POW discipline import",
+      ".type": "module",
+      ".description": "Import of pack disciplines into the world.",
+      ".source": "scripts/POW/Disciplines/import.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Disciplines/import.mjs.jsc"
+    },
+    {
+      ".name": "POW Initiator Items",
+      ".type": "module",
+      ".description": "Initiator Item subtype registration.",
+      ".source": "scripts/POW/InitiatorItems/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/InitiatorItems/main.mjs.jsc"
+    },
+    {
+      ".name": "POW initiator data",
+      ".type": "module",
+      ".description": "Initiator data model and calculated values.",
+      ".source": "scripts/POW/InitiatorItems/data.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/InitiatorItems/data.mjs.jsc"
+    },
+    {
+      ".name": "POW initiator sheet",
+      ".type": "module",
+      ".description": "Initiator Item sheet.",
+      ".source": "scripts/POW/InitiatorItems/sheet.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/InitiatorItems/sheet.mjs.jsc"
+    },
+    {
+      ".name": "POW Maneuver Items",
+      ".type": "module",
+      ".description": "Maneuver Item subtype registration.",
+      ".source": "scripts/POW/ManeuverItems/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/ManeuverItems/main.mjs.jsc"
+    },
+    {
+      ".name": "POW maneuver data",
+      ".type": "module",
+      ".description": "Maneuver data model.",
+      ".source": "scripts/POW/ManeuverItems/data.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/ManeuverItems/data.mjs.jsc"
+    },
+    {
+      ".name": "POW maneuver sheet",
+      ".type": "module",
+      ".description": "Maneuver Item sheet.",
+      ".source": "scripts/POW/ManeuverItems/sheet.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/ManeuverItems/sheet.mjs.jsc"
+    },
+    {
+      ".name": "POW class tab",
+      ".type": "module",
+      ".description": "Initiator tab on pf1 class sheets.",
+      ".source": "scripts/POW/ClassTab/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/ClassTab/main.mjs.jsc"
+    },
+    {
+      ".name": "POW sheet tab",
+      ".type": "module",
+      ".description": "Shared tab injection for pf1 sheets.",
+      ".source": "scripts/POW/sheet-tab.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/sheet-tab.mjs.jsc"
+    },
+    {
+      ".name": "POW actor tab",
+      ".type": "module",
+      ".description": "Maneuvers tab on pf1 character and NPC sheets.",
+      ".source": "scripts/POW/ActorTab/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/ActorTab/main.mjs.jsc"
+    },
+    {
+      ".name": "POW recovery dialog",
+      ".type": "module",
+      ".description": "Dialog for choosing which expended maneuvers to recover.",
+      ".source": "scripts/POW/Recovery/dialog.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Recovery/dialog.mjs.jsc"
+    },
+    {
+      ".name": "POW item meta",
+      ".type": "module",
+      ".description": "item.$meta links to an Item's class, Initiator and spellcasting profile.",
+      ".source": "scripts/POW/Meta/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Meta/main.mjs.jsc"
+    },
+    {
+      ".name": "POW encounter",
+      ".type": "module",
+      ".description": "Combat hooks that drive granted maneuvers and encounter recovery.",
+      ".source": "scripts/POW/Encounter/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Encounter/main.mjs.jsc"
+    },
+    {
+      ".name": "POW combat section",
+      ".type": "module",
+      ".description": "Maneuvers section in pf1's Combat tab.",
+      ".source": "scripts/POW/CombatSection/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/CombatSection/main.mjs.jsc"
+    },
+    {
+      ".name": "POW sourcebooks",
+      ".type": "module",
+      ".description": "Allowed sourcebooks setting and menu.",
+      ".source": "scripts/POW/Sourcebooks/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Sourcebooks/main.mjs.jsc"
+    },
+    {
+      ".name": "POW maneuver browser",
+      ".type": "module",
+      ".description": "Maneuvers compendium browser limited to the allowed sourcebooks.",
+      ".source": "scripts/POW/ManeuverBrowser/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/ManeuverBrowser/main.mjs.jsc"
+    },
+    {
+      ".name": "POW prerequisites",
+      ".type": "module",
+      ".description": "Maneuver prerequisite checks and unreadying of invalid readied maneuvers.",
+      ".source": "scripts/POW/Prerequisites/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Prerequisites/main.mjs.jsc"
+    },
+    {
+      ".name": "POW strikes",
+      ".type": "module",
+      ".description": "Weapon strikes and animus augmentation in pf1's attack dialog, rolls and cards.",
+      ".source": "scripts/POW/Strikes/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Strikes/main.mjs.jsc"
+    },
+    {
+      ".name": "POW animus and elements",
+      ".type": "module",
+      ".description": "Animus pool, augmentation limits and Elemental Flux active element.",
+      ".source": "scripts/POW/Animus/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Animus/main.mjs.jsc"
+    },
+    {
+      ".name": "POW archetype tab",
+      ".type": "module",
+      ".description": "Initiator tab on merritt-qol's archetype sheet.",
+      ".source": "scripts/POW/ArchetypeTab/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/ArchetypeTab/main.mjs.jsc"
+    },
+    {
+      ".name": "POW maneuver choice",
+      ".type": "module",
+      ".description": "Dialog for choosing maneuvers.",
+      ".source": "scripts/POW/ManeuverChoice/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/ManeuverChoice/main.mjs.jsc"
+    },
+    {
+      ".name": "POW class initiator",
+      ".type": "module",
+      ".description": "Creates or links an Initiator when an initiator class is added to an actor.",
+      ".source": "scripts/POW/ClassInitiator/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/ClassInitiator/main.mjs.jsc"
+    },
+    {
+      ".name": "POW placed buffs",
+      ".type": "module",
+      ".description": "Buffs placed on other creatures.",
+      ".source": "scripts/POW/PlacedBuffs/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/PlacedBuffs/main.mjs.jsc"
+    },
+    {
+      ".name": "POW aid",
+      ".type": "module",
+      ".description": "Healing and help for other creatures.",
+      ".source": "scripts/POW/Aid/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Aid/main.mjs.jsc"
+    },
+    {
+      ".name": "POW rest",
+      ".type": "module",
+      ".description": "Natural healing multipliers for party rests.",
+      ".source": "scripts/POW/Rest/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Rest/main.mjs.jsc"
+    },
+    {
+      ".name": "Illumination",
+      ".type": "module",
+      ".description": "Illumination points of the Knight-chandler.",
+      ".source": "scripts/POW/Candle/illumination.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Candle/illumination.mjs.jsc"
+    },
+    {
+      ".name": "CandlePoints",
+      ".type": "module",
+      ".description": "Distances, free spaces and picking a space on the canvas.",
+      ".source": "scripts/POW/Candle/points.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Candle/points.mjs.jsc"
+    },
+    {
+      ".name": "Candle",
+      ".type": "module",
+      ".description": "The Knight-chandler's candle.",
+      ".source": "scripts/POW/Candle/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Candle/main.mjs.jsc"
+    },
+    {
+      ".name": "WhileAnimus",
+      ".type": "module",
+      ".description": "Turns features on and off with the animus pool.",
+      ".source": "scripts/POW/WhileAnimus/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/WhileAnimus/main.mjs.jsc"
+    },
+    {
+      ".name": "Features",
+      ".type": "module",
+      ".description": "Formulas, pools, buff requests and choices shared by the feature modules.",
+      ".source": "scripts/POW/Features/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Features/main.mjs.jsc"
+    },
+    {
+      ".name": "FeatureUse",
+      ".type": "module",
+      ".description": "Runs the use flag of a feature's action.",
+      ".source": "scripts/POW/FeatureUse/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/FeatureUse/main.mjs.jsc"
+    },
+    {
+      ".name": "FeatureManeuvers",
+      ".type": "module",
+      ".description": "Maneuver parts of a feature use.",
+      ".source": "scripts/POW/FeatureUse/maneuvers.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/FeatureUse/maneuvers.mjs.jsc"
+    },
+    {
+      ".name": "SignatureStances",
+      ".type": "module",
+      ".description": "Stances of features.",
+      ".source": "scripts/POW/FeatureUse/stances.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/FeatureUse/stances.mjs.jsc"
+    },
+    {
+      ".name": "SpellSlots",
+      ".type": "module",
+      ".description": "Finds and spends open spell slots and prepared spells.",
+      ".source": "scripts/POW/SpellSlots/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/SpellSlots/main.mjs.jsc"
+    },
+    {
+      ".name": "Auras",
+      ".type": "module",
+      ".description": "Buffs of auras for tokens in range.",
+      ".source": "scripts/POW/Auras/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Auras/main.mjs.jsc"
+    },
+    {
+      ".name": "AttackOptions",
+      ".type": "module",
+      ".description": "Choices of features in the attack dialog.",
+      ".source": "scripts/POW/AttackOptions/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/AttackOptions/main.mjs.jsc"
+    },
+    {
+      ".name": "POW feature disciplines",
+      ".type": "module",
+      ".description": "Disciplines row in the Granted Traits of the feature sheet's Changes tab.",
+      ".source": "scripts/POW/Disciplines/feature.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Disciplines/feature.mjs.jsc"
+    },
+    {
+      ".name": "POW choice data",
+      ".type": "module",
+      ".description": "Reads the discipline choices (flags.merritt-pow.disciplines: list and choice) and other choices (flags.merritt-pow.classChoices: fields and values) of a feature.",
+      ".source": "scripts/POW/Choices/data.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Choices/data.mjs.jsc"
+    },
+    {
+      ".name": "POW choose action",
+      ".type": "module",
+      ".description": "The Choose action and use script of a feature with choices.",
+      ".source": "scripts/POW/Choices/action.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Choices/action.mjs.jsc"
+    },
+    {
+      ".name": "POW choice box",
+      ".type": "module",
+      ".description": "Window with the choices of a feature. Each one is stored on the feature as it is made.",
+      ".source": "scripts/POW/Choices/box.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Choices/box.mjs.jsc"
+    },
+    {
+      ".name": "POW choices",
+      ".type": "module",
+      ".description": "Opens choice boxes, keeps them and the Initiator sheet current, and gives picks the choices of their parent.",
+      ".source": "scripts/POW/Choices/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Choices/main.mjs.jsc"
+    },
+    {
+      ".name": "POW unarmed choice",
+      ".type": "module",
+      ".description": "Improved Unarmed Strike for a favored weapon that is the unarmed strike.",
+      ".source": "scripts/POW/Choices/unarmed.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Choices/unarmed.mjs.jsc"
+    },
+    {
+      ".name": "POW weapon choice",
+      ".type": "module",
+      ".description": "Weapons offered as favored weapon and the proficiencies they give.",
+      ".source": "scripts/POW/Choices/weapon.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Choices/weapon.mjs.jsc"
+    },
+    {
+      ".name": "ManeuverEffects/main",
+      ".type": "module",
+      ".description": "Effects of maneuvers applied on initiation or through chat links.",
+      ".source": "scripts/POW/ManeuverEffects/main.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/ManeuverEffects/main.mjs.jsc"
+    },
+    {
+      ".name": "Strikes/attacks",
+      ".type": "module",
+      ".description": "Attack counts and damage multipliers of maneuvers.",
+      ".source": "scripts/POW/Strikes/attacks.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Strikes/attacks.mjs.jsc"
+    },
+    {
+      ".name": "ManeuverItems/effects",
+      ".type": "module",
+      ".description": "Editing of maneuver effects.",
+      ".source": "scripts/POW/ManeuverItems/effects.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/ManeuverItems/effects.mjs.jsc"
+    }
+  ]
+}

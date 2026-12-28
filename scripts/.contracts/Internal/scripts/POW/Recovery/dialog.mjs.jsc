@@ -1,0 +1,74 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW recovery dialog",
+  ".type": "module",
+  ".description": "Dialog that lets the user choose which expended maneuvers to recover when a recovery covers fewer than are expended.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Recovery/dialog.mjs",
+  ".sourceHash": "8ef9f2c422b52af5e65d25b209ef4d796e3cddd5030a47a887789c5f4067b87f",
+  ".imports": [],
+  "limitChoices": {
+    ".name": "limitChoices",
+    ".type": "function",
+    ".description": "Disables the unchecked boxes once count boxes are checked, and enables them again when one is unchecked.",
+    ".descriptionSource": "reviewed",
+    ".line": 1,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "element",
+        ".type": "HTMLElement",
+        ".description": "Dialog element."
+      },
+      {
+        ".name": "count",
+        ".type": "number",
+        ".description": "Most maneuvers that can be chosen."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".effects": [
+      "Adds change listeners to the dialog's checkboxes."
+    ]
+  },
+  "chooseExpended": {
+    ".name": "chooseExpended",
+    ".type": "function",
+    ".description": "Shows a dialog listing the given maneuvers with checkboxes and lets the user check up to count of them.",
+    ".descriptionSource": "reviewed",
+    ".line": 11,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "items",
+        ".type": "Item[]",
+        ".description": "Expended Maneuver Items."
+      },
+      {
+        ".name": "count",
+        ".type": "number",
+        ".description": "Most maneuvers that can be chosen."
+      },
+      {
+        ".name": "template",
+        ".type": "string",
+        ".description": "Dialog template path."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<string[]|null>",
+      ".description": "Embedded IDs of the chosen maneuvers, or null when the dialog is closed."
+    },
+    ".calls": [
+      "limitChoices",
+      "foundry.applications.handlebars.renderTemplate",
+      "foundry.applications.api.DialogV2.wait"
+    ]
+  }
+}

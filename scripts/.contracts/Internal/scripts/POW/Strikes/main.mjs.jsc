@@ -1,0 +1,1004 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW strikes",
+  ".type": "module",
+  ".description": "Weapon strikes and maneuver augmentation in pf1 action uses. A strike that rides on a weapon attack (system.strike.weapon melee, ranged or any) is chosen in a Strike dropdown in pf1's attack dialog for a fitting weapon action (strikes usable now: readied, not expended, granted), or preset when the strike itself is used, which asks for a fitting weapon action (the remembered one preselected; none asked when there is one) and uses it as a single attack. The maneuver of a use is the chosen strike, or the used item when it is a maneuver; when it has an animus augmentation and the actor an animus source, the dialog has an Animus points field within its limits. Strike attack bonus and extra damage (damage types with Active Element resolved) and animus extra damage (@animus, only on a strike that has extra damage, or on the maneuver's own damage) are added to non-critical rolls; the animus DC bonus is added to the save DC. A use with an invalid animus amount, a strike no longer usable, or more than one attack with a strike is cancelled with a warning. The card: a strike's title is \"<strike> : <weapon title>\" and its footnotes link the strike; the maneuver description header (before its first <hr>) is rebuilt as pf1 statistics with Active Element (Elemental Flux) and Animus spent lines and shown in the card header, the summary is the maneuver summary, and the collapsible description has the rest with the active element's line marked, then the weapon description after <hr> when a strike's weapon has one. When the use finishes the animus is spent, and a strike is expended, its weapon action remembered on the Initiator and the initiation recorded.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Strikes/main.mjs",
+  ".sourceHash": "8f0f4de1735936e305bbfaaba5f627b69f4dbc73888a138efd84b9b152d80853",
+  ".imports": [
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverItems/data.mjs",
+      ".names": [
+        {
+          "local": "MANEUVER_TYPE",
+          "imported": "MANEUVER_TYPE"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverChoice/main.mjs",
+      ".names": [
+        {
+          "local": "chooseManeuvers",
+          "imported": "chooseManeuvers"
+        }
+      ]
+    },
+    {
+      ".from": "../Features/main.mjs",
+      ".names": [
+        {
+          "local": "evaluate",
+          "imported": "evaluate"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverEffects/main.mjs",
+      ".names": [
+        {
+          "local": "applyOwnEffects",
+          "imported": "applyOwnEffects"
+        },
+        {
+          "local": "effectLinks",
+          "imported": "effectLinks"
+        }
+      ]
+    },
+    {
+      ".from": "../Animus/main.mjs",
+      ".names": [
+        {
+          "local": "ACTIVE_ELEMENT_TYPE",
+          "imported": "ACTIVE_ELEMENT_TYPE"
+        },
+        {
+          "local": "ELEMENTAL_FLUX",
+          "imported": "ELEMENTAL_FLUX"
+        },
+        {
+          "local": "ELEMENT_ENERGY",
+          "imported": "ELEMENT_ENERGY"
+        },
+        {
+          "local": "activeElement",
+          "imported": "activeElement"
+        },
+        {
+          "local": "animusPoints",
+          "imported": "animusPoints"
+        },
+        {
+          "local": "augmentFormula",
+          "imported": "augmentFormula"
+        },
+        {
+          "local": "augmentLimits",
+          "imported": "augmentLimits"
+        },
+        {
+          "local": "extraAnimus",
+          "imported": "extraAnimus"
+        },
+        {
+          "local": "hasAnimus",
+          "imported": "hasAnimus"
+        },
+        {
+          "local": "markElementLines",
+          "imported": "markElementLines"
+        },
+        {
+          "local": "recordInitiation",
+          "imported": "recordInitiation"
+        },
+        {
+          "local": "resolveDamageTypes",
+          "imported": "resolveDamageTypes"
+        },
+        {
+          "local": "setAnimusPoints",
+          "imported": "setAnimusPoints"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "lang/en.json"
+  ],
+  "STRIKE_CONFIG_KEY": {
+    ".name": "STRIKE_CONFIG_KEY",
+    ".type": "constant",
+    ".description": "Key of the chosen strike's Item ID in pf1's action use config and use options, and the name of the dialog's Strike select.",
+    ".descriptionSource": "reviewed",
+    ".line": 8,
+    ".access": "internal",
+    ".exported": true,
+    ".valueType": "string"
+  },
+  "ANIMUS_CONFIG_KEY": {
+    ".name": "ANIMUS_CONFIG_KEY",
+    ".type": "constant",
+    ".description": "Key of the animus points to spend in pf1's action use config, and the name of the dialog's Animus input.",
+    ".descriptionSource": "reviewed",
+    ".line": 10,
+    ".access": "internal",
+    ".exported": true,
+    ".valueType": "string"
+  },
+  "STRIKE_WEAPONS": {
+    ".name": "STRIKE_WEAPONS",
+    ".type": "constant",
+    ".description": "Choices of system.strike.weapon: blank (the strike uses its own actions), melee, ranged, any.",
+    ".descriptionSource": "reviewed",
+    ".line": 12,
+    ".access": "internal",
+    ".exported": true,
+    ".valueType": "string[]"
+  },
+  "WEAPON_FLAG": {
+    ".name": "WEAPON_FLAG",
+    ".type": "constant",
+    ".description": "Initiator flag key holding the last weapon action used with a strike, as itemId.actionId.",
+    ".descriptionSource": "reviewed",
+    ".line": 13,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "ridesOnWeapon": {
+    ".name": "ridesOnWeapon",
+    ".type": "function",
+    ".description": "Whether an Item is a strike maneuver with system.strike.weapon set.",
+    ".descriptionSource": "reviewed",
+    ".line": 17,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True for a weapon strike."
+    }
+  },
+  "weaponFits": {
+    ".name": "weaponFits",
+    ".type": "function",
+    ".description": "Whether a pf1 action is a weapon attack (isWeapon and hasAttack) of the strike kind: any, ranged (isRanged) or melee (not isRanged). Actions of Maneuver Items never fit, so a strike can not ride on a maneuver, itself included.",
+    ".descriptionSource": "reviewed",
+    ".line": 21,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Strike maneuver."
+      },
+      {
+        ".name": "action",
+        ".type": "pf1.models.components.Action",
+        ".description": "Action."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when the strike can ride on the action."
+    }
+  },
+  "usableNow": {
+    ".name": "usableNow",
+    ".type": "function",
+    ".description": "Whether the maneuver's Initiator ($meta.initiator) allows using it now (canUse).",
+    ".descriptionSource": "reviewed",
+    ".line": 39,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Maneuver."
+      },
+      {
+        ".name": "shared",
+        ".type": "object",
+        ".description": "Shared action-use data."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when usable."
+    }
+  },
+  "usableStrikes": {
+    ".name": "usableStrikes",
+    ".type": "function",
+    ".description": "The actor's weapon strikes that fit the action and are usable now.",
+    ".descriptionSource": "reviewed",
+    ".line": 44,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "action",
+        ".type": "pf1.models.components.Action",
+        ".description": "Action."
+      },
+      {
+        ".name": "shared",
+        ".type": "object",
+        ".description": "Shared action-use data."
+      }
+    ],
+    ".return": {
+      ".type": "Item[]",
+      ".description": "Strike maneuvers."
+    }
+  },
+  "selectedStrike": {
+    ".name": "selectedStrike",
+    ".type": "function",
+    ".description": "Maneuver chosen for a weapon attack.",
+    ".descriptionSource": "reviewed",
+    ".line": 48,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "shared",
+        ".type": "object",
+        ".description": "Shared data of the action use."
+      }
+    ],
+    ".return": {
+      ".type": "Item|null",
+      ".description": "Maneuver."
+    }
+  },
+  "usedManeuver": {
+    ".name": "usedManeuver",
+    ".type": "function",
+    ".description": "The maneuver of an action use: the chosen strike, or the action's item when it is a maneuver.",
+    ".descriptionSource": "reviewed",
+    ".line": 55,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "shared",
+        ".type": "pf1.components.ActionUseData",
+        ".description": "Shared action use data."
+      }
+    ],
+    ".return": {
+      ".type": "Item|null",
+      ".description": "Maneuver or null."
+    },
+    ".exported": true
+  },
+  "animusSpent": {
+    ".name": "animusSpent",
+    ".type": "function",
+    ".description": "Animus points in the action use config, floored and at least 0.",
+    ".descriptionSource": "reviewed",
+    ".line": 93,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "shared",
+        ".type": "pf1.components.ActionUseData",
+        ".description": "Shared action use data."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Points."
+    }
+  },
+  "DESCRIPTIONS_KEY": {
+    ".name": "DESCRIPTIONS_KEY",
+    ".type": "constant",
+    ".description": "Key on pf1's shared action use data of a Map from strike ID to its enriched description (null while enriching).",
+    ".descriptionSource": "reviewed",
+    ".line": 14,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "TYPE_LABELS": {
+    ".name": "TYPE_LABELS",
+    ".type": "constant",
+    ".description": "Labels of the imported description header that go on the statistics type line (Discipline, Level); every other label goes on its own line.",
+    ".descriptionSource": "reviewed",
+    ".line": 15,
+    ".access": "module",
+    ".valueType": "Set<string>"
+  },
+  "weaponLabel": {
+    ".name": "weaponLabel",
+    ".type": "function",
+    ".description": "Localized name of the strike's weapon kind.",
+    ".descriptionSource": "reviewed",
+    ".line": 97,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Strike maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Label."
+    }
+  },
+  "prepareDescription": {
+    ".name": "prepareDescription",
+    ".type": "function",
+    ".description": "Starts enriching a strike's description once per action use (roll data and links relative to the strike) and stores the HTML in the shared descriptions Map when done; pf1 12.1's message hook is synchronous and its final enrich pass skips document links, so the HTML is prepared ahead.",
+    ".descriptionSource": "reviewed",
+    ".line": 101,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "shared",
+        ".type": "pf1.components.ActionUseData",
+        ".description": "Shared action use data."
+      },
+      {
+        ".name": "strike",
+        ".type": "Item",
+        ".description": "Strike maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "strikeDescription": {
+    ".name": "strikeDescription",
+    ".type": "function",
+    ".description": "The strike's enriched description, or its escaped summary in a paragraph while enrichment has not finished.",
+    ".descriptionSource": "reviewed",
+    ".line": 110,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "shared",
+        ".type": "pf1.components.ActionUseData",
+        ".description": "Shared action use data."
+      },
+      {
+        ".name": "strike",
+        ".type": "Item",
+        ".description": "Strike maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "HTML."
+    }
+  },
+  "splitDescription": {
+    ".name": "splitDescription",
+    ".type": "function",
+    ".description": "Splits description HTML at its first <hr>: the nodes before it (within the <hr>'s parent) as header HTML, the rest as a container element.",
+    ".descriptionSource": "reviewed",
+    ".line": 114,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "html",
+        ".type": "string",
+        ".description": "Description HTML."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "{header: string, body: HTMLElement}."
+    }
+  },
+  "statisticsHeader": {
+    ".name": "statisticsHeader",
+    ".type": "function",
+    ".description": "Rebuilds a description header (paragraphs of a bold label and a value) plus extra label/value lines as pf1 statistics markup like the spell card header: Discipline and Level as details on the type line, every other entry on its own line in effects. Returns the HTML unchanged when there is nothing to show.",
+    ".descriptionSource": "reviewed",
+    ".line": 125,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "html",
+        ".type": "string",
+        ".description": "Header HTML."
+      },
+      {
+        ".name": "extra",
+        ".type": "object[]",
+        ".description": "Extra {label, value} lines."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "HTML."
+    }
+  },
+  "cardExtras": {
+    ".name": "cardExtras",
+    ".type": "function",
+    ".description": "Extra statistics lines for a card: Active Element (Elemental Flux maneuvers, None when unset) and Animus with the points spent.",
+    ".descriptionSource": "reviewed",
+    ".line": 144,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "maneuver",
+        ".type": "Item",
+        ".description": "Maneuver."
+      },
+      {
+        ".name": "points",
+        ".type": "number",
+        ".description": "Animus spent."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "{label, value} lines."
+    }
+  },
+  "onActionInit": {
+    ".name": "onActionInit",
+    ".type": "function",
+    ".description": "pf1.action.init hook: copies a strike ID passed in the use options into the config when the config has none, and starts enriching the chosen strike's description.",
+    ".descriptionSource": "reviewed",
+    ".line": 154,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actionUse",
+        ".type": "pf1.components.ActionUse",
+        ".description": "Action use."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "dialogSection": {
+    ".name": "dialogSection",
+    ".type": "function",
+    ".description": "The attack dialog's main section.",
+    ".descriptionSource": "reviewed",
+    ".line": 162,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "element",
+        ".type": "HTMLElement",
+        ".description": "Dialog element."
+      }
+    ],
+    ".return": {
+      ".type": "HTMLElement|null",
+      ".description": "Section."
+    }
+  },
+  "addStrikeSelect": {
+    ".name": "addStrikeSelect",
+    ".type": "function",
+    ".description": "Prepends the Strike select (None plus the usable strikes, the config's choice selected) when there are strikes or one is chosen and it is not there yet; pf1's form handling stores the choice in the config.",
+    ".descriptionSource": "reviewed",
+    ".line": 166,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "app",
+        ".type": "pf1.applications.ActionDialog",
+        ".description": "Attack dialog."
+      },
+      {
+        ".name": "section",
+        ".type": "HTMLElement",
+        ".description": "Main section."
+      },
+      {
+        ".name": "strikes",
+        ".type": "Item[]",
+        ".description": "Usable strikes."
+      }
+    ],
+    ".return": {
+      ".type": "HTMLElement|null",
+      ".description": "The added group, or null."
+    }
+  },
+  "addAnimusInput": {
+    ".name": "addAnimusInput",
+    ".type": "function",
+    ".description": "Adds the Animus points input (class attribute, so pf1 stores it in the config) after the Strike select or at the top, for a use whose maneuver has augmentation limits; clamps the config's points to the maximum.",
+    ".descriptionSource": "reviewed",
+    ".line": 183,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "app",
+        ".type": "pf1.applications.ActionDialog",
+        ".description": "Attack dialog."
+      },
+      {
+        ".name": "section",
+        ".type": "HTMLElement",
+        ".description": "Main section."
+      },
+      {
+        ".name": "after",
+        ".type": "HTMLElement|null",
+        ".description": "Strike group."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onRenderActionDialog": {
+    ".name": "onRenderActionDialog",
+    ".type": "function",
+    ".description": "renderActionDialog hook: starts enriching each usable strike's description and adds the Strike select and Animus input.",
+    ".descriptionSource": "reviewed",
+    ".line": 203,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "app",
+        ".type": "pf1.applications.ActionDialog",
+        ".description": "Attack dialog."
+      },
+      {
+        ".name": "element",
+        ".type": "HTMLElement",
+        ".description": "Dialog element."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onAttackConfigure": {
+    ".name": "onAttackConfigure",
+    ".type": "function",
+    ".description": "pf1.action.attack.configure hook: adds the chosen strike's attack bonus, flavored with its name, to the attack roll parts.",
+    ".descriptionSource": "reviewed",
+    ".line": 212,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "action",
+        ".type": "pf1.models.components.Action",
+        ".description": "Action."
+      },
+      {
+        ".name": "config",
+        ".type": "object",
+        ".description": "Attack config."
+      },
+      {
+        ".name": "rollOptions",
+        ".type": "object",
+        ".description": "Roll options."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "parts and options (options.shared)."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onDamageConfigure": {
+    ".name": "onDamageConfigure",
+    ".type": "function",
+    ".description": "pf1.action.damage.configure hook, non-critical rolls only: adds a chosen strike's extra damage and, with animus spent, the maneuver's animus damage (@animus set in roll data; on a strike only when it has extra damage), each flavored with the maneuver name and typed by its damage types with Active Element resolved.",
+    ".descriptionSource": "reviewed",
+    ".line": 219,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "action",
+        ".type": "pf1.models.components.Action",
+        ".description": "Action."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Damage options (shared)."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "rollData and parts."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "checkAnimus": {
+    ".name": "checkAnimus",
+    ".type": "function",
+    ".description": "With animus in the config, warns and returns false unless the points are within the maneuver's augmentation limits.",
+    ".descriptionSource": "reviewed",
+    ".line": 236,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "shared",
+        ".type": "pf1.components.ActionUseData",
+        ".description": "Shared action use data."
+      },
+      {
+        ".name": "maneuver",
+        ".type": "Item",
+        ".description": "Maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when valid."
+    }
+  },
+  "onActionPrepared": {
+    ".name": "onActionPrepared",
+    ".type": "function",
+    ".description": "pf1.action.prepared hook (pf1 12.1: after chat attacks and footnotes are built, before the message; false cancels): for the use's maneuver, cancels with a warning when a strike is not usable now, a strike use has more than one attack, or the animus amount is invalid; adds the animus DC bonus to the save DC and a footnote linking a strike.",
+    ".descriptionSource": "reviewed",
+    ".line": 251,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actionUse",
+        ".type": "pf1.components.ActionUse",
+        ".description": "Action use."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "False to cancel the use."
+    }
+  },
+  "onMessageConfigure": {
+    ".name": "onMessageConfigure",
+    ".type": "function",
+    ".description": "pf1.action.message.configure hook (before the card is rendered): for the use's maneuver, titles a strike's card \"<strike> : <weapon title>\"; splits the maneuver description (a strike's prepared description, otherwise the card's) at its first <hr>, rebuilds the header with statisticsHeader and cardExtras into the card header description, sets the summary to the maneuver summary when it has one, marks the active element's line, and sets the collapsible description to the rest, followed by <hr> and the weapon description when a strike's weapon has one (identified or unidentified, as the card shows).",
+    ".descriptionSource": "reviewed",
+    ".line": 277,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actionUse",
+        ".type": "pf1.components.ActionUse",
+        ".description": "Action use."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "Always true."
+    }
+  },
+  "onActionFinished": {
+    ".name": "onActionFinished",
+    ".type": "function",
+    ".description": "pf1.action.finished hook: spends the animus in the config, and for a strike expends it on its Initiator, stores the weapon action in the strikeWeapon flag and records the initiation.",
+    ".descriptionSource": "reviewed",
+    ".line": 304,
+    ".access": "module",
+    ".async": true,
+    ".effects": [
+      "Updates the Initiator Item."
+    ],
+    ".parameters": [
+      {
+        ".name": "actionUse",
+        ".type": "pf1.components.ActionUse",
+        ".description": "Action use."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "No return value."
+    }
+  },
+  "weaponChoices": {
+    ".name": "weaponChoices",
+    ".type": "function",
+    ".description": "The actor's weapon actions that fit the strike, as select options (value itemId.actionId; label the item name, with the action name when the item has several).",
+    ".descriptionSource": "reviewed",
+    ".line": 322,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "strike",
+        ".type": "Item",
+        ".description": "Strike maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "Select options."
+    }
+  },
+  "chooseWeapon": {
+    ".name": "chooseWeapon",
+    ".type": "function",
+    ".description": "The weapon action to use: the only choice, or one picked in a dialog with the remembered weapon preselected.",
+    ".descriptionSource": "reviewed",
+    ".line": 331,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "strike",
+        ".type": "Item",
+        ".description": "Strike maneuver."
+      },
+      {
+        ".name": "choices",
+        ".type": "object[]",
+        ".description": "Select options."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<string|null>",
+      ".description": "itemId.actionId, or null when closed."
+    }
+  },
+  "useStrike": {
+    ".name": "useStrike",
+    ".type": "function",
+    ".description": "Uses a weapon strike: warns NoWeapon and returns null when the actor has no fitting weapon action, otherwise uses the chosen weapon action as a single attack with the strike preset.",
+    ".descriptionSource": "reviewed",
+    ".line": 350,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "strike",
+        ".type": "Item",
+        ".description": "Strike maneuver."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "pf1 use options."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<*>",
+      ".description": "The weapon use result, or null."
+    }
+  },
+  "registerStrikeHooks": {
+    ".name": "registerStrikeHooks",
+    ".type": "function",
+    ".description": "Registers the action use and attack dialog hooks.",
+    ".descriptionSource": "reviewed",
+    ".line": 363,
+    ".access": "internal",
+    ".exported": true,
+    ".calls": [
+      "Hooks.on"
+    ],
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "PAYMENT_CONFIG_KEY": {
+    ".name": "PAYMENT_CONFIG_KEY",
+    ".type": "constant",
+    ".description": "Use option holding the ID of the maneuver expended in place of the strike.",
+    ".descriptionSource": "reviewed",
+    ".line": 9,
+    ".access": "internal",
+    ".exported": true,
+    ".valueType": "string"
+  },
+  "isStandardStrike": {
+    ".name": "isStandardStrike",
+    ".type": "function",
+    ".description": "Whether a strike's initiation action is one standard action; a strike that states none counts.",
+    ".descriptionSource": "reviewed",
+    ".line": 27,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "ItemPF",
+        ".description": "Item."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "Result."
+    }
+  },
+  "paymentFor": {
+    ".name": "paymentFor",
+    ".type": "function",
+    ".description": "ID of the maneuver paid for this strike, when still valid.",
+    ".descriptionSource": "reviewed",
+    ".line": 33,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "ItemPF",
+        ".description": "Item."
+      },
+      {
+        ".name": "shared",
+        ".type": "object",
+        ".description": "Shared action-use data."
+      }
+    ],
+    ".return": {
+      ".type": "string|null",
+      ".description": "ID."
+    }
+  },
+  "PAID_CONFIG_KEY": {
+    ".name": "PAID_CONFIG_KEY",
+    ".type": "constant",
+    ".description": "Use option for a maneuver already expended by its skill check.",
+    ".descriptionSource": "reviewed",
+    ".line": 11,
+    ".access": "internal",
+    ".exported": true
+  },
+  "addSave": {
+    ".name": "addSave",
+    ".type": "function",
+    ".description": "Adds a saving throw to a chat card; a second one becomes a footnote.",
+    ".descriptionSource": "reviewed",
+    ".line": 62,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "shared",
+        ".type": "object",
+        ".description": "Shared data of the action use."
+      },
+      {
+        ".name": "save",
+        ".type": "object",
+        ".description": "Type, DC and description."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "skillInPlace": {
+    ".name": "skillInPlace",
+    ".type": "function",
+    ".description": "Replaces the attack bonus with a skill bonus.",
+    ".descriptionSource": "reviewed",
+    ".line": 74,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "id",
+        ".type": "string",
+        ".description": "Skill id."
+      },
+      {
+        ".name": "parts",
+        ".type": "string[]",
+        ".description": "Attack parts."
+      },
+      {
+        ".name": "changes",
+        ".type": "object[]",
+        ".description": "Changes."
+      },
+      {
+        ".name": "config",
+        ".type": "object",
+        ".description": "Attack configuration."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "resolved": {
+    ".name": "resolved",
+    ".type": "function",
+    ".description": "Resolves the references of a formula with the maneuver's roll data.",
+    ".descriptionSource": "reviewed",
+    ".line": 84,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "formula",
+        ".type": "string",
+        ".description": "Formula."
+      },
+      {
+        ".name": "maneuver",
+        ".type": "Item",
+        ".description": "Maneuver."
+      },
+      {
+        ".name": "extra",
+        ".type": "object",
+        ".description": "Further roll data."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Formula with numbers."
+    }
+  },
+  "baseDamage": {
+    ".name": "baseDamage",
+    ".type": "function",
+    ".description": "First damage part of the weapon.",
+    ".descriptionSource": "reviewed",
+    ".line": 88,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "action",
+        ".type": "Action",
+        ".description": "Action used."
+      },
+      {
+        ".name": "rollData",
+        ".type": "object",
+        ".description": "Roll data."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Formula in parentheses, 0 without one."
+    }
+  }
+}

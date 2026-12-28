@@ -1,0 +1,210 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW class tab",
+  ".type": "module",
+  ".description": "Adds an Initiator tab to pf1 class sheets for editing the class's flags.merritt-pow.initiator data.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/ClassTab/main.mjs",
+  ".sourceHash": "4910ccadb79accf6897d9e7802900224c38d47715cee577782b587f87158a07c",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "ALLOW_ZERO_LEVEL_INITIATORS",
+          "imported": "ALLOW_ZERO_LEVEL_INITIATORS"
+        },
+        {
+          "local": "USE_STANCES",
+          "imported": "USE_STANCES"
+        },
+        {
+          "local": "setting",
+          "imported": "setting"
+        }
+      ]
+    },
+    {
+      ".from": "../ClassInitiator/main.mjs",
+      ".names": [
+        {
+          "local": "createInitiator",
+          "imported": "createInitiator"
+        }
+      ]
+    },
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "ACCESS_TYPES",
+          "imported": "ACCESS_TYPES"
+        },
+        {
+          "local": "ANIMUS_SOURCES",
+          "imported": "ANIMUS_SOURCES"
+        },
+        {
+          "local": "CLASS_FLAG",
+          "imported": "CLASS_FLAG"
+        },
+        {
+          "local": "CLASS_LEVELS",
+          "imported": "CLASS_LEVELS"
+        },
+        {
+          "local": "DEFAULT_LEVEL_FORMULA",
+          "imported": "DEFAULT_LEVEL_FORMULA"
+        },
+        {
+          "local": "ITEM_TYPE",
+          "imported": "ITEM_TYPE"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        },
+        {
+          "local": "classFlag",
+          "imported": "classFlag"
+        }
+      ]
+    },
+    {
+      ".from": "../sheet-tab.mjs",
+      ".names": [
+        {
+          "local": "injectTab",
+          "imported": "injectTab"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "templates/class-tab.hbs",
+    "styles/merritt-pow.css",
+    "lang/en.json"
+  ],
+  "TAB_ID": {
+    ".name": "TAB_ID",
+    ".type": "constant",
+    ".description": "Tab ID of the Initiator tab.",
+    ".valueType": "string",
+    ".initialExpression": "MODULE_ID",
+    ".line": 6,
+    ".access": "module"
+  },
+  "TEMPLATE": {
+    ".name": "TEMPLATE",
+    ".type": "constant",
+    ".description": "Path of the tab's template.",
+    ".valueType": "string",
+    ".line": 7,
+    ".access": "module"
+  },
+  "registerClassTab": {
+    ".name": "registerClassTab",
+    ".type": "function",
+    ".description": "Registers the renderClassSheetPF hook that adds the tab.",
+    ".descriptionSource": "reviewed",
+    ".line": 9,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "Hooks.on"
+    ],
+    ".effects": [
+      "Registers a renderClassSheetPF hook."
+    ]
+  },
+  "classTabContext": {
+    ".name": "classTabContext",
+    ".type": "function",
+    ".description": "Builds the tab's template context from the class flag: the link, whether the class is on an actor, whether that actor has Initiator Items, those Items as ID-to-name choices, the level formula, discipline selectors, discipline choices, the Use Stances setting, and one row of maneuver deltas per class level (level 0 only when Allow 0 Level Initiators is on). Also the class's ability, maneuver access and animus source.",
+    ".descriptionSource": "reviewed",
+    ".line": 13,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ClassSheetPF",
+        ".description": "Class sheet."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Template context."
+    },
+    ".calls": [
+      "classFlag",
+      "setting"
+    ]
+  },
+  "injectClassTab": {
+    ".name": "injectClassTab",
+    ".type": "function",
+    ".description": "Adds or updates the Initiator tab on a class sheet through injectTab. When the sheet is editable, attaches the tab's listeners; otherwise disables its inputs, selects and buttons.",
+    ".descriptionSource": "reviewed",
+    ".line": 49,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ClassSheetPF",
+        ".description": "Rendered class sheet."
+      },
+      {
+        ".name": "element",
+        ".type": "HTMLElement",
+        ".description": "Sheet element."
+      }
+    ],
+    ".return": {
+      ".type": "Promise",
+      ".description": "Completes when the tab is in place."
+    },
+    ".calls": [
+      "injectTab",
+      "classTabContext",
+      "attachListeners"
+    ]
+  },
+  "attachListeners": {
+    ".name": "attachListeners",
+    ".type": "function",
+    ".description": "Stores the discipline selectors and choice rows in the class flag, adds and removes choices, and creates Initiators.",
+    ".descriptionSource": "reviewed",
+    ".line": 62,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ClassSheetPF",
+        ".description": "Class sheet."
+      },
+      {
+        ".name": "section",
+        ".type": "HTMLElement",
+        ".description": "Tab section."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "Item#setFlag",
+      "createInitiator"
+    ],
+    ".effects": [
+      "Adds change and click listeners.",
+      "Writes class flags."
+    ]
+  }
+}

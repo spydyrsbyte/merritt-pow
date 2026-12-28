@@ -1,0 +1,224 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW item meta",
+  ".type": "module",
+  ".description": "Defines item.$meta on pf1's Item document class: a getter returning an object whose class, initiator and spellcasting getters resolve the Item's associated class, the class's Initiator Item and the class's spellcasting profile on the same actor. The resolvers are kept in a Map under Symbol.for(\"merritt.$meta\") on the prototype, so another Merritt module adds its own entries to the same $meta instead of redefining it.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Meta/main.mjs",
+  ".sourceHash": "01d4173a2ecd631aead38baac000465a75efe506251de92f446dc8c4fae15ec2",
+  ".imports": [
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "ITEM_TYPE",
+          "imported": "ITEM_TYPE"
+        },
+        {
+          "local": "MANEUVER_LEVELS",
+          "imported": "MANEUVER_LEVELS"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        },
+        {
+          "local": "classFlag",
+          "imported": "classFlag"
+        },
+        {
+          "local": "losesInitiating",
+          "imported": "losesInitiating"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverItems/data.mjs",
+      ".names": [
+        {
+          "local": "MANEUVER_TYPE",
+          "imported": "MANEUVER_TYPE"
+        }
+      ]
+    },
+    {
+      ".from": "../Choices/data.mjs",
+      ".names": [
+        {
+          "local": "choiceValues",
+          "imported": "choiceValues"
+        },
+        {
+          "local": "pickParent",
+          "imported": "pickParent"
+        }
+      ]
+    }
+  ],
+  "REGISTRY": {
+    ".name": "REGISTRY",
+    ".type": "constant",
+    ".description": "Global symbol under which the prototype holds the Map of $meta names to resolver functions.",
+    ".valueType": "symbol",
+    ".initialExpression": "Symbol.for(\"merritt.$meta\")",
+    ".line": 5,
+    ".access": "module"
+  },
+  "registerMeta": {
+    ".name": "registerMeta",
+    ".type": "function",
+    ".description": "On the first Merritt module to call it, defines the registry Map and the $meta getter on CONFIG.Item.documentClass.prototype; warns and stops when $meta exists without the registry. Then sets the class, initiator and spellcasting resolvers in the registry. The $meta getter builds a new object on each read with one lazy getter per registry entry, each calling its resolver with the Item.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "internal",
+    ".exported": true,
+    ".effects": [
+      "Defines $meta and the registry symbol on pf1's Item document class prototype.",
+      "Adds class, initiator and spellcasting to the registry."
+    ],
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "classByTag": {
+    ".name": "classByTag",
+    ".type": "function",
+    ".description": "The actor's class Item whose system.tag equals the tag, or null when there is no actor, the tag is not a non-blank string, or no class matches.",
+    ".descriptionSource": "reviewed",
+    ".line": 33,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor|null",
+        ".description": "Actor."
+      },
+      {
+        ".name": "tag",
+        ".type": "*",
+        ".description": "Class tag."
+      }
+    ],
+    ".return": {
+      ".type": "Item|null",
+      ".description": "Class Item."
+    }
+  },
+  "knowsManeuver": {
+    ".name": "knowsManeuver",
+    ".type": "function",
+    ".description": "Reports whether an Initiator's known or stances lists hold the embedded maneuver ID at any maneuver level.",
+    ".descriptionSource": "reviewed",
+    ".line": 38,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "id",
+        ".type": "string",
+        ".description": "Embedded maneuver Item ID."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "Whether the Initiator knows it."
+    }
+  },
+  "resolveClass": {
+    ".name": "resolveClass",
+    ".type": "function",
+    ".description": "$meta.class. A class Item returns itself. An Initiator Item returns system.linkedClasses, the list of counted classes that link to it (empty when none do). A Maneuver Item returns null. Any other Item returns the actor's class whose tag equals its system.class (feats, attacks and spellcasting profiles hold a tag there; a spell's object value gives null).",
+    ".descriptionSource": "reviewed",
+    ".line": 43,
+    ".access": "module",
+    ".calls": [
+      "classByTag",
+      "InitiatorData#linkedClasses"
+    ],
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item the $meta property was read from."
+      }
+    ],
+    ".return": {
+      ".type": "Item|Item[]|null",
+      ".description": "Class Item, or the list of linked classes for an Initiator."
+    }
+  },
+  "resolveInitiator": {
+    ".name": "resolveInitiator",
+    ".type": "function",
+    ".description": "$meta.initiator. An Initiator Item returns itself. A class returns the Initiator Item its merritt-pow initiator flag links to, when that is an Initiator on the same actor. A Maneuver Item returns the actor's first Initiator that knows it. Any other Item resolves its class and returns that class's Initiator. Null without an actor or a match.",
+    ".descriptionSource": "reviewed",
+    ".line": 57,
+    ".access": "module",
+    ".calls": [
+      "classFlag",
+      "knowsManeuver",
+      "resolveClass",
+      "resolveInitiator"
+    ],
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item the $meta property was read from."
+      }
+    ],
+    ".return": {
+      ".type": "Item|null",
+      ".description": "Initiator Item."
+    }
+  },
+  "resolveSpellcasting": {
+    ".name": "resolveSpellcasting",
+    ".type": "function",
+    ".description": "$meta.spellcasting. A spellcasting profile returns itself. A class returns the actor's spellcasting profile whose system.class equals the class tag, as pf1's class sheet finds it. Initiator and Maneuver Items return null. Any other Item resolves its class and returns that class's profile. Null without an actor or a match.",
+    ".descriptionSource": "reviewed",
+    ".line": 73,
+    ".access": "module",
+    ".calls": [
+      "resolveClass",
+      "resolveSpellcasting"
+    ],
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item the $meta property was read from."
+      }
+    ],
+    ".return": {
+      ".type": "Item|null",
+      ".description": "Spellcasting profile Item."
+    }
+  },
+  "resolveChoices": {
+    ".name": "resolveChoices",
+    ".type": "function",
+    ".description": "Choices that apply to an item: those of the features of its class and its own.",
+    ".descriptionSource": "reviewed",
+    ".line": 53,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Values; empty without an actor."
+    }
+  }
+}

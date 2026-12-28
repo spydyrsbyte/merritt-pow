@@ -1,0 +1,233 @@
+<section class="tab merritt-pow-maneuvers" data-group="primary" data-tab="merritt-pow-maneuvers" data-application-part="{{partId}}">
+  <nav class="sheet-navigation tabs merritt-pow-initiators" data-group="{{group}}">
+    {{#each initiators}}
+    <a class="item {{cssClass}}" data-tab="{{id}}" data-group="{{@root.group}}" data-action="tab">
+      <span class="label">{{name}}</span>
+      <span class="initiator-level">{{level}}</span>
+    </a>
+    {{/each}}
+  </nav>
+
+  {{#each initiators}}
+  <section class="tab merritt-pow-initiator flexcol {{cssClass}}" data-group="{{@root.group}}" data-tab="{{id}}" data-initiator="{{id}}">
+    <header class="summary">
+      <div class="info-box">
+        <h5>{{localize "MERRITT_POW.Initiator.Level"}}</h5>
+        <span class="value">{{level}}</span>
+      </div>
+      <div class="info-box">
+        <h5>{{localize "MERRITT_POW.Initiator.Modifier"}}{{#if ability}} ({{ability}}){{/if}}</h5>
+        <span class="value">{{numberFormat mod sign=true decimals=0}}</span>
+      </div>
+      <div class="info-box-joined">
+        {{#if @root.edit}}
+        <div class="info-box{{#if (gt counts.known.value counts.known.max)}} over-max{{/if}}">
+          <h5>{{localize "MERRITT_POW.Initiator.Known"}}</h5>
+          <span class="value">{{counts.known.value}} / {{counts.known.max}}</span>
+        </div>
+        <div class="info-box{{#if (gt counts.readied.value counts.readied.max)}} over-max{{/if}}">
+          <h5>{{localize "MERRITT_POW.Initiator.Readied"}}</h5>
+          <span class="value">{{counts.readied.value}} / {{counts.readied.max}}</span>
+        </div>
+        {{#if @root.useStances}}
+        <div class="info-box{{#if (gt counts.stances.value counts.stances.max)}} over-max{{/if}}">
+          <h5>{{localize "MERRITT_POW.Initiator.Stances"}}</h5>
+          <span class="value">{{counts.stances.value}} / {{counts.stances.max}}</span>
+        </div>
+        {{/if}}
+        {{#if usesGranted}}
+        <div class="info-box{{#if (gt counts.chosen.value counts.chosen.max)}} over-max{{/if}}">
+          <h5>{{localize "MERRITT_POW.ActorTab.Chosen"}}</h5>
+          <span class="value">{{counts.chosen.value}} / {{counts.chosen.max}}</span>
+        </div>
+        {{/if}}
+        {{else}}
+        <div class="info-box">
+          <h5>{{localize "MERRITT_POW.Initiator.Readied"}}</h5>
+          <span class="value">{{counts.readied.value}}</span>
+        </div>
+        {{#if usesGranted}}
+        <div class="info-box">
+          <h5>{{localize "MERRITT_POW.Initiator.Granted"}}</h5>
+          <span class="value">{{counts.granted.value}} / {{counts.readied.value}}</span>
+        </div>
+        {{/if}}
+        {{/if}}
+      </div>
+      {{#if animus}}
+      <div class="info-box merritt-pow-animus">
+        <h5>{{localize "MERRITT_POW.Animus.Label"}}</h5>
+        <span class="value">
+          <a data-pow-action="animus" data-delta="-1" data-tooltip="MERRITT_POW.Animus.Subtract"><i class="fa-solid fa-minus" inert></i></a>
+          {{animus.points}}
+          <a data-pow-action="animus" data-delta="1" data-tooltip="MERRITT_POW.Animus.Add"><i class="fa-solid fa-plus" inert></i></a>
+        </span>
+      </div>
+      {{/if}}
+      {{#if illumination}}
+      <div class="info-box merritt-pow-animus">
+        <h5>{{localize "MERRITT_POW.Candle.Illumination"}}</h5>
+        <span class="value">
+          <a data-pow-action="illumination" data-delta="-1" data-tooltip="MERRITT_POW.Candle.Subtract"><i class="fa-solid fa-minus" inert></i></a>
+          {{illumination.points}}
+          <a data-pow-action="illumination" data-delta="1" data-tooltip="MERRITT_POW.Candle.Add"><i class="fa-solid fa-plus" inert></i></a>
+        </span>
+      </div>
+      {{/if}}
+      {{#if element}}
+      <div class="info-box merritt-pow-element">
+        <h5>{{localize "MERRITT_POW.Element.Label"}}</h5>
+        <select data-pow-action="element">
+          {{selectOptions element.choices selected=element.value blank="" localize=true}}
+        </select>
+      </div>
+      {{/if}}
+      {{#if @root.edit}}
+      <div class="controls">
+        <a data-pow-action="editInitiator" data-tooltip="MERRITT_POW.ActorTab.EditInitiator"><i class="fa-solid fa-edit fa-fw" inert></i></a>
+        <a data-action="deleteItem" data-item-id="{{id}}" data-tooltip="PF1.Delete.Item.Verb"><i class="fa-solid fa-trash fa-fw" inert></i></a>
+      </div>
+      {{/if}}
+    </header>
+
+    <ol class="item-groups-list">
+      {{#if @root.useStances}}
+      <ol class="item-list" data-list="stances">
+        <li class="flexrow item-list-header">
+          <div class="item-name"><h3>{{localize "MERRITT_POW.Initiator.Stances"}}</h3></div>
+          <div class="item-detail maneuver-level" data-tooltip="MERRITT_POW.Maneuver.Level">{{localize "MERRITT_POW.ActorTab.Level"}}</div>
+          <div class="item-detail maneuver-discipline">{{localize "MERRITT_POW.Maneuver.Discipline"}}</div>
+          <div class="item-detail maneuver-dc">{{localize "MERRITT_POW.ActorTab.DC"}}</div>
+          {{#if @root.edit}}
+          <div class="item-controls">
+            <a class="item-control" data-pow-action="create" data-level="{{reach}}" data-kind="stance" data-tooltip="PF1.Create.Item.Verb"><i class="fa-solid fa-plus" inert></i></a>
+            <a data-action="browse" data-category="{{@root.browseCategory}}" data-filters="{{browseStances}}" data-tooltip="PF1.CompendiumBrowser.Browse"><i class="fa-solid fa-search" inert></i></a>
+          </div>
+          {{else}}
+          <div class="item-detail item-actions"></div>
+          {{/if}}
+        </li>
+        {{#each stances}}
+        <li class="item flexrow{{#if active}} active{{/if}}" data-item-id="{{id}}">
+          <div class="item-image" data-action="displayItemCard" style="background-image: url({{img}})" data-tooltip="PF1.DisplayInChat"></div>
+          <div class="item-name" data-action="toggleItemSummary"><h4>{{name}}</h4></div>
+          <div class="item-detail maneuver-level">{{level}}</div>
+          <div class="item-detail maneuver-discipline">{{discipline}}</div>
+          <div class="item-detail maneuver-dc">{{dc}}</div>
+          {{#if @root.edit}}
+          <div class="item-controls">
+            <a class="item-control item-edit" data-action="editItem" data-tooltip="PF1.Edit.Item"><i class="fa-solid fa-edit fa-fw" inert></i></a>
+            <a class="item-control item-delete" data-action="deleteItem" data-tooltip="PF1.Delete.Item.Verb"><i class="fa-solid fa-trash fa-fw" inert></i></a>
+          </div>
+          {{else}}
+          <div class="item-detail item-actions">
+            {{#if active}}
+            <span class="stance-active" data-tooltip="MERRITT_POW.ActorTab.Active"><i class="fa-solid fa-person-rays" inert></i></span>
+            {{else}}
+            <a class="item-control" data-pow-action="stance" data-tooltip="MERRITT_POW.ActorTab.EnterStance"><i class="fa-solid fa-person-rays" inert></i></a>
+            {{/if}}
+          </div>
+          {{/if}}
+        </li>
+        {{/each}}
+      </ol>
+      {{/if}}
+
+      {{#if @root.edit}}
+      {{#each levels}}
+      <ol class="item-list" data-list="known-{{level}}" data-level="{{level}}">
+        <li class="flexrow item-list-header">
+          <div class="item-name"><h3>{{label}}</h3></div>
+          <div class="item-detail maneuver-kind">{{localize "MERRITT_POW.ActorTab.Kind"}}</div>
+          <div class="item-detail maneuver-discipline">{{localize "MERRITT_POW.Maneuver.Discipline"}}</div>
+          <div class="item-detail maneuver-dc">{{localize "MERRITT_POW.ActorTab.DC"}}</div>
+          <div class="item-detail maneuver-state">
+            <span data-tooltip="MERRITT_POW.Initiator.Readied">{{localize "MERRITT_POW.ActorTab.ReadiedShort"}}</span>
+            {{#if ../usesGranted}}<span data-tooltip="MERRITT_POW.ActorTab.Chosen">{{localize "MERRITT_POW.ActorTab.ChosenShort"}}</span>{{/if}}
+          </div>
+          <div class="item-controls">
+            <a class="item-control" data-pow-action="create" data-level="{{level}}" data-kind="strike" data-tooltip="PF1.Create.Item.Verb"><i class="fa-solid fa-plus" inert></i></a>
+            <a data-action="browse" data-category="{{@root.browseCategory}}" data-filters="{{browse}}" data-tooltip="PF1.CompendiumBrowser.Browse"><i class="fa-solid fa-search" inert></i></a>
+          </div>
+        </li>
+        {{#each entries}}
+        <li class="item flexrow{{#unless readied}} unreadied{{/unless}}{{#if expended}} expended{{/if}}" data-item-id="{{id}}">
+          <div class="item-image" data-action="displayItemCard" style="background-image: url({{img}})" data-tooltip="PF1.DisplayInChat"></div>
+          <div class="item-name" data-action="toggleItemSummary"><h4>{{name}}</h4></div>
+          <div class="item-detail maneuver-kind">{{kind}}</div>
+          <div class="item-detail maneuver-discipline">{{discipline}}</div>
+          <div class="item-detail maneuver-dc">{{dc}}</div>
+          <div class="item-detail maneuver-state">
+            <input type="checkbox" data-pow-action="ready" {{#if prerequisiteNote}}data-tooltip-text="{{prerequisiteNote}}"{{else}}data-tooltip="MERRITT_POW.Initiator.Readied"{{/if}} {{checked readied}} {{#unless valid}}{{#unless readied}}disabled{{/unless}}{{/unless}}>
+            {{#if ../../usesGranted}}<input type="checkbox" data-pow-action="choose" data-tooltip="MERRITT_POW.ActorTab.Chosen" {{checked chosen}} {{#unless readied}}disabled{{/unless}}>{{/if}}
+            {{#if expended}}<a class="item-control" data-pow-action="restore" data-tooltip="MERRITT_POW.ActorTab.Restore"><i class="fa-solid fa-rotate-left" inert></i></a>{{/if}}
+          </div>
+          <div class="item-controls">
+            <a class="item-control item-edit" data-action="editItem" data-tooltip="PF1.Edit.Item"><i class="fa-solid fa-edit fa-fw" inert></i></a>
+            <a class="item-control item-delete" data-action="deleteItem" data-tooltip="PF1.Delete.Item.Verb"><i class="fa-solid fa-trash fa-fw" inert></i></a>
+          </div>
+        </li>
+        {{/each}}
+      </ol>
+      {{/each}}
+
+      {{#if unassigned.length}}
+      <ol class="item-list" data-list="unassigned">
+        <li class="flexrow item-list-header">
+          <div class="item-name"><h3>{{localize "MERRITT_POW.ActorTab.Unassigned"}}</h3></div>
+          <div class="item-detail maneuver-kind">{{localize "MERRITT_POW.ActorTab.Kind"}}</div>
+          <div class="item-detail maneuver-level" data-tooltip="MERRITT_POW.Maneuver.Level">{{localize "MERRITT_POW.ActorTab.Level"}}</div>
+          <div class="item-controls"></div>
+        </li>
+        {{#each unassigned}}
+        <li class="item flexrow" data-item-id="{{id}}">
+          <div class="item-image" data-action="displayItemCard" style="background-image: url({{img}})" data-tooltip="PF1.DisplayInChat"></div>
+          <div class="item-name" data-action="toggleItemSummary"><h4>{{name}}</h4></div>
+          <div class="item-detail maneuver-kind">{{kind}}</div>
+          <div class="item-detail maneuver-level">{{level}}</div>
+          <div class="item-controls">
+            <a class="item-control" data-pow-action="learn" data-tooltip="MERRITT_POW.ActorTab.Learn"><i class="fa-solid fa-graduation-cap fa-fw" inert></i></a>
+            <a class="item-control item-delete" data-action="deleteItem" data-tooltip="PF1.Delete.Item.Verb"><i class="fa-solid fa-trash fa-fw" inert></i></a>
+          </div>
+        </li>
+        {{/each}}
+      </ol>
+      {{/if}}
+
+      {{else}}
+      <ol class="item-list" data-list="readied">
+        <li class="flexrow item-list-header">
+          <div class="item-name"><h3>{{localize "MERRITT_POW.ActorTab.ReadiedList"}}</h3></div>
+          <div class="item-detail maneuver-level" data-tooltip="MERRITT_POW.Maneuver.Level">{{localize "MERRITT_POW.ActorTab.Level"}}</div>
+          <div class="item-detail maneuver-kind">{{localize "MERRITT_POW.ActorTab.Kind"}}</div>
+          <div class="item-detail item-attacks"><label>{{localize "PF1.Attack.many"}}</label></div>
+          <div class="item-detail item-damage"><label>{{localize "PF1.Damage.Label"}}</label></div>
+          <div class="item-detail item-range"><i class="pf-icon pf-arrow-dunk" data-tooltip="PF1.Range.Label"></i></div>
+          <div class="item-detail maneuver-dc">{{localize "MERRITT_POW.ActorTab.DC"}}</div>
+          <div class="item-detail item-actions"><i class="pf-icon pf-gears" data-tooltip="PF1.Action.many"></i></div>
+        </li>
+        {{#each readied}}
+        <li class="item flexrow{{#if expended}} expended{{/if}}{{#if (and ../usesGranted (not granted))}} withheld{{/if}}" data-item-id="{{id}}">
+          <div class="item-image" data-action="displayItemCard" style="background-image: url({{img}})" data-tooltip="PF1.DisplayInChat"></div>
+          <div class="item-name" data-action="toggleItemSummary"><h4>{{name}}</h4></div>
+          <div class="item-detail maneuver-level">{{level}}</div>
+          <div class="item-detail maneuver-kind">{{kind}}</div>
+          <div class="item-detail item-attacks" data-tooltip-extended="item.{{id}}.attacks">{{#if hasAttack}}<label>{{attackSummary}}</label>{{/if}}</div>
+          <div class="item-detail item-damage" data-tooltip-extended="item.{{id}}.damage">{{#if hasDamage}}<label class="resolved-formula">{{actionDamage defaultAction}}</label>{{/if}}</div>
+          <div class="item-detail item-range" data-tooltip-extended="item.{{id}}.range">{{#if hasRange}}<label>{{actionRange defaultAction null}}</label>{{/if}}</div>
+          <div class="item-detail maneuver-dc">{{dc}}</div>
+          <div class="item-detail item-actions">
+            {{#if usable}}
+            <a class="item-control roll" data-pow-action="use" data-tooltip="MERRITT_POW.ActorTab.Use"><i class="fa-solid fa-dice-d20" inert></i></a>
+            {{else}}
+            <span class="item-control roll disabled" data-tooltip="{{#if expended}}MERRITT_POW.ActorTab.AlreadyExpended{{else}}MERRITT_POW.ActorTab.NotGranted{{/if}}"><i class="fa-solid fa-dice-d20" inert></i></span>
+            {{/if}}
+          </div>
+        </li>
+        {{/each}}
+      </ol>
+      {{/if}}
+    </ol>
+  </section>
+  {{/each}}
+</section>

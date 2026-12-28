@@ -1,0 +1,196 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW sourcebooks",
+  ".type": "module",
+  ".description": "World setting and settings menu for choosing which compendium packs that carry disciplines are allowed in the world. Changing the setting rebuilds the Maneuvers compendium browser and imports the disciplines of the allowed packs.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Sourcebooks/main.mjs",
+  ".sourceHash": "743bc5f7b2ae07bf71ea6e86c39453977428ccbabb9c9d27e926f7f27336c47c",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "ALLOWED_SOURCEBOOKS",
+          "imported": "ALLOWED_SOURCEBOOKS"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        },
+        {
+          "local": "SOURCEBOOKS_MENU",
+          "imported": "SOURCEBOOKS_MENU"
+        },
+        {
+          "local": "setting",
+          "imported": "setting"
+        }
+      ]
+    },
+    {
+      ".from": "../Disciplines/import.mjs",
+      ".names": [
+        {
+          "local": "importPackDisciplines",
+          "imported": "importPackDisciplines"
+        },
+        {
+          "local": "packDisciplines",
+          "imported": "packDisciplines"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverBrowser/main.mjs",
+      ".names": [
+        {
+          "local": "resetManeuverBrowser",
+          "imported": "resetManeuverBrowser"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "templates/sourcebooks-config.hbs",
+    "lang/en.json",
+    "module.json"
+  ],
+  "DEFAULT_SOURCEBOOKS": {
+    ".name": "DEFAULT_SOURCEBOOKS",
+    ".type": "constant",
+    ".description": "Allowed packs in a new world: this module's Path of War and Path of War Expanded compendiums.",
+    ".valueType": "string[]",
+    ".line": 6,
+    ".access": "module"
+  },
+  "sourcebookPacks": {
+    ".name": "sourcebookPacks",
+    ".type": "function",
+    ".description": "Every pack in game.packs that carries at least one discipline in its manifest flags, sorted by package name, then label.",
+    ".descriptionSource": "reviewed",
+    ".line": 8,
+    ".access": "module",
+    ".parameters": [],
+    ".return": {
+      ".type": "CompendiumCollection[]",
+      ".description": "Packs with disciplines."
+    },
+    ".calls": [
+      "packDisciplines"
+    ]
+  },
+  "SourcebooksConfig": {
+    ".name": "SourcebooksConfig",
+    ".type": "class",
+    ".description": "Settings menu form listing the packs with disciplines, one checkbox each, with the package title and the names of the pack's disciplines.",
+    ".descriptionSource": "reviewed",
+    ".line": 14,
+    ".access": "internal",
+    ".exported": true,
+    ".signature": "class SourcebooksConfig extends HandlebarsApplicationMixin(ApplicationV2)",
+    "DEFAULT_OPTIONS": {
+      ".name": "DEFAULT_OPTIONS",
+      ".type": "property",
+      ".description": "Form window, closed when submitted.",
+      ".line": 15,
+      ".access": "public",
+      ".modifiers": [
+        "static"
+      ]
+    },
+    "PARTS": {
+      ".name": "PARTS",
+      ".type": "property",
+      ".description": "The sourcebooks template and the generic form footer.",
+      ".line": 24,
+      ".access": "public",
+      ".modifiers": [
+        "static"
+      ]
+    },
+    "_prepareContext": {
+      ".name": "_prepareContext",
+      ".type": "method",
+      ".description": "Adds packs (collection ID, label, package title, discipline names, whether allowed) and the save button.",
+      ".descriptionSource": "reviewed",
+      ".line": 29,
+      ".access": "protected",
+      ".async": true,
+      ".parameters": [
+        {
+          ".name": "options",
+          ".type": "object",
+          ".description": "Render options."
+        }
+      ],
+      ".return": {
+        ".type": "Promise<object>",
+        ".description": "Template context."
+      },
+      ".calls": [
+        "sourcebookPacks",
+        "packDisciplines",
+        "setting"
+      ]
+    },
+    "onSubmit": {
+      ".name": "onSubmit",
+      ".type": "method",
+      ".description": "Writes the collection IDs of the checked packs to the Allowed Sourcebooks setting. Reads the checkboxes' data-pack attributes because pack IDs contain dots.",
+      ".descriptionSource": "reviewed",
+      ".line": 44,
+      ".access": "internal",
+      ".modifiers": [
+        "static"
+      ],
+      ".async": true,
+      ".parameters": [
+        {
+          ".name": "event",
+          ".type": "SubmitEvent",
+          ".description": "Submit event."
+        },
+        {
+          ".name": "form",
+          ".type": "HTMLFormElement",
+          ".description": "Form element."
+        }
+      ],
+      ".return": {
+        ".type": "Promise<void>",
+        ".description": "No return value."
+      },
+      ".calls": [
+        "game.settings.set"
+      ],
+      ".effects": [
+        "Writes the Allowed Sourcebooks world setting."
+      ]
+    }
+  },
+  "registerSourcebooks": {
+    ".name": "registerSourcebooks",
+    ".type": "function",
+    ".description": "Registers the hidden world setting Allowed Sourcebooks (a list of pack collection IDs; default DEFAULT_SOURCEBOOKS), whose change runs resetManeuverBrowser and importPackDisciplines, and the gamemaster-only Sourcebooks settings menu.",
+    ".descriptionSource": "reviewed",
+    ".line": 50,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "game.settings.register",
+      "game.settings.registerMenu",
+      "importPackDisciplines",
+      "resetManeuverBrowser"
+    ],
+    ".effects": [
+      "Registers one world setting and one settings menu."
+    ]
+  }
+}

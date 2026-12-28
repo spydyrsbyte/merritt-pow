@@ -1,0 +1,276 @@
+{
+  ".schemaVersion": 1,
+  ".name": "CandlePoints",
+  ".type": "module",
+  ".description": "Distances, free spaces and picking a space on the canvas.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Candle/points.mjs",
+  ".sourceHash": "3480835e185c8e4497bb078c0e0718539619dbab00ab4872ec2eb199503fcbfd",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Candle/main.mjs"
+  ],
+  "RANGE_COLOR": {
+    ".name": "RANGE_COLOR",
+    ".type": "constant",
+    ".description": "Color of the drawn range.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "module",
+    ".valueType": "number"
+  },
+  "sceneFeet": {
+    ".name": "sceneFeet",
+    ".type": "function",
+    ".description": "Feet in the configured distance unit.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "feet",
+        ".type": "number",
+        ".description": "Feet."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Distance."
+    }
+  },
+  "tokenDistance": {
+    ".name": "tokenDistance",
+    ".type": "function",
+    ".description": "Shortest distance between two tokens.",
+    ".descriptionSource": "reviewed",
+    ".line": 9,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "first",
+        ".type": "TokenDocument",
+        ".description": "Token."
+      },
+      {
+        ".name": "second",
+        ".type": "TokenDocument",
+        ".description": "Token."
+      },
+      {
+        ".name": "position",
+        ".type": "object",
+        ".description": "Position of the second token, when not its own."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Distance."
+    }
+  },
+  "isFree": {
+    ".name": "isFree",
+    ".type": "function",
+    ".description": "Whether no creature is in the space.",
+    ".descriptionSource": "reviewed",
+    ".line": 19,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "token",
+        ".type": "TokenDocument",
+        ".description": "Token."
+      },
+      {
+        ".name": "position",
+        ".type": "object",
+        ".description": "x and y."
+      },
+      {
+        ".name": "ignored",
+        ".type": "TokenDocument[]",
+        ".description": "Tokens left out."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when free."
+    }
+  },
+  "nearestFree": {
+    ".name": "nearestFree",
+    ".type": "function",
+    ".description": "Nearest free space around a position.",
+    ".descriptionSource": "reviewed",
+    ".line": 31,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "token",
+        ".type": "TokenDocument",
+        ".description": "Token."
+      },
+      {
+        ".name": "position",
+        ".type": "object",
+        ".description": "x and y."
+      },
+      {
+        ".name": "ignored",
+        ".type": "TokenDocument[]",
+        ".description": "Tokens left out."
+      }
+    ],
+    ".return": {
+      ".type": "object|null",
+      ".description": "x and y."
+    }
+  },
+  "displace": {
+    ".name": "displace",
+    ".type": "function",
+    ".description": "Teleports a token.",
+    ".descriptionSource": "reviewed",
+    ".line": 47,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "token",
+        ".type": "TokenDocument",
+        ".description": "Token."
+      },
+      {
+        ".name": "position",
+        ".type": "object",
+        ".description": "x, y, elevation and level."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<TokenDocument>",
+      ".description": "Updated token."
+    },
+    ".effects": [
+      "Updates the token."
+    ]
+  },
+  "drawRange": {
+    ".name": "drawRange",
+    ".type": "function",
+    ".description": "Draws the range circle.",
+    ".descriptionSource": "reviewed",
+    ".line": 51,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "origin",
+        ".type": "object",
+        ".description": "Center."
+      },
+      {
+        ".name": "distance",
+        ".type": "number",
+        ".description": "Distance."
+      }
+    ],
+    ".return": {
+      ".type": "PIXI.Graphics",
+      ".description": "Circle."
+    }
+  },
+  "pickPoint": {
+    ".name": "pickPoint",
+    ".type": "function",
+    ".description": "Waits for a click within range.",
+    ".descriptionSource": "reviewed",
+    ".line": 60,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "token, distance."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<object|null>",
+      ".description": "Point, null when cancelled."
+    }
+  },
+  "pickPosition": {
+    ".name": "pickPosition",
+    ".type": "function",
+    ".description": "Picks a token position within range.",
+    ".descriptionSource": "reviewed",
+    ".line": 92,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "token, from, feet, mustBeFree, ignored."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<object|null>",
+      ".description": "Position."
+    }
+  },
+  "tokenOf": {
+    ".name": "tokenOf",
+    ".type": "function",
+    ".description": "Token of an actor on the viewed scene.",
+    ".descriptionSource": "reviewed",
+    ".line": 110,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "TokenDocument|null",
+      ".description": "Token."
+    }
+  },
+  "candleData": {
+    ".name": "candleData",
+    ".type": "function",
+    ".description": "Candle flag of a token.",
+    ".descriptionSource": "reviewed",
+    ".line": 116,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "token",
+        ".type": "TokenDocument",
+        ".description": "Token."
+      }
+    ],
+    ".return": {
+      ".type": "object|undefined",
+      ".description": "feature and follows."
+    }
+  }
+}

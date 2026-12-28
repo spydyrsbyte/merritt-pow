@@ -1,0 +1,341 @@
+{
+  ".schemaVersion": 1,
+  ".name": "Auras",
+  ".type": "module",
+  ".description": "Puts the buffs of auras on tokens in range and takes them off again.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Auras/main.mjs",
+  ".sourceHash": "882092f066da1ff889746ba94fc3b91274d5da248d0d93afe97e3519c81a4bef",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "../PlacedBuffs/main.mjs",
+      ".names": [
+        {
+          "local": "createPlacedBuff",
+          "imported": "createPlacedBuff"
+        },
+        {
+          "local": "distanceBetween",
+          "imported": "distanceBetween"
+        }
+      ]
+    },
+    {
+      ".from": "../Features/main.mjs",
+      ".names": [
+        {
+          "local": "buffRequest",
+          "imported": "buffRequest"
+        },
+        {
+          "local": "evaluate",
+          "imported": "evaluate"
+        },
+        {
+          "local": "featureData",
+          "imported": "featureData"
+        },
+        {
+          "local": "featureLevel",
+          "imported": "featureLevel"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Features/main.mjs",
+    "scripts/POW/PlacedBuffs/main.mjs"
+  ],
+  "AURA_FLAG": {
+    ".name": "AURA_FLAG",
+    ".type": "constant",
+    ".description": "Flag key of a feature's auras.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "RECEIVED_FLAG": {
+    ".name": "RECEIVED_FLAG",
+    ".type": "constant",
+    ".description": "Flag key marking a buff that an aura gave.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "SYNC_DELAY": {
+    ".name": "SYNC_DELAY",
+    ".type": "constant",
+    ".description": "Milliseconds before an update.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "module",
+    ".valueType": "number"
+  },
+  "TOKEN_KEYS": {
+    ".name": "TOKEN_KEYS",
+    ".type": "constant",
+    ".description": "Token changes that need an update.",
+    ".descriptionSource": "reviewed",
+    ".line": 8,
+    ".access": "module",
+    ".valueType": "string[]"
+  },
+  "timers": {
+    ".name": "timers",
+    ".type": "constant",
+    ".description": "Waiting updates per scene.",
+    ".descriptionSource": "reviewed",
+    ".line": 9,
+    ".access": "module",
+    ".valueType": "Map"
+  },
+  "running": {
+    ".name": "running",
+    ".type": "constant",
+    ".description": "Running updates per scene.",
+    ".descriptionSource": "reviewed",
+    ".line": 10,
+    ".access": "module",
+    ".valueType": "Map"
+  },
+  "aurasOf": {
+    ".name": "aurasOf",
+    ".type": "function",
+    ".description": "Active auras of an actor.",
+    ".descriptionSource": "reviewed",
+    ".line": 12,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "item and aura."
+    }
+  },
+  "reaches": {
+    ".name": "reaches",
+    ".type": "function",
+    ".description": "Whether an aura works on a token.",
+    ".descriptionSource": "reviewed",
+    ".line": 18,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "aura",
+        ".type": "object",
+        ".description": "Aura."
+      },
+      {
+        ".name": "source",
+        ".type": "TokenDocument",
+        ".description": "Token with the aura."
+      },
+      {
+        ".name": "target",
+        ".type": "TokenDocument",
+        ".description": "Token."
+      },
+      {
+        ".name": "distance",
+        ".type": "number",
+        ".description": "Range."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when it does."
+    }
+  },
+  "wantedAuras": {
+    ".name": "wantedAuras",
+    ".type": "function",
+    ".description": "Auras each actor on a scene is in.",
+    ".descriptionSource": "reviewed",
+    ".line": 25,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "scene",
+        ".type": "Scene",
+        ".description": "Scene."
+      }
+    ],
+    ".return": {
+      ".type": "Map",
+      ".description": "Actor to auras."
+    }
+  },
+  "syncScene": {
+    ".name": "syncScene",
+    ".type": "function",
+    ".description": "Adds and removes the buffs on a scene.",
+    ".descriptionSource": "reviewed",
+    ".line": 43,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "scene",
+        ".type": "Scene",
+        ".description": "Scene."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Creates and deletes buffs."
+    ]
+  },
+  "runSync": {
+    ".name": "runSync",
+    ".type": "function",
+    ".description": "Runs an update after the one before it.",
+    ".descriptionSource": "reviewed",
+    ".line": 55,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "scene",
+        ".type": "Scene",
+        ".description": "Scene."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "queueSync": {
+    ".name": "queueSync",
+    ".type": "function",
+    ".description": "Queues an update for the active GM.",
+    ".descriptionSource": "reviewed",
+    ".line": 61,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "scene",
+        ".type": "Scene",
+        ".description": "Scene."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "carriesAura": {
+    ".name": "carriesAura",
+    ".type": "function",
+    ".description": "Whether an item has an aura.",
+    ".descriptionSource": "reviewed",
+    ".line": 67,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True with an aura."
+    }
+  },
+  "onItemChange": {
+    ".name": "onItemChange",
+    ".type": "function",
+    ".description": "Queues an update after an item changes.",
+    ".descriptionSource": "reviewed",
+    ".line": 71,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onUpdateActor": {
+    ".name": "onUpdateActor",
+    ".type": "function",
+    ".description": "Queues an update after abilities change.",
+    ".descriptionSource": "reviewed",
+    ".line": 76,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "changed",
+        ".type": "object",
+        ".description": "Changes."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onEffectChange": {
+    ".name": "onEffectChange",
+    ".type": "function",
+    ".description": "Queues an update after a condition changes.",
+    ".descriptionSource": "reviewed",
+    ".line": 80,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "effect",
+        ".type": "ActiveEffect",
+        ".description": "Effect."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "registerAuras": {
+    ".name": "registerAuras",
+    ".type": "function",
+    ".description": "Adds the hooks.",
+    ".descriptionSource": "reviewed",
+    ".line": 85,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  }
+}

@@ -1,0 +1,1142 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW initiator data",
+  ".type": "module",
+  ".description": "Initiator Item data model, class flag access, the calculated initiator level, initiating modifier and maneuver totals, granted maneuvers through an encounter, and recovery of expended maneuvers.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/InitiatorItems/data.mjs",
+  ".sourceHash": "2b3fb093372eb50f4d79f4141dc3b2dcc8dd9c91588a86d34ed5e393ef9cb9d3",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "ALLOW_ZERO_LEVEL_INITIATORS",
+          "imported": "ALLOW_ZERO_LEVEL_INITIATORS"
+        },
+        {
+          "local": "NON_INITIATOR_MULTIPLIER",
+          "imported": "NON_INITIATOR_MULTIPLIER"
+        },
+        {
+          "local": "USE_STANCES",
+          "imported": "USE_STANCES"
+        },
+        {
+          "local": "setting",
+          "imported": "setting"
+        }
+      ]
+    },
+    {
+      ".from": "../Recovery/dialog.mjs",
+      ".names": [
+        {
+          "local": "chooseExpended",
+          "imported": "chooseExpended"
+        }
+      ]
+    },
+    {
+      ".from": "../Choices/data.mjs",
+      ".names": [
+        {
+          "local": "DISCIPLINES_FLAG",
+          "imported": "DISCIPLINES_FLAG"
+        },
+        {
+          "local": "featureDisciplines",
+          "imported": "featureDisciplines"
+        },
+        {
+          "local": "isPicked",
+          "imported": "isPicked"
+        },
+        {
+          "local": "tradedDisciplines",
+          "imported": "tradedDisciplines"
+        }
+      ]
+    }
+  ],
+  "MODULE_ID": {
+    ".name": "MODULE_ID",
+    ".type": "constant",
+    ".description": "Module ID, used as the flag scope and sheet namespace.",
+    ".valueType": "string",
+    ".initialExpression": "\"merritt-pow\"",
+    ".line": 5,
+    ".access": "internal",
+    ".exported": true
+  },
+  "ITEM_TYPE": {
+    ".name": "ITEM_TYPE",
+    ".type": "constant",
+    ".description": "Full Item subtype name of the Initiator Item.",
+    ".valueType": "string",
+    ".initialExpression": "`${MODULE_ID}.initiator`",
+    ".line": 6,
+    ".access": "internal",
+    ".exported": true
+  },
+  "MANEUVER_LEVELS": {
+    ".name": "MANEUVER_LEVELS",
+    ".type": "constant",
+    ".description": "Maneuver levels 0 through 9.",
+    ".valueType": "number[]",
+    ".line": 7,
+    ".access": "internal",
+    ".exported": true
+  },
+  "CLASS_LEVELS": {
+    ".name": "CLASS_LEVELS",
+    ".type": "constant",
+    ".description": "Class levels 0 through 20 used as keys of a class's per-level maneuver deltas.",
+    ".valueType": "number[]",
+    ".line": 8,
+    ".access": "internal",
+    ".exported": true
+  },
+  "DEFAULT_LEVEL_FORMULA": {
+    ".name": "DEFAULT_LEVEL_FORMULA",
+    ".type": "constant",
+    ".description": "Initiator level formula used for a class whose flag has no formula.",
+    ".valueType": "string",
+    ".initialExpression": "\"@item.level\"",
+    ".line": 9,
+    ".access": "internal",
+    ".exported": true
+  },
+  "CLASS_FLAG": {
+    ".name": "CLASS_FLAG",
+    ".type": "constant",
+    ".description": "Flag key below the merritt-pow scope that holds a class's initiator data.",
+    ".valueType": "string",
+    ".initialExpression": "\"initiator\"",
+    ".line": 10,
+    ".access": "internal",
+    ".exported": true
+  },
+  "ACCESS_TYPES": {
+    ".name": "ACCESS_TYPES",
+    ".type": "constant",
+    ".description": "Ways an Initiator's readied maneuvers become usable: readied (any readied, unexpended maneuver) or granted (only granted maneuvers, Mystic style).",
+    ".valueType": "string[]",
+    ".line": 12,
+    ".access": "internal",
+    ".exported": true
+  },
+  "ANIMUS_SOURCES": {
+    ".name": "ANIMUS_SOURCES",
+    ".type": "constant",
+    ".description": "Choices of settings.animus: none, mystic (Animus class feature), tap (Tap Animus feat).",
+    ".descriptionSource": "reviewed",
+    ".line": 13,
+    ".access": "internal",
+    ".exported": true,
+    ".valueType": "string[]"
+  },
+  "ELEMENTS": {
+    ".name": "ELEMENTS",
+    ".type": "constant",
+    ".description": "Elemental Flux elements: air, earth, fire, water.",
+    ".descriptionSource": "reviewed",
+    ".line": 14,
+    ".access": "internal",
+    ".exported": true,
+    ".valueType": "string[]"
+  },
+  "RECOVER_TEMPLATE": {
+    ".name": "RECOVER_TEMPLATE",
+    ".type": "constant",
+    ".description": "Path of the recovery dialog template.",
+    ".valueType": "string",
+    ".line": 22,
+    ".access": "module"
+  },
+  "idList": {
+    ".name": "idList",
+    ".type": "function",
+    ".description": "Builds an ArrayField of non-blank strings used for lists of embedded maneuver Item IDs.",
+    ".descriptionSource": "reviewed",
+    ".line": 24,
+    ".access": "module",
+    ".parameters": [],
+    ".return": {
+      ".type": "ArrayField",
+      ".description": "New field."
+    }
+  },
+  "levelLists": {
+    ".name": "levelLists",
+    ".type": "function",
+    ".description": "Builds a SchemaField keyed \"0\" through \"9\", each holding an embedded ID list.",
+    ".descriptionSource": "reviewed",
+    ".line": 29,
+    ".access": "module",
+    ".parameters": [],
+    ".return": {
+      ".type": "SchemaField",
+      ".description": "New field."
+    },
+    ".calls": [
+      "idList"
+    ]
+  },
+  "MANEUVER_PATHS": {
+    ".name": "MANEUVER_PATHS",
+    ".type": "constant",
+    ".description": "Paths below system of every maneuver ID list: known and stances for each maneuver level, readied, expended, granted.current and granted.initial.",
+    ".valueType": "string[]",
+    ".line": 34,
+    ".access": "internal",
+    ".exported": true
+  },
+  "isOwningPath": {
+    ".name": "isOwningPath",
+    ".type": "function",
+    ".description": "Reports whether a list path is a known or stances list. Only those lists put a maneuver on the actor and keep it there.",
+    ".descriptionSource": "reviewed",
+    ".line": 42,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "path",
+        ".type": "string",
+        ".description": "List path below system."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True for a known or stances list."
+    }
+  },
+  "maneuverPath": {
+    ".name": "maneuverPath",
+    ".type": "function",
+    ".description": "Owning list path for a maneuver: maneuvers.stances.<level> for a stance, maneuvers.known.<level> otherwise. Returns null for a stance when Use Stances is off, because stances do not exist then.",
+    ".descriptionSource": "reviewed",
+    ".line": 46,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Maneuver Item."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Path below system."
+    },
+    ".calls": [
+      "setting"
+    ]
+  },
+  "relistManeuver": {
+    ".name": "relistManeuver",
+    ".type": "function",
+    ".description": "Moves a maneuver's embedded ID to the known or stances list that matches its current level and kind, when the Initiator holds it in a different known or stances list. Moving it into a stances list also removes it from readied, expended and granted lists; moving it out clears maneuvers.activeStance when it held the ID. Returns null when the Initiator does not hold it or it is already in the right list. When the maneuver has no owning path (a stance with Use Stances off), removes it from every list instead (stripManeuver).",
+    ".descriptionSource": "reviewed",
+    ".line": 52,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Maneuver Item."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Item>|null",
+      ".description": "The update, or null when nothing moves."
+    },
+    ".calls": [
+      "maneuverPath",
+      "isOwningPath",
+      "foundry.utils.getProperty",
+      "Item#update",
+      "stripManeuver"
+    ]
+  },
+  "unreadyUpdate": {
+    ".name": "unreadyUpdate",
+    ".type": "function",
+    ".description": "Update data that unreadies the given maneuvers: removes their IDs from the readied, expended, granted.current and granted.initial lists.",
+    ".descriptionSource": "reviewed",
+    ".line": 73,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "lists",
+        ".type": "object",
+        ".description": "The Initiator's source maneuvers lists."
+      },
+      {
+        ".name": "ids",
+        ".type": "string[]",
+        ".description": "Embedded maneuver IDs."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Item update data."
+    }
+  },
+  "stripManeuver": {
+    ".name": "stripManeuver",
+    ".type": "function",
+    ".description": "Removes the embedded ID from every maneuver list of the Initiator, and clears maneuvers.activeStance when it holds the ID, in one update. Returns null when nothing holds it.",
+    ".descriptionSource": "reviewed",
+    ".line": 84,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "id",
+        ".type": "string",
+        ".description": "Embedded maneuver Item ID."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Item>|null",
+      ".description": "The update, or null when nothing changed."
+    },
+    ".calls": [
+      "foundry.utils.getProperty",
+      "foundry.utils.isEmpty",
+      "Item#update"
+    ]
+  },
+  "addManeuver": {
+    ".name": "addManeuver",
+    ".type": "function",
+    ".description": "Adds a Maneuver Item to the list at the path. Warns and returns null when the Initiator is not on an actor. An Item already on that actor keeps its embedded ID. Any other Item is copied onto the actor when the path is a known or stances list, and refused with a warning otherwise. The ID is added to the list when it is not already there.",
+    ".descriptionSource": "reviewed",
+    ".line": 95,
+    ".access": "internal",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "path",
+        ".type": "string",
+        ".description": "List path below system."
+      },
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Maneuver Item to add."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<string|null>",
+      ".description": "Embedded ID of the maneuver, or null when it was not added."
+    },
+    ".calls": [
+      "ui.notifications.warn",
+      "Actor#createEmbeddedDocuments",
+      "Item#update",
+      "isOwningPath"
+    ],
+    ".exported": true
+  },
+  "classFlag": {
+    ".name": "classFlag",
+    ".type": "function",
+    ".description": "Returns a class Item's flags.merritt-pow.initiator object, or an empty object when it has none.",
+    ".descriptionSource": "reviewed",
+    ".line": 118,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "cls",
+        ".type": "Item",
+        ".description": "Class Item."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Class initiator flag data."
+    },
+    ".calls": [
+      "Item#getFlag"
+    ]
+  },
+  "linksTo": {
+    ".name": "linksTo",
+    ".type": "function",
+    ".description": "Reports whether a class links to an Initiator Item: the class's initiator link equals the Item's embedded ID and both are on the same actor. The embedded ID is kept when an actor is duplicated, imported or exported, where the full UUID changes.",
+    ".descriptionSource": "reviewed",
+    ".line": 139,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "cls",
+        ".type": "Item",
+        ".description": "Class Item."
+      },
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "Whether the class links to the Item."
+    },
+    ".calls": [
+      "classFlag"
+    ]
+  },
+  "classInitiatorLevel": {
+    ".name": "classInitiatorLevel",
+    ".type": "function",
+    ".description": "Evaluates a class's initiator level formula, or @item.level when the flag has none, against the class Item's roll data. Returns 0 when the result is not a finite number.",
+    ".descriptionSource": "reviewed",
+    ".line": 145,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "cls",
+        ".type": "Item",
+        ".description": "Class Item."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Levels this class contributes."
+    },
+    ".calls": [
+      "classFlag",
+      "Roll.defaultImplementation.safeRollSync",
+      "Item#getRollData"
+    ]
+  },
+  "randomIndex": {
+    ".name": "randomIndex",
+    ".type": "function",
+    ".description": "Random index below length from Foundry's uniform random source.",
+    ".descriptionSource": "reviewed",
+    ".line": 151,
+    ".access": "module",
+    ".calls": [
+      "CONFIG.Dice.randomUniform"
+    ],
+    ".parameters": [
+      {
+        ".name": "length",
+        ".type": "number",
+        ".description": "List length."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Index."
+    }
+  },
+  "countedClasses": {
+    ".name": "countedClasses",
+    ".type": "function",
+    ".description": "Returns the class Items of the Item's actor, leaving out mythic classes. Returns an empty list for an Item without an actor.",
+    ".descriptionSource": "reviewed",
+    ".line": 155,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      }
+    ],
+    ".return": {
+      ".type": "Item[]",
+      ".description": "Class Items."
+    }
+  },
+  "InitiatorData": {
+    ".name": "InitiatorData",
+    ".type": "class",
+    ".description": "Data model of the Initiator Item. Stores maneuver lists of embedded Item IDs, the active stance, the initiating ability link and the IDs of the Initiator's disciplines whether its maneuvers show in the Combat tab and its maneuver access (readied or granted). settings.level, settings.maneuvers, settings.availableDisciplines, settings.modifier.ability and settings.modifier.value are calculated on read and never stored.",
+    ".descriptionSource": "reviewed",
+    ".line": 161,
+    ".access": "internal",
+    ".exported": true,
+    ".signature": "class InitiatorData extends foundry.abstract.TypeDataModel",
+    "defineSchema": {
+      ".name": "defineSchema",
+      ".type": "method",
+      ".description": "maneuvers: stances and known (embedded ID lists keyed by maneuver level 0-9), readied, expended, granted.current and granted.initial (embedded ID lists), activeStance (embedded ID of the active stance, or blank). settings: modifier.link (ability key or blank), disciplines (list of discipline IDs from the Disciplines setting), showInCombat (boolean, default true: whether this Initiator's usable maneuvers appear in the Combat tab section), access (readied or granted, default readied). maneuvers.activeElement (blank or an element) and settings.animus (an animus source, default none).",
+      ".descriptionSource": "reviewed",
+      ".line": 162,
+      ".access": "internal",
+      ".modifiers": [
+        "static"
+      ],
+      ".parameters": [],
+      ".return": {
+        ".type": "object",
+        ".description": "Schema fields."
+      },
+      ".calls": [
+        "idList",
+        "levelLists"
+      ]
+    },
+    "migrateData": {
+      ".name": "migrateData",
+      ".type": "method",
+      ".description": "Converts a stored disciplines list of objects to a list of their non-blank id values, then calls the parent migration.",
+      ".descriptionSource": "reviewed",
+      ".line": 190,
+      ".access": "internal",
+      ".modifiers": [
+        "static"
+      ],
+      ".parameters": [
+        {
+          ".name": "source",
+          ".type": "object",
+          ".description": "Stored source data."
+        }
+      ],
+      ".return": {
+        ".type": "object",
+        ".description": "Migrated source data."
+      }
+    },
+    "prepareDerivedData": {
+      ".name": "prepareDerivedData",
+      ".type": "method",
+      ".description": "Defines settings.level, settings.maneuvers, settings.availableDisciplines, settings.modifier.ability and settings.modifier.value as non-enumerable getters on the prepared settings objects, so each is calculated every time it is read.",
+      ".descriptionSource": "reviewed",
+      ".line": 200,
+      ".access": "internal",
+      ".parameters": [],
+      ".return": {
+        ".type": "void",
+        ".description": "No return value."
+      },
+      ".calls": [
+        "#level",
+        "#maneuvers",
+        "#availableDisciplines",
+        "#ability",
+        "#modifier"
+      ],
+      ".effects": [
+        "Defines five getters on this.settings and this.settings.modifier."
+      ]
+    },
+    "linkedClasses": {
+      ".name": "linkedClasses",
+      ".type": "getter",
+      ".description": "Counted classes of the actor that link to this Initiator Item.",
+      ".descriptionSource": "reviewed",
+      ".line": 213,
+      ".access": "internal",
+      ".parameters": [],
+      ".return": {
+        ".type": "Item[]",
+        ".description": "Linked class Items."
+      },
+      ".calls": [
+        "countedClasses",
+        "linksTo"
+      ]
+    },
+    "usesGranted": {
+      ".name": "usesGranted",
+      ".type": "getter",
+      ".description": "Whether the Initiator uses granted maneuvers: settings.access is granted. The class's granted initial and total numbers only take effect then.",
+      ".descriptionSource": "reviewed",
+      ".line": 221,
+      ".access": "internal",
+      ".parameters": [],
+      ".return": {
+        ".type": "boolean",
+        ".description": "Uses granted maneuvers."
+      }
+    },
+    "inEncounter": {
+      ".name": "inEncounter",
+      ".type": "getter",
+      ".description": "Whether the Initiator's actor is in combat.",
+      ".descriptionSource": "reviewed",
+      ".line": 225,
+      ".access": "internal",
+      ".parameters": [],
+      ".return": {
+        ".type": "boolean",
+        ".description": "In combat."
+      }
+    },
+    "grantedIds": {
+      ".name": "grantedIds",
+      ".type": "getter",
+      ".description": "The maneuvers granted now: granted.current while the actor is in combat, otherwise granted.initial (the chosen ones).",
+      ".descriptionSource": "reviewed",
+      ".line": 229,
+      ".access": "internal",
+      ".parameters": [],
+      ".return": {
+        ".type": "string[]",
+        ".description": "Embedded maneuver Item IDs."
+      }
+    },
+    "canUse": {
+      ".name": "canUse",
+      ".type": "method",
+      ".description": "Whether a maneuver can be used now: readied, not expended, and, when the Initiator uses granted maneuvers, in grantedIds (chosen out of combat, granted.current in combat).",
+      ".descriptionSource": "reviewed",
+      ".line": 234,
+      ".access": "internal",
+      ".parameters": [
+        {
+          ".name": "id",
+          ".type": "string",
+          ".description": "Embedded maneuver Item ID."
+        }
+      ],
+      ".return": {
+        ".type": "boolean",
+        ".description": "Usable."
+      }
+    },
+    "#grantedGroup": {
+      ".name": "#grantedGroup",
+      ".type": "method",
+      ".description": "A new group of granted maneuvers: the readied maneuvers in granted.initial (the chosen ones), up to the calculated granted.initial, then random other readied maneuvers until the calculated granted.total is reached.",
+      ".descriptionSource": "reviewed",
+      ".line": 280,
+      ".access": "internal",
+      ".modifiers": [
+        "private"
+      ],
+      ".calls": [
+        "randomIndex"
+      ],
+      ".parameters": [],
+      ".return": {
+        ".type": "string[]",
+        ".description": "Embedded IDs to grant."
+      }
+    },
+    "beginEncounter": {
+      ".name": "beginEncounter",
+      ".type": "method",
+      ".description": "Start of an encounter: clears the expended list and sets granted.current to a new granted group, or empties it when the Initiator does not use granted maneuvers.",
+      ".descriptionSource": "reviewed",
+      ".line": 289,
+      ".access": "internal",
+      ".calls": [
+        "#grantedGroup",
+        "Item#update"
+      ],
+      ".parameters": [],
+      ".return": {
+        ".type": "Promise<Item>",
+        ".description": "The update."
+      }
+    },
+    "endTurn": {
+      ".name": "endTurn",
+      ".type": "method",
+      ".description": "End of the actor's combat turn. Does nothing (null) when the Initiator does not use granted maneuvers. Grants one random withheld readied maneuver; when none is withheld, recovers all expended maneuvers and grants a new group as at the start of an encounter.",
+      ".descriptionSource": "reviewed",
+      ".line": 296,
+      ".access": "internal",
+      ".calls": [
+        "randomIndex",
+        "beginEncounter",
+        "Item#update"
+      ],
+      ".parameters": [],
+      ".return": {
+        ".type": "Promise<Item>|null",
+        ".description": "The update, or null."
+      }
+    },
+    "endEncounter": {
+      ".name": "endEncounter",
+      ".type": "method",
+      ".description": "Clears expended and granted maneuvers.",
+      ".descriptionSource": "reviewed",
+      ".line": 304,
+      ".access": "internal",
+      ".calls": [
+        "Item#update"
+      ],
+      ".parameters": [],
+      ".return": {
+        ".type": "Promise<Item>",
+        ".description": "The update."
+      }
+    },
+    "recover": {
+      ".name": "recover",
+      ".type": "method",
+      ".description": "Recovers this Initiator's expended maneuvers. Called from a class feat's Use script call, for example item.$meta.initiator.system.recover(count). With no count, or a count that covers every expended maneuver on the actor, recovers them all without asking; with a smaller count the user chooses which in a dialog; a count of 0 recovers nothing. While the Initiator uses granted maneuvers and its actor is in combat, the recovered maneuvers are also added to granted.current. Informs the user when nothing is expended. Returns an empty list when the Item has no actor or the dialog is closed.",
+      ".descriptionSource": "reviewed",
+      ".line": 309,
+      ".access": "public",
+      ".async": true,
+      ".parameters": [
+        {
+          ".name": "count",
+          ".type": "number|undefined",
+          ".description": "Most maneuvers to recover; leave out to recover all."
+        }
+      ],
+      ".return": {
+        ".type": "Promise<Item[]>",
+        ".description": "Recovered Maneuver Items."
+      },
+      ".calls": [
+        "chooseExpended",
+        "ui.notifications.info",
+        "Item#update"
+      ],
+      ".effects": [
+        "Removes the recovered IDs from system.maneuvers.expended."
+      ]
+    },
+    "#level": {
+      ".name": "#level",
+      ".type": "method",
+      ".description": "Calculates settings.level: the sum of each linked class's initiator level formula, plus the Non Initiator Class Multiplier setting times the summed levels of every other counted class, rounded down. 0 without an actor.",
+      ".descriptionSource": "reviewed",
+      ".line": 333,
+      ".access": "internal",
+      ".parameters": [],
+      ".return": {
+        ".type": "number",
+        ".description": "Initiator level."
+      },
+      ".calls": [
+        "countedClasses",
+        "linksTo",
+        "classInitiatorLevel",
+        "setting"
+      ],
+      ".modifiers": [
+        "private"
+      ]
+    },
+    "#modifier": {
+      ".name": "#modifier",
+      ".type": "method",
+      ".description": "Calculates settings.modifier.value: the actor's modifier for settings.modifier.ability. 0 when there is no ability or the Item has no actor.",
+      ".descriptionSource": "reviewed",
+      ".line": 361,
+      ".access": "internal",
+      ".modifiers": [
+        "private"
+      ],
+      ".parameters": [],
+      ".return": {
+        ".type": "number",
+        ".description": "Initiating modifier."
+      }
+    },
+    "#maneuvers": {
+      ".name": "#maneuvers",
+      ".type": "method",
+      ".description": "Calculates settings.maneuvers: sums the per-level deltas of each linked class and its archetypes for stances, known, readied, granted.initial and granted.total from class level 1, or 0 when Allow 0 Level Initiators is on, through the class's level, capped at 20. No total is below 0.",
+      ".descriptionSource": "reviewed",
+      ".line": 366,
+      ".access": "internal",
+      ".parameters": [],
+      ".return": {
+        ".type": "object",
+        ".description": "{stances, known, readied, granted: {initial, total}}."
+      },
+      ".calls": [
+        "classArchetypes",
+        "classFlag",
+        "addManeuverTotals",
+        "setting"
+      ],
+      ".modifiers": [
+        "private"
+      ]
+    },
+    "#archetypeFlags": {
+      ".name": "#archetypeFlags",
+      ".type": "method",
+      ".description": "Initiator flag data of every archetype on the linked classes.",
+      ".descriptionSource": "reviewed",
+      ".line": 343,
+      ".access": "internal",
+      ".modifiers": [
+        "private"
+      ],
+      ".parameters": [],
+      ".return": {
+        ".type": "object[]",
+        ".description": "Flag data."
+      },
+      ".calls": [
+        "classArchetypes",
+        "classFlag"
+      ]
+    },
+    "#ability": {
+      ".name": "#ability",
+      ".type": "method",
+      ".description": "Calculates settings.modifier.ability: the last archetype's initiating modifier override, or the linked ability.",
+      ".descriptionSource": "reviewed",
+      ".line": 347,
+      ".access": "internal",
+      ".modifiers": [
+        "private"
+      ],
+      ".parameters": [],
+      ".return": {
+        ".type": "string",
+        ".description": "Ability key, or blank."
+      },
+      ".calls": [
+        "#archetypeFlags"
+      ]
+    },
+    "#availableDisciplines": {
+      ".name": "#availableDisciplines",
+      ".type": "method",
+      ".description": "Disciplines granted by the linked classes plus those chosen by hand, minus those an archetype removes, plus those it adds.",
+      ".descriptionSource": "reviewed",
+      ".line": 351,
+      ".access": "internal",
+      ".modifiers": [
+        "private"
+      ],
+      ".parameters": [],
+      ".return": {
+        ".type": "string[]",
+        ".description": "Discipline IDs."
+      },
+      ".calls": [
+        "#archetypeFlags"
+      ]
+    },
+    "canInitiate": {
+      ".name": "canInitiate",
+      ".type": "method",
+      ".description": "Whether a maneuver can be used or paid for.",
+      ".descriptionSource": "reviewed",
+      ".line": 270,
+      ".access": "internal",
+      ".parameters": [
+        {
+          ".name": "id",
+          ".type": "string",
+          ".description": "Maneuver ID."
+        }
+      ],
+      ".return": {
+        ".type": "boolean",
+        ".description": "It can."
+      }
+    },
+    "usableManeuvers": {
+      ".name": "usableManeuvers",
+      ".type": "getter",
+      ".description": "Readied maneuvers that can be used now.",
+      ".descriptionSource": "reviewed",
+      ".line": 252,
+      ".access": "internal",
+      ".parameters": [],
+      ".return": {
+        ".type": "ItemPF[]",
+        ".description": "Maneuvers."
+      }
+    },
+    "linkedDisciplines": {
+      ".name": "linkedDisciplines",
+      ".type": "getter",
+      ".description": "Groups of disciplines that count as one.",
+      ".descriptionSource": "reviewed",
+      ".line": 257,
+      ".access": "internal",
+      ".parameters": [],
+      ".return": {
+        ".type": "string[][]",
+        ".description": "Groups of discipline IDs."
+      }
+    },
+    "associatedWeapons": {
+      ".name": "associatedWeapons",
+      ".type": "getter",
+      ".description": "Weapons associated with every discipline.",
+      ".descriptionSource": "reviewed",
+      ".line": 261,
+      ".access": "internal",
+      ".parameters": [],
+      ".return": {
+        ".type": "string[]",
+        ".description": "Weapon names."
+      }
+    },
+    "payments": {
+      ".name": "payments",
+      ".type": "method",
+      ".description": "Maneuvers that can be expended to initiate one that cannot be used itself.",
+      ".descriptionSource": "reviewed",
+      ".line": 265,
+      ".access": "internal",
+      ".parameters": [
+        {
+          ".name": "id",
+          ".type": "string",
+          ".description": "Maneuver ID."
+        }
+      ],
+      ".return": {
+        ".type": "ItemPF[]",
+        ".description": "Maneuvers."
+      }
+    },
+    "#gather": {
+      ".name": "#gather",
+      ".type": "method",
+      ".description": "Calls a hook with the Initiator, the arguments and an array features add to.",
+      ".descriptionSource": "reviewed",
+      ".line": 274,
+      ".access": "private",
+      ".modifiers": [
+        "private"
+      ],
+      ".parameters": [
+        {
+          ".name": "hook",
+          ".type": "string",
+          ".description": "Hook name."
+        },
+        {
+          ".name": "args",
+          ".type": "any[]",
+          ".description": "Arguments."
+        }
+      ],
+      ".return": {
+        ".type": "any[]",
+        ".description": "What was added."
+      },
+      ".calls": [
+        "Hooks.callAll"
+      ]
+    },
+    "isReadied": {
+      ".name": "isReadied",
+      ".type": "method",
+      ".description": "Whether a maneuver is readied or counts as readied.",
+      ".descriptionSource": "reviewed",
+      ".line": 240,
+      ".access": "internal",
+      ".parameters": [
+        {
+          ".name": "id",
+          ".type": "string",
+          ".description": "Maneuver ID."
+        }
+      ],
+      ".return": {
+        ".type": "boolean",
+        ".description": "Result."
+      }
+    },
+    "freelyReadied": {
+      ".name": "freelyReadied",
+      ".type": "getter",
+      ".description": "IDs of maneuvers that count as readied through features.",
+      ".descriptionSource": "reviewed",
+      ".line": 244,
+      ".access": "internal",
+      ".parameters": [],
+      ".return": {
+        ".type": "string[]",
+        ".description": "IDs."
+      }
+    },
+    "dcBonus": {
+      ".name": "dcBonus",
+      ".type": "method",
+      ".description": "Sum of the save DC bonuses for a maneuver.",
+      ".descriptionSource": "reviewed",
+      ".line": 248,
+      ".access": "internal",
+      ".parameters": [
+        {
+          ".name": "maneuver",
+          ".type": "ItemPF",
+          ".description": "Maneuver."
+        }
+      ],
+      ".return": {
+        ".type": "number",
+        ".description": "Bonus."
+      }
+    }
+  },
+  "ARCHETYPE_TYPE": {
+    ".name": "ARCHETYPE_TYPE",
+    ".type": "constant",
+    ".description": "merritt-qol's archetype Item subtype.",
+    ".descriptionSource": "reviewed",
+    ".line": 11,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "classArchetypes": {
+    ".name": "classArchetypes",
+    ".type": "function",
+    ".description": "Archetypes on the class's actor that alter the class, in sort order.",
+    ".descriptionSource": "reviewed",
+    ".line": 122,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "cls",
+        ".type": "Item",
+        ".description": "Class Item on an actor."
+      }
+    ],
+    ".return": {
+      ".type": "Item[]",
+      ".description": "Archetype Items."
+    }
+  },
+  "addManeuverTotals": {
+    ".name": "addManeuverTotals",
+    ".type": "function",
+    ".description": "Adds one class level's maneuver changes to running totals.",
+    ".descriptionSource": "reviewed",
+    ".line": 130,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "totals",
+        ".type": "object",
+        ".description": "{stances, known, readied, granted: {initial, total}}."
+      },
+      {
+        ".name": "delta",
+        ".type": "object|undefined",
+        ".description": "Per-level data from a class or archetype flag."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".effects": [
+      "Changes totals."
+    ]
+  },
+  "LINK_DISCIPLINES_HOOK": {
+    ".name": "LINK_DISCIPLINES_HOOK",
+    ".type": "constant",
+    ".description": "Hook in which features add groups of disciplines that count as one.",
+    ".descriptionSource": "reviewed",
+    ".line": 15,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "ASSOCIATE_WEAPONS_HOOK": {
+    ".name": "ASSOCIATE_WEAPONS_HOOK",
+    ".type": "constant",
+    ".description": "Hook in which features add weapons associated with every discipline.",
+    ".descriptionSource": "reviewed",
+    ".line": 16,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "PAY_MANEUVER_HOOK": {
+    ".name": "PAY_MANEUVER_HOOK",
+    ".type": "constant",
+    ".description": "Hook in which features add maneuvers that can be expended to initiate another.",
+    ".descriptionSource": "reviewed",
+    ".line": 17,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "READY_MANEUVERS_HOOK": {
+    ".name": "READY_MANEUVERS_HOOK",
+    ".type": "constant",
+    ".description": "Hook adding IDs of maneuvers that count as readied.",
+    ".descriptionSource": "reviewed",
+    ".line": 18,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "MANEUVER_TOTALS_HOOK": {
+    ".name": "MANEUVER_TOTALS_HOOK",
+    ".type": "constant",
+    ".description": "Hook adding {known, readied, stances} totals.",
+    ".descriptionSource": "reviewed",
+    ".line": 19,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "MANEUVER_DC_HOOK": {
+    ".name": "MANEUVER_DC_HOOK",
+    ".type": "constant",
+    ".description": "Hook adding save DC bonuses for a maneuver.",
+    ".descriptionSource": "reviewed",
+    ".line": 21,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "DRAW_MANEUVER_HOOK": {
+    ".name": "DRAW_MANEUVER_HOOK",
+    ".type": "constant",
+    ".description": "Hook that lets a feature replace the granting of a maneuver.",
+    ".descriptionSource": "reviewed",
+    ".line": 20,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "losesInitiating": {
+    ".name": "losesInitiating",
+    ".type": "function",
+    ".description": "Whether an archetype takes initiating from a class.",
+    ".descriptionSource": "reviewed",
+    ".line": 126,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "cls",
+        ".type": "Item",
+        ".description": "Class."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when one does."
+    }
+  }
+}

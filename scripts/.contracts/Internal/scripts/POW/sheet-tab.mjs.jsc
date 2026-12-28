@@ -1,0 +1,155 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW sheet tab",
+  ".type": "module",
+  ".description": "Adds a tab of this module's own to a pf1 sheet from a render hook, without replacing the sheet class.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/sheet-tab.mjs",
+  ".sourceHash": "fc77956da5b75ae9d19126b5c925195ba0f0d26a38bcb577b4db448fe77d4eea",
+  ".imports": [],
+  "renders": {
+    ".name": "renders",
+    ".type": "constant",
+    ".description": "Latest render token per sheet and tab ID, so an older asynchronous render does not overwrite a newer one.",
+    ".valueType": "WeakMap",
+    ".line": 1,
+    ".access": "module"
+  },
+  "nextToken": {
+    ".name": "nextToken",
+    ".type": "function",
+    ".description": "Increments and returns the render token for a sheet and tab ID.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ApplicationV2",
+        ".description": "Sheet."
+      },
+      {
+        ".name": "id",
+        ".type": "string",
+        ".description": "Tab ID."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "New token."
+    }
+  },
+  "removeTab": {
+    ".name": "removeTab",
+    ".type": "function",
+    ".description": "Removes a tab's navigation link and section. When that tab was active, switches the group to the first remaining tab.",
+    ".descriptionSource": "reviewed",
+    ".line": 10,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ApplicationV2",
+        ".description": "Sheet."
+      },
+      {
+        ".name": "nav",
+        ".type": "HTMLElement",
+        ".description": "Tab navigation."
+      },
+      {
+        ".name": "id",
+        ".type": "string",
+        ".description": "Tab ID."
+      },
+      {
+        ".name": "group",
+        ".type": "string",
+        ".description": "Tab group."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "ApplicationV2#changeTab"
+    ],
+    ".effects": [
+      "Removes DOM elements."
+    ]
+  },
+  "placeLink": {
+    ".name": "placeLink",
+    ".type": "function",
+    ".description": "Inserts the navigation link right after the first tab link found from the after list, or at the end of the navigation when none is found.",
+    ".descriptionSource": "reviewed",
+    ".line": 18,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "nav",
+        ".type": "HTMLElement",
+        ".description": "Tab navigation."
+      },
+      {
+        ".name": "link",
+        ".type": "HTMLElement",
+        ".description": "New tab link."
+      },
+      {
+        ".name": "after",
+        ".type": "string[]",
+        ".description": "Tab IDs to place the link after, in order of preference."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".effects": [
+      "Inserts the link into the navigation."
+    ]
+  },
+  "injectTab": {
+    ".name": "injectTab",
+    ".type": "function",
+    ".description": "Finds the sheet's tab navigation for the group. Gets the context; null means the sheet has no such tab, and any existing link and section are removed. Otherwise renders the template, adds the navigation link once, after the first existing tab from the after option or at the end, replaces or appends the section beside the sheet's other tabs, marks both active when the group's current tab is this one and then clears active from every other link and section of the group (pf1 re-activates its first tab on render because it does not know this tab), and calls onRender with the section and whether the sheet is editable. A render that a newer one has overtaken is dropped.",
+    ".descriptionSource": "reviewed",
+    ".line": 24,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ApplicationV2",
+        ".description": "Rendered sheet."
+      },
+      {
+        ".name": "element",
+        ".type": "HTMLElement",
+        ".description": "Sheet element."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "{id, label (localization key), template, context (function returning template data or null), onRender (function given section and editable), group (default primary), after (tab IDs to place the link after, in order of preference; default none)}."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "nextToken",
+      "removeTab",
+      "placeLink",
+      "foundry.applications.handlebars.renderTemplate"
+    ],
+    ".effects": [
+      "Adds, updates or removes the tab's navigation link and section in the sheet's DOM."
+    ]
+  }
+}

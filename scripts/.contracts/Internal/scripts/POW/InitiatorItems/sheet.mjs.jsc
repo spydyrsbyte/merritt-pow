@@ -1,0 +1,208 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW initiator sheet",
+  ".type": "module",
+  ".description": "Sheet for editing an Initiator Item.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/InitiatorItems/sheet.mjs",
+  ".sourceHash": "a3fbcbfbd9873338b7da206bc2f461ee80e3583fed375a1df56f7a9027027edd",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "DISCIPLINES",
+          "imported": "DISCIPLINES"
+        },
+        {
+          "local": "NON_INITIATOR_MULTIPLIER",
+          "imported": "NON_INITIATOR_MULTIPLIER"
+        },
+        {
+          "local": "USE_STANCES",
+          "imported": "USE_STANCES"
+        },
+        {
+          "local": "setting",
+          "imported": "setting"
+        }
+      ]
+    },
+    {
+      ".from": "../Disciplines/import.mjs",
+      ".names": [
+        {
+          "local": "disciplineLabel",
+          "imported": "disciplineLabel"
+        }
+      ]
+    },
+    {
+      ".from": "./data.mjs",
+      ".names": [
+        {
+          "local": "ACCESS_TYPES",
+          "imported": "ACCESS_TYPES"
+        },
+        {
+          "local": "ANIMUS_SOURCES",
+          "imported": "ANIMUS_SOURCES"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        },
+        {
+          "local": "classInitiatorLevel",
+          "imported": "classInitiatorLevel"
+        },
+        {
+          "local": "linksTo",
+          "imported": "linksTo"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "templates/initiator-sheet.hbs",
+    "styles/merritt-pow.css",
+    "lang/en.json"
+  ],
+  "disciplineContext": {
+    ".name": "disciplineContext",
+    ".type": "function",
+    ".description": "Builds the discipline names and one row per available discipline, with the weapon groups and skills of disciplines linked to it and the associated weapons features add.",
+    ".descriptionSource": "reviewed",
+    ".line": 8,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "system",
+        ".type": "InitiatorData",
+        ".description": "Initiator data."
+      },
+      {
+        ".name": "skills",
+        ".type": "object",
+        ".description": "Skills by ID."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "{options, rows}."
+    },
+    ".calls": [
+      "setting",
+      "game.i18n.format",
+      "game.i18n.localize"
+    ]
+  },
+  "calculatedContext": {
+    ".name": "calculatedContext",
+    ".type": "function",
+    ".description": "Returns null for an Initiator without an actor. Otherwise the calculated initiator level, modifier and maneuver totals, each linked class with its class level and initiator level, and the summed levels of the other non-mythic classes with the Non Initiator Class Multiplier and their product.",
+    ".descriptionSource": "reviewed",
+    ".line": 29,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      }
+    ],
+    ".return": {
+      ".type": "object|null",
+      ".description": "Calculated data."
+    },
+    ".calls": [
+      "linksTo",
+      "classInitiatorLevel",
+      "setting"
+    ]
+  },
+  "InitiatorSheet": {
+    ".name": "InitiatorSheet",
+    ".type": "class",
+    ".description": "Item sheet for the Initiator subtype. Edits the image, name, initiating ability and disciplines. On an actor, shows how each linked class and the other classes make up the initiator level, and the calculated modifier and maneuver totals. Maneuver lists are managed on the actor's Maneuvers tab.",
+    ".descriptionSource": "reviewed",
+    ".line": 46,
+    ".access": "internal",
+    ".exported": true,
+    ".signature": "class InitiatorSheet extends HandlebarsApplicationMixin(ItemSheetV2)",
+    "DEFAULT_OPTIONS": {
+      ".name": "DEFAULT_OPTIONS",
+      ".type": "field",
+      ".description": "pf1 class, 560 wide with automatic height, resizable, form submitted on change, and the openClass action.",
+      ".valueType": "object",
+      ".line": 47,
+      ".access": "internal",
+      ".modifiers": [
+        "static"
+      ]
+    },
+    "PARTS": {
+      ".name": "PARTS",
+      ".type": "field",
+      ".description": "One part rendered from templates/initiator-sheet.hbs; its body scrolls.",
+      ".valueType": "object",
+      ".line": 57,
+      ".access": "internal",
+      ".modifiers": [
+        "static"
+      ]
+    },
+    "_prepareContext": {
+      ".name": "_prepareContext",
+      ".type": "method",
+      ".description": "Adds the Item, its system data, pf1 ability choices, the Use Stances setting, the discipline choices and rows, and the calculated data, plus the maneuver access choices and whether the Initiator uses granted maneuvers (the Totals table shows the granted columns only then). It adds animusSources for the Animus source select.",
+      ".descriptionSource": "reviewed",
+      ".line": 61,
+      ".access": "protected",
+      ".parameters": [
+        {
+          ".name": "options",
+          ".type": "object",
+          ".description": "Render options."
+        }
+      ],
+      ".return": {
+        ".type": "Promise<object>",
+        ".description": "Template context."
+      },
+      ".calls": [
+        "pf1.utils.packs.generateSkillCache",
+        "disciplineContext",
+        "calculatedContext"
+      ]
+    },
+    "onOpenClass": {
+      ".name": "onOpenClass",
+      ".type": "method",
+      ".description": "Opens the sheet of the linked class named by the link's data-class-id.",
+      ".descriptionSource": "reviewed",
+      ".line": 79,
+      ".access": "internal",
+      ".modifiers": [
+        "static"
+      ],
+      ".parameters": [
+        {
+          ".name": "event",
+          ".type": "PointerEvent",
+          ".description": "Click event."
+        },
+        {
+          ".name": "target",
+          ".type": "HTMLElement",
+          ".description": "Clicked link."
+        }
+      ],
+      ".return": {
+        ".type": "void",
+        ".description": "No return value."
+      }
+    }
+  }
+}

@@ -1,0 +1,413 @@
+.merritt-pow-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.merritt-pow-table th,
+.merritt-pow-table td {
+  padding: 2px 4px;
+  text-align: center;
+}
+
+.merritt-pow-table input {
+  width: 100%;
+}
+
+.initiator-sheet .merritt-pow-initiator-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+}
+
+.initiator-sheet .merritt-pow-initiator-sheet > .sheet-header {
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.initiator-sheet .merritt-pow-initiator-sheet > .sheet-header img.profile {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  cursor: pointer;
+}
+
+.initiator-sheet .merritt-pow-initiator-sheet > .sheet-header .item-name {
+  flex: 1;
+  margin: 0;
+}
+
+.initiator-sheet .merritt-pow-initiator-sheet > .initiator-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.initiator-sheet .merritt-pow-initiator-sheet .merritt-pow-table {
+  margin-top: 4px;
+}
+
+.merritt-pow-class-tab {
+  overflow-y: auto;
+}
+
+.disciplines-config .merritt-pow-disciplines {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+}
+
+.merritt-pow-disciplines-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.merritt-pow-disciplines-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.merritt-pow-disciplines-list a {
+  display: block;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.merritt-pow-disciplines-list a.active {
+  font-weight: bold;
+  background: var(--color-bg-option, rgba(0, 0, 0, 0.1));
+}
+
+.merritt-pow-disciplines-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.merritt-pow-disciplines-editor prose-mirror {
+  min-height: 200px;
+}
+
+.pf1.sheet.actor .tab.merritt-pow-maneuvers {
+  grid-area: content;
+  min-height: 0;
+  overflow: hidden;
+  grid: "initiator-nav" min-content "initiator" 1fr / 1fr;
+}
+
+.pf1.sheet.actor .tab.merritt-pow-maneuvers.active {
+  display: grid;
+}
+
+.pf1.sheet.actor .tab.merritt-pow-maneuvers > nav.tabs {
+  grid-area: initiator-nav;
+}
+
+.pf1.sheet.actor .tab.merritt-pow-maneuvers > nav.tabs .initiator-level {
+  font-size: var(--font-size-14);
+  font-weight: normal;
+  vertical-align: top;
+}
+
+.pf1.sheet.actor .tab.merritt-pow-maneuvers > nav.tabs .initiator-level::before {
+  content: "(";
+}
+
+.pf1.sheet.actor .tab.merritt-pow-maneuvers > nav.tabs .initiator-level::after {
+  content: ")";
+}
+
+.pf1.sheet.actor .merritt-pow-initiator {
+  grid-area: initiator;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator:not(.active) {
+  display: none;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator > header {
+  display: flex;
+  flex: 0 0 auto;
+  flex-flow: row nowrap;
+  gap: var(--spacer-4, 4px);
+}
+
+.pf1.sheet.actor .merritt-pow-initiator > header .info-box-joined {
+  flex: 3;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator > header .over-max .value {
+  color: var(--pf1-failure);
+}
+
+.pf1.sheet.actor .merritt-pow-initiator > header .controls {
+  display: flex;
+  flex: 0;
+  flex-direction: column;
+  justify-content: space-evenly;
+  margin-left: 3px;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .item-groups-list {
+  flex: 1;
+  min-height: 0;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator :is(.maneuver-level, .maneuver-kind, .maneuver-discipline, .maneuver-dc, .maneuver-state) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+  font-size: var(--font-size-12);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .maneuver-level {
+  flex: 0 0 48px;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator :is(.item-attacks, .item-damage, .item-range) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: var(--font-size-12);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .item-attacks {
+  flex: 0 0 72px;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .item-damage {
+  flex: 0 0 96px;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .item-range {
+  flex: 0 0 56px;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .maneuver-kind {
+  flex: 0 0 64px;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .maneuver-discipline {
+  flex: 0 0 120px;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .maneuver-dc {
+  flex: 0 0 36px;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .maneuver-state {
+  flex: 0 0 72px;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .maneuver-state input {
+  margin: 0;
+  --checkbox-checked-color: var(--pf1-color-primary);
+  --checkbox-checkmark-color: var(--color-light-1);
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .item-actions {
+  flex: 0 0 32px;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .item-list .item-controls {
+  flex: 0 0 48px;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .item-actions .stance-active {
+  color: var(--pf1-success);
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .item-actions .disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .item.unreadied .item-name h4 {
+  color: var(--pf1-tan);
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .item.expended .item-name h4 {
+  color: var(--pf1-tan);
+  text-decoration: line-through;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .item.withheld .item-name h4 {
+  color: var(--pf1-tan);
+  font-style: italic;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .item.active .item-name h4 {
+  font-weight: bold;
+}
+
+.pf1.sheet :where(.window-content) > section.tab[data-tab^="merritt-pow"] {
+  grid-area: content;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.pf1.sheet.actor :where(.window-content) > section.tab.merritt-pow-maneuvers {
+  overflow: hidden;
+}
+
+.merritt-pow.recover-dialog .merritt-pow-recover-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.merritt-pow.recover-dialog .merritt-pow-recover-list label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.merritt-pow.recover-dialog .merritt-pow-recover-list img {
+  width: 24px;
+  height: 24px;
+  border: none;
+}
+
+.merritt-pow.recover-dialog .merritt-pow-recover-list .name {
+  flex: 1;
+}
+
+.pf1.compendium-browser .merritt-pow-entry .entry-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.pf1.compendium-browser .merritt-pow-entry .maneuver-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--font-size-12);
+  line-height: 1.3;
+}
+
+.pf1.compendium-browser .merritt-pow-entry .maneuver-line > span,
+.pf1.compendium-browser .merritt-pow-entry .maneuver-line .entry-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pf1.compendium-browser .merritt-pow-entry .maneuver-title .entry-name {
+  flex: 1;
+  margin: 0;
+  font-size: var(--font-size-14);
+}
+
+.pf1.compendium-browser .merritt-pow-entry .maneuver-level {
+  flex: 0 0 auto;
+  min-width: 1.6em;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--pf1-bg-dark-1);
+  font-size: var(--font-size-11);
+  font-weight: bold;
+  text-align: center;
+}
+
+.pf1.compendium-browser .merritt-pow-entry .maneuver-disc {
+  flex: 1 1 auto;
+}
+
+.pf1.compendium-browser .merritt-pow-entry .maneuver-line label {
+  margin-right: 2px;
+  font-size: var(--font-size-11);
+  font-weight: normal;
+  opacity: 0.65;
+}
+
+.pf1.compendium-browser .merritt-pow-entry .maneuver-line label::after {
+  content: ":";
+}
+
+.merritt-pow-maneuvers .merritt-pow-animus .value a {
+  font-size: var(--font-size-11);
+  opacity: 0.7;
+}
+
+.merritt-pow-maneuvers .merritt-pow-element select {
+  width: 100%;
+}
+
+.chat-message .merritt-pow-active-element {
+  border-left: 3px solid var(--pf1-olive, var(--color-border-highlight));
+  padding-left: 0.3rem;
+  font-weight: bold;
+}
+
+.merritt-pow.choice-box .choice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.merritt-pow-augments {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pf1.item.sheet .merritt-pow-disciplines-trait .discipline-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+}
+
+.pf1.item.sheet .merritt-pow-disciplines-trait .discipline-choice input[type="number"] {
+  width: 3rem;
+}
+
+.pf1.item.sheet .merritt-pow-disciplines-trait .discipline-choice multi-select {
+  flex: 1 1 12rem;
+}
+
+.merritt-pow-effects-header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.merritt-pow-effect-entry legend {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.merritt-pow-effect-entry legend img {
+  flex: none;
+  border: none;
+}

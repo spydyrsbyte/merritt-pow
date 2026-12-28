@@ -1,0 +1,277 @@
+{
+  ".schemaVersion": 1,
+  ".name": "Illumination",
+  ".type": "module",
+  ".description": "Illumination points of the Knight-chandler.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Candle/illumination.mjs",
+  ".sourceHash": "2c07ab8fcd34ade24941bb13ef1fa8562e5fecd1280e6eeb085b0aaa2f35ac30",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Candle/main.mjs",
+    "scripts/POW/Encounter/main.mjs",
+    "scripts/POW/ActorTab/main.mjs"
+  ],
+  "POINTS_FLAG": {
+    ".name": "POINTS_FLAG",
+    ".type": "constant",
+    ".description": "Actor flag key of the points.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "POOL_FLAG": {
+    ".name": "POOL_FLAG",
+    ".type": "constant",
+    ".description": "Flag key marking the feature that gives illumination.",
+    ".descriptionSource": "reviewed",
+    ".line": 4,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "MINIMUM_FLAG": {
+    ".name": "MINIMUM_FLAG",
+    ".type": "constant",
+    ".description": "Flag key marking the feature that raises the minimum.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "INITIATED_HOOK": {
+    ".name": "INITIATED_HOOK",
+    ".type": "constant",
+    ".description": "Hook called when a maneuver is initiated.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "featureWith": {
+    ".name": "featureWith",
+    ".type": "function",
+    ".description": "Active feature with a flag.",
+    ".descriptionSource": "reviewed",
+    ".line": 8,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "flag",
+        ".type": "string",
+        ".description": "Flag key."
+      }
+    ],
+    ".return": {
+      ".type": "Item|null",
+      ".description": "Feature."
+    }
+  },
+  "hasIllumination": {
+    ".name": "hasIllumination",
+    ".type": "function",
+    ".description": "Whether an actor has illumination.",
+    ".descriptionSource": "reviewed",
+    ".line": 12,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True with an active Illumination feature."
+    }
+  },
+  "illuminationMinimum": {
+    ".name": "illuminationMinimum",
+    ".type": "function",
+    ".description": "Points outside combat.",
+    ".descriptionSource": "reviewed",
+    ".line": 16,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "1, or the initiation modifier with Eternal Candle."
+    }
+  },
+  "illuminationPoints": {
+    ".name": "illuminationPoints",
+    ".type": "function",
+    ".description": "Present points.",
+    ".descriptionSource": "reviewed",
+    ".line": 21,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Points."
+    }
+  },
+  "setIlluminationPoints": {
+    ".name": "setIlluminationPoints",
+    ".type": "function",
+    ".description": "Stores the points, at least 1.",
+    ".descriptionSource": "reviewed",
+    ".line": 25,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "points",
+        ".type": "number",
+        ".description": "Points."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Actor>",
+      ".description": "Updated actor."
+    },
+    ".effects": [
+      "Updates the actor."
+    ]
+  },
+  "clearIllumination": {
+    ".name": "clearIllumination",
+    ".type": "function",
+    ".description": "Returns the points to the minimum.",
+    ".descriptionSource": "reviewed",
+    ".line": 29,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Actor>|null",
+      ".description": "Updated actor."
+    },
+    ".effects": [
+      "Updates the actor."
+    ]
+  },
+  "encounterOf": {
+    ".name": "encounterOf",
+    ".type": "function",
+    ".description": "Started combat an actor takes part in.",
+    ".descriptionSource": "reviewed",
+    ".line": 33,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "Combat|null",
+      ".description": "Combat."
+    }
+  },
+  "gainIllumination": {
+    ".name": "gainIllumination",
+    ".type": "function",
+    ".description": "Adds points during combat.",
+    ".descriptionSource": "reviewed",
+    ".line": 37,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "points",
+        ".type": "number",
+        ".description": "Points to add."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Actor>|null",
+      ".description": "Updated actor, null outside combat."
+    },
+    ".effects": [
+      "Updates the actor."
+    ]
+  },
+  "onInitiated": {
+    ".name": "onInitiated",
+    ".type": "function",
+    ".description": "Adds a point for a boost.",
+    ".descriptionSource": "reviewed",
+    ".line": 42,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "maneuver",
+        ".type": "Item",
+        ".description": "Initiated maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "registerIllumination": {
+    ".name": "registerIllumination",
+    ".type": "function",
+    ".description": "Adds the API and hook.",
+    ".descriptionSource": "reviewed",
+    ".line": 46,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW choose action",
+  ".type": "module",
+  ".description": "The Choose action and use script of a feature with choices.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Choices/action.mjs",
+  ".sourceHash": "e3390a4c71e800926a08da41600c3b9cd09563ee90183a68ed9cb0c3616f8b0e",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Choices/data.mjs",
+    "scripts/POW/Choices/main.mjs"
+  ],
+  "NAME": {
+    ".name": "NAME",
+    ".type": "constant",
+    ".description": "Name of the action and the script.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "module"
+  },
+  "SCRIPT": {
+    ".name": "SCRIPT",
+    ".type": "constant",
+    ".description": "Use script that opens the choices and stops the use.",
+    ".descriptionSource": "reviewed",
+    ".line": 4,
+    ".access": "module"
+  },
+  "chooseUpdate": {
+    ".name": "chooseUpdate",
+    ".type": "function",
+    ".description": "The action and script a feature lacks.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "System update; empty when both exist."
+    }
+  }
+}

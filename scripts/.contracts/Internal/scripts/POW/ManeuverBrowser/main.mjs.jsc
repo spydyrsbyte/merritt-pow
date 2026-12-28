@@ -1,0 +1,444 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW maneuver browser",
+  ".type": "module",
+  ".description": "Maneuvers compendium browser built on pf1's CompendiumBrowser, registered in its BROWSERS list so pf1 creates it at ready, draws its Compendium sidebar button and opens it from data-action=\"browse\" controls with data-category=\"maneuvers\". Only compendiums in the Allowed Sourcebooks setting are read (hard limit). Section controls preset filters through data-filters, which the user can clear (soft limit).",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/ManeuverBrowser/main.mjs",
+  ".sourceHash": "9a3f80bc35223da7a6515a3f2269d3393b1394217ed2379505dff684d3faad4b",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "ALLOWED_SOURCEBOOKS",
+          "imported": "ALLOWED_SOURCEBOOKS"
+        },
+        {
+          "local": "DISCIPLINES",
+          "imported": "DISCIPLINES"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        },
+        {
+          "local": "USE_STANCES",
+          "imported": "USE_STANCES"
+        },
+        {
+          "local": "setting",
+          "imported": "setting"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverItems/data.mjs",
+      ".names": [
+        {
+          "local": "MANEUVER_TYPE",
+          "imported": "MANEUVER_TYPE"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverKinds/main.mjs",
+      ".names": [
+        {
+          "local": "maneuverKindLabel",
+          "imported": "maneuverKindLabel"
+        },
+        {
+          "local": "maneuverKinds",
+          "imported": "maneuverKinds"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "lang/en.json",
+    "templates/browser-entries.hbs",
+    "templates/browser-results.hbs",
+    "styles/merritt-pow.css"
+  ],
+  "BROWSER_ID": {
+    ".name": "BROWSER_ID",
+    ".type": "constant",
+    ".description": "Key of the browser in CompendiumBrowser.BROWSERS and pf1.applications.compendiums.",
+    ".valueType": "string",
+    ".initialExpression": "\"maneuvers\"",
+    ".line": 5,
+    ".access": "internal",
+    ".exported": true
+  },
+  "INDEX_FIELDS": {
+    ".name": "INDEX_FIELDS",
+    ".type": "constant",
+    ".description": "Index fields the entries need beyond the filters' fields: the summary (hover tooltip) and the prerequisite count.",
+    ".valueType": "string[]",
+    ".line": 6,
+    ".access": "module"
+  },
+  "ENTRY_TEMPLATE": {
+    ".name": "ENTRY_TEMPLATE",
+    ".type": "constant",
+    ".description": "Entry template replacing pf1's, used both by the results part and for entries loaded while scrolling: name and level, \"<discipline> - <type>\", Requires; the summary is the hover tooltip.",
+    ".valueType": "string",
+    ".line": 7,
+    ".access": "module"
+  },
+  "RESULTS_TEMPLATE": {
+    ".name": "RESULTS_TEMPLATE",
+    ".type": "constant",
+    ".description": "Results part template: a copy of pf1's compendium-results.hbs that includes ENTRY_TEMPLATE as its entries partial, because pf1's results template includes its own entries.hbs directly and reads ENTRY_TEMPLATE only for entries loaded while scrolling.",
+    ".valueType": "string",
+    ".line": 8,
+    ".access": "module"
+  },
+  "disciplineNames": {
+    ".name": "disciplineNames",
+    ".type": "function",
+    ".description": "Map of discipline ID to name from the Disciplines setting.",
+    ".descriptionSource": "reviewed",
+    ".line": 10,
+    ".access": "module",
+    ".parameters": [],
+    ".return": {
+      ".type": "Map<string,string>",
+      ".description": "Discipline names by ID."
+    },
+    ".calls": [
+      "setting"
+    ]
+  },
+  "requiresText": {
+    ".name": "requiresText",
+    ".type": "function",
+    ".description": "Requires line value: the prerequisite maneuver count, or None at 0.",
+    ".descriptionSource": "reviewed",
+    ".line": 14,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "count",
+        ".type": "number",
+        ".description": "Prerequisite maneuver count."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Requires text."
+    }
+  },
+  "sortedChoices": {
+    ".name": "sortedChoices",
+    ".type": "function",
+    ".description": "Sorts filter choices and keys them by their key as a string, as pf1's filters expect.",
+    ".descriptionSource": "reviewed",
+    ".line": 18,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "choices",
+        ".type": "Iterable<object>",
+        ".description": "Filter choices."
+      },
+      {
+        ".name": "compare",
+        ".type": "function",
+        ".description": "Sort comparison."
+      }
+    ],
+    ".return": {
+      ".type": "Collection",
+      ".description": "Sorted choices."
+    }
+  },
+  "createManeuverBrowser": {
+    ".name": "createManeuverBrowser",
+    ".type": "function",
+    ".description": "Builds the filter classes and the ManeuverBrowser class. Built when called, at init, because they extend pf1's classes. Sorting by label reads pf1.utils.i18n.sortCollator when it sorts, because pf1 creates the collator after init.",
+    ".descriptionSource": "reviewed",
+    ".line": 22,
+    ".access": "module",
+    ".parameters": [],
+    ".return": {
+      ".type": "class",
+      ".description": "ManeuverBrowser."
+    },
+    "DisciplineFilter": {
+      ".name": "DisciplineFilter",
+      ".type": "class",
+      ".description": "Checkbox filter on system.discipline. Choices are the discipline IDs present in the entries, labelled with their names from the Disciplines setting (the ID when missing), sorted by name.",
+      ".descriptionSource": "reviewed",
+      ".line": 27,
+      ".access": "module",
+      ".signature": "class DisciplineFilter extends CheckboxFilter",
+      "prepareChoices": {
+        ".name": "prepareChoices",
+        ".type": "method",
+        ".description": "Observed discipline IDs, relabelled and sorted.",
+        ".descriptionSource": "reviewed",
+        ".line": 33,
+        ".access": "public",
+        ".parameters": [],
+        ".return": {
+          ".type": "void",
+          ".description": "No return value."
+        },
+        ".calls": [
+          "CheckboxFilter#prepareChoices",
+          "disciplineNames",
+          "sortedChoices"
+        ]
+      }
+    },
+    "LevelFilter": {
+      ".name": "LevelFilter",
+      ".type": "class",
+      ".description": "Checkbox filter on system.level. Choices are the levels present in the entries, in numeric order.",
+      ".descriptionSource": "reviewed",
+      ".line": 41,
+      ".access": "module",
+      ".signature": "class LevelFilter extends CheckboxFilter",
+      "prepareChoices": {
+        ".name": "prepareChoices",
+        ".type": "method",
+        ".description": "Observed levels in numeric order.",
+        ".descriptionSource": "reviewed",
+        ".line": 33,
+        ".access": "public",
+        ".parameters": [],
+        ".return": {
+          ".type": "void",
+          ".description": "No return value."
+        },
+        ".calls": [
+          "CheckboxFilter#prepareChoices",
+          "sortedChoices"
+        ]
+      }
+    },
+    "KindFilter": {
+      ".name": "KindFilter",
+      ".type": "class",
+      ".description": "Checkbox filter with ID type on system.subType with the registered maneuver types in registry order, labelled from the registry. The ID is type so pf1's browse handler, which always sends a type filter, presets it. Stance is left out when Use Stances is off.",
+      ".descriptionSource": "reviewed",
+      ".line": 54,
+      ".access": "module",
+      ".signature": "class KindFilter extends CheckboxFilter",
+      "prepareChoices": {
+        ".name": "prepareChoices",
+        ".type": "method",
+        ".description": "Strike, boost, counter and stance with localized labels.",
+        ".descriptionSource": "reviewed",
+        ".line": 33,
+        ".access": "public",
+        ".parameters": [],
+        ".return": {
+          ".type": "void",
+          ".description": "No return value."
+        }
+      }
+    },
+    "ManeuverBrowser": {
+      ".name": "ManeuverBrowser",
+      ".type": "class",
+      ".description": "Compendium browser for Maneuver Items with pf1's Pack, Source and Tag filters plus the Discipline, Level and Type filters, a level sort order, and its own entry template.",
+      ".descriptionSource": "reviewed",
+      ".line": 69,
+      ".access": "internal",
+      ".signature": "class ManeuverBrowser extends CompendiumBrowser",
+      "_prepareIndexing": {
+        ".name": "_prepareIndexing",
+        ".type": "method",
+        ".description": "pf1's indexing preparation plus INDEX_FIELDS.",
+        ".descriptionSource": "reviewed",
+        ".line": 91,
+        ".access": "protected",
+        ".modifiers": [
+          "static"
+        ],
+        ".parameters": [],
+        ".return": {
+          ".type": "void",
+          ".description": "No return value."
+        }
+      },
+      "_mapEntry": {
+        ".name": "_mapEntry",
+        ".type": "method",
+        ".description": "pf1's entry mapping plus __maneuver: level, discipline name, localized type and the Requires text, for the entry template.",
+        ".descriptionSource": "reviewed",
+        ".line": 98,
+        ".access": "protected",
+        ".modifiers": [
+          "static"
+        ],
+        ".parameters": [
+          {
+            ".name": "entry",
+            ".type": "object",
+            ".description": "Index entry or document."
+          },
+          {
+            ".name": "pack",
+            ".type": "CompendiumCollection",
+            ".description": "Source pack."
+          }
+        ],
+        ".return": {
+          ".type": "object",
+          ".description": "Browser entry."
+        },
+        ".calls": [
+          "CompendiumBrowser._mapEntry",
+          "disciplineNames",
+          "requiresText"
+        ]
+      },
+      "isPackIncluded": {
+        ".name": "isPackIncluded",
+        ".type": "method",
+        ".description": "pf1's checks, and the pack's collection ID must be in the Allowed Sourcebooks setting.",
+        ".descriptionSource": "reviewed",
+        ".line": 116,
+        ".access": "public",
+        ".parameters": [
+          {
+            ".name": "pack",
+            ".type": "CompendiumCollection",
+            ".description": "Pack to test."
+          }
+        ],
+        ".return": {
+          ".type": "boolean",
+          ".description": "Included."
+        },
+        ".calls": [
+          "CompendiumBrowser#isPackIncluded",
+          "setting"
+        ]
+      },
+      "_filterEntry": {
+        ".name": "_filterEntry",
+        ".type": "method",
+        ".description": "pf1's entry checks, and stance maneuvers are dropped when Use Stances is off.",
+        ".descriptionSource": "reviewed",
+        ".line": 111,
+        ".access": "protected",
+        ".parameters": [
+          {
+            ".name": "entry",
+            ".type": "object",
+            ".description": "Index entry or document."
+          },
+          {
+            ".name": "pack",
+            ".type": "CompendiumCollection|object",
+            ".description": "Source pack."
+          }
+        ],
+        ".return": {
+          ".type": "boolean",
+          ".description": "Kept."
+        },
+        ".calls": [
+          "CompendiumBrowser#_filterEntry",
+          "setting"
+        ]
+      },
+      "PARTS": {
+        ".name": "PARTS",
+        ".type": "property",
+        ".description": "pf1's parts with the results part using RESULTS_TEMPLATE and preloading ENTRY_TEMPLATE as a partial.",
+        ".line": 72,
+        ".access": "public",
+        ".modifiers": [
+          "static"
+        ]
+      }
+    }
+  },
+  "registerManeuverBrowser": {
+    ".name": "registerManeuverBrowser",
+    ".type": "function",
+    ".description": "Adds the ManeuverBrowser class to pf1's CompendiumBrowser.BROWSERS at init. pf1 creates the instance at ready. Also registers onSettingChange on the createSetting and updateSetting hooks.",
+    ".descriptionSource": "reviewed",
+    ".line": 127,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "createManeuverBrowser",
+      "Hooks.on"
+    ],
+    ".effects": [
+      "Writes pf1.applications.compendiumBrowser.CompendiumBrowser.BROWSERS.maneuvers."
+    ]
+  },
+  "resetManeuverBrowser": {
+    ".name": "resetManeuverBrowser",
+    ".type": "function",
+    ".description": "Closes the Maneuvers browser and replaces it with a new instance so its compendium list is rebuilt. Does nothing before pf1 has created it.",
+    ".descriptionSource": "reviewed",
+    ".line": 133,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".effects": [
+      "Replaces pf1.applications.compendiums.maneuvers."
+    ]
+  },
+  "browseFilters": {
+    ".name": "browseFilters",
+    ".type": "function",
+    ".description": "Builds a data-filters value for pf1's browse control: level, type and discipline parts joined by semicolons, each a comma-separated list; empty parts are left out.",
+    ".descriptionSource": "reviewed",
+    ".line": 141,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "options",
+        ".type": "{levels?: number[], kinds?: string[], disciplines?: string[]}",
+        ".description": "Filter values."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "data-filters value."
+    }
+  },
+  "onSettingChange": {
+    ".name": "onSettingChange",
+    ".type": "function",
+    ".description": "createSetting and updateSetting hook: rebuilds the Maneuvers browser when Use Stances changes, so its entries and Type choices follow the setting.",
+    ".descriptionSource": "reviewed",
+    ".line": 123,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "document",
+        ".type": "Setting",
+        ".description": "Changed setting."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "resetManeuverBrowser"
+    ]
+  }
+}

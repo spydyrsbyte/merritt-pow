@@ -1,0 +1,157 @@
+{
+  ".schemaVersion": 1,
+  ".name": "SignatureStances",
+  ".type": "module",
+  ".description": "Keeps a feature's own stance and the stance of an initiator from being active together.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/FeatureUse/stances.mjs",
+  ".sourceHash": "3cac5ed548545c95180688012a2f4b17f8d87e0b42729af43aa754336644398e",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "ITEM_TYPE",
+          "imported": "ITEM_TYPE"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/FeatureUse/main.mjs",
+    "scripts/POW/InitiatorItems/data.mjs"
+  ],
+  "SIGNATURE_FLAG": {
+    ".name": "SIGNATURE_FLAG",
+    ".type": "constant",
+    ".description": "Flag key marking a buff as a feature's own stance.",
+    ".descriptionSource": "reviewed",
+    ".line": 4,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "signatureStances": {
+    ".name": "signatureStances",
+    ".type": "function",
+    ".description": "Buffs that are such a stance.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "Item[]",
+      ".description": "Buffs."
+    }
+  },
+  "endSignatureStances": {
+    ".name": "endSignatureStances",
+    ".type": "function",
+    ".description": "Removes those buffs.",
+    ".descriptionSource": "reviewed",
+    ".line": 10,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Deletes buffs."
+    ]
+  },
+  "leaveStances": {
+    ".name": "leaveStances",
+    ".type": "function",
+    ".description": "Ends every stance of an actor.",
+    ".descriptionSource": "reviewed",
+    ".line": 15,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Deletes buffs and updates initiators."
+    ]
+  },
+  "onUpdateItem": {
+    ".name": "onUpdateItem",
+    ".type": "function",
+    ".description": "Ends a feature's own stance when an initiator enters one.",
+    ".descriptionSource": "reviewed",
+    ".line": 22,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Updated item."
+      },
+      {
+        ".name": "changed",
+        ".type": "object",
+        ".description": "Changes."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Options."
+      },
+      {
+        ".name": "userId",
+        ".type": "string",
+        ".description": "User id."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "registerSignatureStances": {
+    ".name": "registerSignatureStances",
+    ".type": "function",
+    ".description": "Adds the hook.",
+    ".descriptionSource": "reviewed",
+    ".line": 27,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  }
+}

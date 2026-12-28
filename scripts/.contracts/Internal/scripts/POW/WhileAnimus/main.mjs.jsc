@@ -1,0 +1,261 @@
+{
+  ".schemaVersion": 1,
+  ".name": "WhileAnimus",
+  ".type": "module",
+  ".description": "Turns features on and off with the animus pool.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/WhileAnimus/main.mjs",
+  ".sourceHash": "32ce38b10b2557b6a593c3a0cfae15efea9004803ec46573a4e8478620178633",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "../Animus/main.mjs",
+      ".names": [
+        {
+          "local": "animusPoints",
+          "imported": "animusPoints"
+        },
+        {
+          "local": "hasAnimus",
+          "imported": "hasAnimus"
+        }
+      ]
+    },
+    {
+      ".from": "../Aid/main.mjs",
+      ".names": [
+        {
+          "local": "applyAid",
+          "imported": "applyAid"
+        }
+      ]
+    },
+    {
+      ".from": "../PlacedBuffs/main.mjs",
+      ".names": [
+        {
+          "local": "placedBuffs",
+          "imported": "placedBuffs"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Animus/main.mjs",
+    "scripts/POW/Aid/main.mjs",
+    "scripts/POW/PlacedBuffs/main.mjs"
+  ],
+  "NEEDED_FLAG": {
+    ".name": "NEEDED_FLAG",
+    ".type": "constant",
+    ".description": "Flag key of the animus a feature needs.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "pending": {
+    ".name": "pending",
+    ".type": "constant",
+    ".description": "Running updates per actor.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "module",
+    ".valueType": "Map"
+  },
+  "neededBy": {
+    ".name": "neededBy",
+    ".type": "function",
+    ".description": "Animus a feature needs.",
+    ".descriptionSource": "reviewed",
+    ".line": 9,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Points, 0 when none."
+    }
+  },
+  "stateUpdate": {
+    ".name": "stateUpdate",
+    ".type": "function",
+    ".description": "Update that turns a feature on or off; per-encounter uses refill when it turns on.",
+    ".descriptionSource": "reviewed",
+    ".line": 13,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      },
+      {
+        ".name": "disabled",
+        ".type": "boolean",
+        ".description": "New state."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Update."
+    }
+  },
+  "applyState": {
+    ".name": "applyState",
+    ".type": "function",
+    ".description": "Turns the features of an actor on or off and removes the buffs of those that ended.",
+    ".descriptionSource": "reviewed",
+    ".line": 18,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Updates and deletes items."
+    ]
+  },
+  "syncState": {
+    ".name": "syncState",
+    ".type": "function",
+    ".description": "Queues the update of an actor.",
+    ".descriptionSource": "reviewed",
+    ".line": 29,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Running update."
+    }
+  },
+  "onUpdateActor": {
+    ".name": "onUpdateActor",
+    ".type": "function",
+    ".description": "Updates features after the pool changes.",
+    ".descriptionSource": "reviewed",
+    ".line": 35,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "changed",
+        ".type": "object",
+        ".description": "Changes."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Options."
+      },
+      {
+        ".name": "userId",
+        ".type": "string",
+        ".description": "User id."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onCreateItem": {
+    ".name": "onCreateItem",
+    ".type": "function",
+    ".description": "Sets the state of a new feature.",
+    ".descriptionSource": "reviewed",
+    ".line": 39,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Options."
+      },
+      {
+        ".name": "userId",
+        ".type": "string",
+        ".description": "User id."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "addRollData": {
+    ".name": "addRollData",
+    ".type": "function",
+    ".description": "Adds animusPoints to actor roll data.",
+    ".descriptionSource": "reviewed",
+    ".line": 43,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "document",
+        ".type": "Document",
+        ".description": "Document."
+      },
+      {
+        ".name": "rollData",
+        ".type": "object",
+        ".description": "Roll data, changed in place."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "registerWhileAnimus": {
+    ".name": "registerWhileAnimus",
+    ".type": "function",
+    ".description": "Adds the hooks.",
+    ".descriptionSource": "reviewed",
+    ".line": 47,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  }
+}

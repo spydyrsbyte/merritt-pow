@@ -1,0 +1,653 @@
+{
+  ".schemaVersion": 1,
+  ".name": "FeatureUse",
+  ".type": "module",
+  ".description": "Runs the use flag of a feature's action.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/FeatureUse/main.mjs",
+  ".sourceHash": "df8c131a4bf18b42f579a87b6b35cd9e670c8d251ed0a1b77e24cff158ebca73",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "../Aid/main.mjs",
+      ".names": [
+        {
+          "local": "applyAid",
+          "imported": "applyAid"
+        },
+        {
+          "local": "alliesNear",
+          "imported": "alliesNear"
+        }
+      ]
+    },
+    {
+      ".from": "../Animus/main.mjs",
+      ".names": [
+        {
+          "local": "activeElement",
+          "imported": "activeElement"
+        },
+        {
+          "local": "animusPoints",
+          "imported": "animusPoints"
+        },
+        {
+          "local": "setAnimusPoints",
+          "imported": "setAnimusPoints"
+        }
+      ]
+    },
+    {
+      ".from": "../PlacedBuffs/main.mjs",
+      ".names": [
+        {
+          "local": "distanceBetween",
+          "imported": "distanceBetween"
+        },
+        {
+          "local": "placedBuffs",
+          "imported": "placedBuffs"
+        }
+      ]
+    },
+    {
+      ".from": "../Features/main.mjs",
+      ".names": [
+        {
+          "local": "bearersOf",
+          "imported": "bearersOf"
+        },
+        {
+          "local": "buffRequest",
+          "imported": "buffRequest"
+        },
+        {
+          "local": "canSpend",
+          "imported": "canSpend"
+        },
+        {
+          "local": "choose",
+          "imported": "choose"
+        },
+        {
+          "local": "evaluate",
+          "imported": "evaluate"
+        },
+        {
+          "local": "featureData",
+          "imported": "featureData"
+        },
+        {
+          "local": "featureLevel",
+          "imported": "featureLevel"
+        },
+        {
+          "local": "hasTaggedBuff",
+          "imported": "hasTaggedBuff"
+        },
+        {
+          "local": "refillPool",
+          "imported": "refillPool"
+        },
+        {
+          "local": "spendPool",
+          "imported": "spendPool"
+        },
+        {
+          "local": "warnFeature",
+          "imported": "warnFeature"
+        }
+      ]
+    },
+    {
+      ".from": "./stances.mjs",
+      ".names": [
+        {
+          "local": "leaveStances",
+          "imported": "leaveStances"
+        },
+        {
+          "local": "registerSignatureStances",
+          "imported": "registerSignatureStances"
+        }
+      ]
+    },
+    {
+      ".from": "../SpellSlots/main.mjs",
+      ".names": [
+        {
+          "local": "pickSlot",
+          "imported": "pickSlot"
+        }
+      ]
+    },
+    {
+      ".from": "./maneuvers.mjs",
+      ".names": [
+        {
+          "local": "drawManeuvers",
+          "imported": "drawManeuvers"
+        },
+        {
+          "local": "expendHeld",
+          "imported": "expendHeld"
+        },
+        {
+          "local": "expendManeuvers",
+          "imported": "expendManeuvers"
+        },
+        {
+          "local": "expendWithheld",
+          "imported": "expendWithheld"
+        },
+        {
+          "local": "initiateManeuvers",
+          "imported": "initiateManeuvers"
+        },
+        {
+          "local": "swapReadied",
+          "imported": "swapReadied"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Features/main.mjs",
+    "scripts/POW/FeatureUse/maneuvers.mjs",
+    "scripts/POW/FeatureUse/stances.mjs",
+    "scripts/POW/SpellSlots/main.mjs",
+    "scripts/POW/Aid/main.mjs",
+    "scripts/POW/PlacedBuffs/main.mjs",
+    "scripts/POW/Animus/main.mjs"
+  ],
+  "USE_FLAG": {
+    ".name": "USE_FLAG",
+    ".type": "constant",
+    ".description": "Flag key of the uses, by action id.",
+    ".descriptionSource": "reviewed",
+    ".line": 10,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "sceneDistance": {
+    ".name": "sceneDistance",
+    ".type": "function",
+    ".description": "Feet in the configured distance unit.",
+    ".descriptionSource": "reviewed",
+    ".line": 12,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "feet",
+        ".type": "number",
+        ".description": "Feet."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Distance."
+    }
+  },
+  "tokenOf": {
+    ".name": "tokenOf",
+    ".type": "function",
+    ".description": "Token of the user of a feature.",
+    ".descriptionSource": "reviewed",
+    ".line": 16,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "token",
+        ".type": "Token|TokenDocument",
+        ".description": "Token of the action."
+      }
+    ],
+    ".return": {
+      ".type": "Token|null",
+      ".description": "Token."
+    }
+  },
+  "targetsFor": {
+    ".name": "targetsFor",
+    ".type": "function",
+    ".description": "Actors a use works on. Warns when the targets do not fit.",
+    ".descriptionSource": "reviewed",
+    ".line": 20,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "use",
+        ".type": "object",
+        ".description": "Use flag of the action."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "item, actor and roll data."
+      }
+    ],
+    ".return": {
+      ".type": "Actor[]|null",
+      ".description": "Actors, null when they do not fit."
+    }
+  },
+  "poolCosts": {
+    ".name": "poolCosts",
+    ".type": "function",
+    ".description": "Pools and charges a use spends.",
+    ".descriptionSource": "reviewed",
+    ".line": 53,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "use",
+        ".type": "object",
+        ".description": "Use flag of the action."
+      },
+      {
+        ".name": "data",
+        ".type": "object",
+        ".description": "Roll data."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "tag and cost."
+    }
+  },
+  "requirementsMet": {
+    ".name": "requirementsMet",
+    ".type": "function",
+    ".description": "Checks level, needed buff, condition, combat, animus and pools.",
+    ".descriptionSource": "reviewed",
+    ".line": 57,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "use",
+        ".type": "object",
+        ".description": "Use flag of the action."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "item, actor and roll data."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when all are met."
+    }
+  },
+  "belowLimit": {
+    ".name": "belowLimit",
+    ".type": "function",
+    ".description": "Checks how many creatures can have the buffs at once.",
+    ".descriptionSource": "reviewed",
+    ".line": 70,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "use",
+        ".type": "object",
+        ".description": "Use flag of the action."
+      },
+      {
+        ".name": "targets",
+        ".type": "Actor[]",
+        ".description": "Targets."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "item, actor and roll data."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True within the limit."
+    }
+  },
+  "leaveGroup": {
+    ".name": "leaveGroup",
+    ".type": "function",
+    ".description": "Ends other buffs of a group above its number.",
+    ".descriptionSource": "reviewed",
+    ".line": 79,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "group",
+        ".type": "object",
+        ".description": "name and max."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "item, actor and roll data."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Deletes buffs."
+    ]
+  },
+  "pickOption": {
+    ".name": "pickOption",
+    ".type": "function",
+    ".description": "Picks an option of a use by the active element, or asks.",
+    ".descriptionSource": "reviewed",
+    ".line": 87,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "use",
+        ".type": "object",
+        ".description": "Use flag of the action."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "item and action."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<object|null>",
+      ".description": "Option."
+    }
+  },
+  "pickAmount": {
+    ".name": "pickAmount",
+    ".type": "function",
+    ".description": "Asks for a number.",
+    ".descriptionSource": "reviewed",
+    ".line": 98,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "amount",
+        ".type": "object",
+        ".description": "max, min and label."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "action and roll data."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<number|null>",
+      ".description": "Number."
+    }
+  },
+  "rollTotal": {
+    ".name": "rollTotal",
+    ".type": "function",
+    ".description": "Rolls a formula.",
+    ".descriptionSource": "reviewed",
+    ".line": 107,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "formula",
+        ".type": "string",
+        ".description": "Formula."
+      },
+      {
+        ".name": "data",
+        ".type": "object",
+        ".description": "Roll data."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<number>",
+      ".description": "Total, at least 0."
+    }
+  },
+  "recoverManeuvers": {
+    ".name": "recoverManeuvers",
+    ".type": "function",
+    ".description": "Recovers maneuvers of the feature's initiator.",
+    ".descriptionSource": "reviewed",
+    ".line": 112,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "use",
+        ".type": "object",
+        ".description": "Use flag of the action."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "item, actor and roll data."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Item[]|null>",
+      ".description": "Recovered maneuvers."
+    },
+    ".effects": [
+      "Updates the initiator."
+    ]
+  },
+  "hasFeature": {
+    ".name": "hasFeature",
+    ".type": "function",
+    ".description": "Whether the actor has an active feature with a tag.",
+    ".descriptionSource": "reviewed",
+    ".line": 122,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      },
+      {
+        ".name": "tag",
+        ".type": "string",
+        ".description": "Tag."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when found."
+    }
+  },
+  "extended": {
+    ".name": "extended",
+    ".type": "function",
+    ".description": "Request that lengthens a buff this feature placed.",
+    ".descriptionSource": "reviewed",
+    ".line": 126,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "target",
+        ".type": "Actor",
+        ".description": "Bearer."
+      },
+      {
+        ".name": "extend",
+        ".type": "object",
+        ".description": "tag and rounds."
+      },
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "Buff request, empty without the buff."
+    }
+  },
+  "aidFrom": {
+    ".name": "aidFrom",
+    ".type": "function",
+    ".description": "Turns a use into the aid given to a target.",
+    ".descriptionSource": "reviewed",
+    ".line": 133,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "use",
+        ".type": "object",
+        ".description": "Use flag of the action."
+      },
+      {
+        ".name": "data",
+        ".type": "object",
+        ".description": "Roll data."
+      },
+      {
+        ".name": "healing",
+        ".type": "number",
+        ".description": "Rolled healing."
+      },
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Aid."
+    }
+  },
+  "applyLinks": {
+    ".name": "applyLinks",
+    ".type": "function",
+    ".description": "Links that put a buff on the selected tokens.",
+    ".descriptionSource": "reviewed",
+    ".line": 145,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "use",
+        ".type": "object",
+        ".description": "Use flag of the action."
+      },
+      {
+        ".name": "data",
+        ".type": "object",
+        ".description": "Roll data."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "Card notes."
+    }
+  },
+  "runUse": {
+    ".name": "runUse",
+    ".type": "function",
+    ".description": "Runs a use: choices, checks, maneuvers, aid, costs and card notes.",
+    ".descriptionSource": "reviewed",
+    ".line": 149,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "item, actor, action, token and shared."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "False when the action is stopped."
+    },
+    ".effects": [
+      "Updates actors and items."
+    ]
+  },
+  "useFeature": {
+    ".name": "useFeature",
+    ".type": "function",
+    ".description": "Entry for the item's use script. Rejects the action when the use stops.",
+    ".descriptionSource": "reviewed",
+    ".line": 224,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "item, actor, action, token and shared."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Updates actors and items."
+    ]
+  },
+  "endFeatureBuffs": {
+    ".name": "endFeatureBuffs",
+    ".type": "function",
+    ".description": "Removes buffs that this feature placed on its actor.",
+    ".descriptionSource": "reviewed",
+    ".line": 229,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "item, actor and buff UUIDs."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Deletes buffs."
+    ]
+  },
+  "registerFeatureUse": {
+    ".name": "registerFeatureUse",
+    ".type": "function",
+    ".description": "Adds the API and the stance hook.",
+    ".descriptionSource": "reviewed",
+    ".line": 233,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  }
+}

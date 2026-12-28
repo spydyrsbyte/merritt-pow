@@ -1,0 +1,38 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW maneuver choice",
+  ".type": "module",
+  ".description": "Dialog for choosing maneuvers from lists.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/ManeuverChoice/main.mjs",
+  ".sourceHash": "b07788230a2af237b133d0f0370352365a47f556664286473a5a7c4220978b53",
+  ".imports": [],
+  ".relatedSources": [
+    "lang/en.json"
+  ],
+  "chooseManeuvers": {
+    ".name": "chooseManeuvers",
+    ".type": "function",
+    ".description": "Shows a dialog with one select per choice, each listing maneuvers by name and level.",
+    ".descriptionSource": "reviewed",
+    ".line": 1,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "{ title, choices: [{ name, label, items }], confirm }."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<object|null>",
+      ".description": "Choice name to embedded Item ID, or null when closed."
+    },
+    ".calls": [
+      "foundry.applications.api.DialogV2.prompt"
+    ]
+  }
+}

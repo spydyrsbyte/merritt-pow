@@ -1,0 +1,274 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW maneuver data",
+  ".type": "module",
+  ".description": "Maneuver Item subtype and its data model, built on pf1's ActionItemModel.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/ManeuverItems/data.mjs",
+  ".sourceHash": "c4616721f08859776555a3713b121d659e6b0237e69b3dc91ae3f847538d6797",
+  ".imports": [
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "ITEM_TYPE",
+          "imported": "ITEM_TYPE"
+        },
+        {
+          "local": "MANEUVER_LEVELS",
+          "imported": "MANEUVER_LEVELS"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MANEUVER_BASE_DC",
+          "imported": "MANEUVER_BASE_DC"
+        },
+        {
+          "local": "USE_STANCES",
+          "imported": "USE_STANCES"
+        },
+        {
+          "local": "setting",
+          "imported": "setting"
+        }
+      ]
+    },
+    {
+      ".from": "../Strikes/main.mjs",
+      ".names": [
+        {
+          "local": "PAID_CONFIG_KEY",
+          "imported": "PAID_CONFIG_KEY"
+        },
+        {
+          "local": "PAYMENT_CONFIG_KEY",
+          "imported": "PAYMENT_CONFIG_KEY"
+        },
+        {
+          "local": "STRIKE_WEAPONS",
+          "imported": "STRIKE_WEAPONS"
+        },
+        {
+          "local": "ridesOnWeapon",
+          "imported": "ridesOnWeapon"
+        },
+        {
+          "local": "useStrike",
+          "imported": "useStrike"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverEffects/main.mjs",
+      ".names": [
+        {
+          "local": "EFFECT_TARGETS",
+          "imported": "EFFECT_TARGETS"
+        }
+      ]
+    },
+    {
+      ".from": "../Animus/main.mjs",
+      ".names": [
+        {
+          "local": "recordInitiation",
+          "imported": "recordInitiation"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverChoice/main.mjs",
+      ".names": [
+        {
+          "local": "chooseManeuvers",
+          "imported": "chooseManeuvers"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverKinds/main.mjs",
+      ".names": [
+        {
+          "local": "DEFAULT_MANEUVER_KIND",
+          "imported": "DEFAULT_MANEUVER_KIND"
+        }
+      ]
+    }
+  ],
+  "MANEUVER_TYPE": {
+    ".name": "MANEUVER_TYPE",
+    ".type": "constant",
+    ".description": "Full Item subtype name of the Maneuver Item.",
+    ".valueType": "string",
+    ".initialExpression": "`${MODULE_ID}.maneuver`",
+    ".line": 9,
+    ".access": "internal",
+    ".exported": true
+  },
+  "createManeuverData": {
+    ".name": "createManeuverData",
+    ".type": "function",
+    ".description": "Builds the Maneuver data model class. The class is built when called, at init, because it extends pf1.models.item.abstract.ActionItemModel.",
+    ".descriptionSource": "reviewed",
+    ".line": 11,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "class",
+      ".description": "ManeuverData."
+    },
+    "ManeuverData": {
+      ".name": "ManeuverData",
+      ".type": "class",
+      ".description": "Maneuver data model. Inherits pf1's item data, including system.subType, system.description (value, summary, instructions), tags, changes, links, script calls, notes and actions, so range, target, area, duration, saves, activation, attacks and damage are entered as pf1 actions.",
+      ".descriptionSource": "reviewed",
+      ".line": 14,
+      ".access": "internal",
+      ".signature": "class ManeuverData extends ActionItemModel",
+      "metadata": {
+        ".name": "metadata",
+        ".type": "field",
+        ".description": "pf1 item metadata with the Maneuver type and its label key.",
+        ".valueType": "object",
+        ".line": 15,
+        ".access": "internal",
+        ".modifiers": [
+          "static"
+        ]
+      },
+      "defineSchema": {
+        ".name": "defineSchema",
+        ".type": "method",
+        ".description": "pf1's action item schema with subType defaulting to strike, plus discipline (ID of a discipline in the Disciplines setting), level (integer 0-9, default 1), prerequisite (integer at least 0, default 0), descriptors (set of strings) and strike: weapon (blank, melee, ranged or any), attackBonus and damage formulas, damageTypes (set of pf1 damage type IDs). animus: minPoints (integer at least 1, default 1), maxPoints, damage and dc formulas (maxPoints blank means no augmentation).",
+        ".descriptionSource": "reviewed",
+        ".line": 21,
+        ".access": "internal",
+        ".modifiers": [
+          "static"
+        ],
+        ".parameters": [],
+        ".return": {
+          ".type": "object",
+          ".description": "Schema fields."
+        }
+      },
+      "getDefaultChargeFormula": {
+        ".name": "getDefaultChargeFormula",
+        ".type": "method",
+        ".description": "Default charge cost formula, always \"0\": maneuvers have no uses field and are limited by readied and expended instead. Overrides pf1's base version, which reads system.uses.cost unguarded and breaks the action sheet's Usage tab.",
+        ".descriptionSource": "reviewed",
+        ".line": 77,
+        ".access": "public",
+        ".parameters": [],
+        ".return": {
+          ".type": "string",
+          ".description": "Charge formula."
+        }
+      },
+      "use": {
+        ".name": "use",
+        ".type": "method",
+        ".description": "Replaces ItemPF#use for maneuvers (pf1 calls system.use when the data model defines it), so every way of using a maneuver follows the rules: the actor sheet, the Combat tab, the item sheet and macros. Warns and returns null when no Initiator on the actor knows the maneuver (item.$meta.initiator). A stance becomes the Initiator's active stance and, when it has actions, is used. Any other maneuver warns and returns null when it is not readied, is expended, or has not been granted while granting restricts use; otherwise a weapon strike goes to useStrike (which expends it when the weapon use finishes), and any other maneuver is used and, when the use returned a result, added to the expended list. A stance with Use Stances off is refused with the NoStances warning and returns null. Entering a stance and a completed use of any other maneuver record the initiation for animus. A chosen Aligned Defense counter that cannot be used itself asks which usable maneuver of equal or higher level to expend, and expends that one instead.",
+        ".descriptionSource": "reviewed",
+        ".line": 81,
+        ".access": "public",
+        ".async": true,
+        ".parameters": [
+          {
+            ".name": "options",
+            ".type": "object",
+            ".description": "pf1 use options: actionId, token, event, skipDialog and the rest passed to Action#use."
+          }
+        ],
+        ".return": {
+          ".type": "Promise<ActionUse|object|null|void>",
+          ".description": "Result of the use, or null when refused or cancelled."
+        },
+        ".calls": [
+          "Item#$meta.initiator",
+          "InitiatorData#canUse",
+          "#useAction",
+          "Item#update",
+          "ui.notifications.warn"
+        ]
+      },
+      "#useAction": {
+        ".name": "#useAction",
+        ".type": "method",
+        ".description": "Runs the maneuver's action the way ItemPF#use does: the chat card when it has no actions, the given action, the action selector when it has more than one and the dialog is not skipped (null when cancelled), otherwise the default action. Shows pf1's NoActionInItem error and returns null when the action is missing.",
+        ".descriptionSource": "reviewed",
+        ".line": 136,
+        ".access": "internal",
+        ".modifiers": [
+          "private"
+        ],
+        ".async": true,
+        ".parameters": [
+          {
+            ".name": "actionId",
+            ".type": "string|undefined",
+            ".description": "Action to use."
+          },
+          {
+            ".name": "options",
+            ".type": "object",
+            ".description": "Options for Action#use."
+          }
+        ],
+        ".return": {
+          ".type": "Promise<ActionUse|object|null|void>",
+          ".description": "Result of the use."
+        },
+        ".calls": [
+          "displayCard",
+          "pf1.applications.ActionSelector.open",
+          "Action#use",
+          "ui.notifications.error"
+        ]
+      },
+      "getRollData": {
+        ".name": "getRollData",
+        ".type": "method",
+        ".description": "pf1's item roll data plus @initiator when the maneuver is known by an Initiator (item.$meta.initiator): initiator.level and initiator.mod from the Initiator's calculated settings, and initiator.dc, the Maneuver Base DC Formula setting rolled with that roll data (0 when it does not roll). Imported maneuver actions use @initiator.dc as their save DC.",
+        ".descriptionSource": "reviewed",
+        ".line": 154,
+        ".access": "public",
+        ".parameters": [
+          {
+            ".name": "options",
+            ".type": "object",
+            ".description": "pf1 roll data options."
+          }
+        ],
+        ".return": {
+          ".type": "object",
+          ".description": "Roll data."
+        },
+        ".calls": [
+          "ActionItemModel#getRollData",
+          "setting",
+          "Roll.defaultImplementation.safeRollSync"
+        ]
+      },
+      "isActive": {
+        ".name": "isActive",
+        ".type": "getter",
+        ".description": "Whether pf1 applies the maneuver's changes and change flags to the actor. True only for a stance that is the activeStance of an Initiator Item on the same actor; false for every other maneuver.",
+        ".descriptionSource": "reviewed",
+        ".line": 164,
+        ".access": "internal",
+        ".valueType": "boolean"
+      }
+    }
+  }
+}

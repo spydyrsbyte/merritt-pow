@@ -1,0 +1,139 @@
+<section class="merritt-pow-initiator-sheet">
+  <header class="sheet-header flexrow">
+    <img class="profile" src="{{item.img}}" data-edit="img" data-action="editImage">
+    <h1 class="item-name">
+      <input name="name" type="text" value="{{item.name}}" placeholder="{{localize "MERRITT_POW.Initiator.Name"}}">
+    </h1>
+  </header>
+
+  <div class="initiator-body">
+    <div class="form-group">
+      <label>{{localize "MERRITT_POW.Initiator.ModifierLink"}}</label>
+      <div class="form-fields">
+        <select name="system.settings.modifier.link">
+          {{selectOptions abilities selected=system.settings.modifier.link blank="" localize=true}}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>{{localize "MERRITT_POW.Initiator.Access"}}</label>
+      <div class="form-fields">
+        <select name="system.settings.access">
+          {{selectOptions accessTypes selected=system.settings.access localize=true}}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>{{localize "MERRITT_POW.Animus.Source"}}</label>
+      <div class="form-fields">
+        <select name="system.settings.animus">
+          {{selectOptions animusSources selected=system.settings.animus localize=true}}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>{{localize "MERRITT_POW.Initiator.ShowInCombat"}}</label>
+      <div class="form-fields">
+        <input type="checkbox" name="system.settings.showInCombat" {{checked system.settings.showInCombat}}>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend>{{localize "MERRITT_POW.Initiator.Disciplines"}}</legend>
+      <div class="form-group">
+        <label>{{localize "MERRITT_POW.Initiator.OtherDisciplines"}}</label>
+        <div class="form-fields">
+          <multi-select name="system.settings.disciplines">
+            {{selectOptions disciplines.options selected=system.settings.disciplines}}
+          </multi-select>
+        </div>
+      </div>
+      {{#if disciplines.rows.length}}
+      <table class="merritt-pow-table">
+        <thead>
+          <tr>
+            <th>{{localize "MERRITT_POW.Initiator.DisciplineName"}}</th>
+            <th>{{localize "MERRITT_POW.Initiator.WeaponGroups"}}</th>
+            <th>{{localize "MERRITT_POW.Initiator.Skill"}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each disciplines.rows}}
+          <tr>
+            <td>{{name}}</td>
+            <td>{{weaponGroups}}</td>
+            <td>{{skill}}</td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+      {{/if}}
+    </fieldset>
+
+    {{#if calculated}}
+    <fieldset>
+      <legend>{{localize "MERRITT_POW.Initiator.Level"}}: {{calculated.level}}</legend>
+      <table class="merritt-pow-table">
+        <thead>
+          <tr>
+            <th>{{localize "MERRITT_POW.Initiator.Class"}}</th>
+            <th>{{localize "MERRITT_POW.ClassTab.ClassLevel"}}</th>
+            <th>{{localize "MERRITT_POW.Initiator.Level"}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each calculated.classes}}
+          <tr>
+            <td><a data-action="openClass" data-class-id="{{id}}">{{name}}</a></td>
+            <td>{{level}}</td>
+            <td>{{initiatorLevel}}</td>
+          </tr>
+          {{else}}
+          <tr><td colspan="3">{{localize "MERRITT_POW.Initiator.NoLinkedClass"}}</td></tr>
+          {{/each}}
+          {{#if calculated.other.initiatorLevel}}
+          <tr>
+            <td>{{localize "MERRITT_POW.Initiator.OtherClasses"}} (× {{calculated.other.multiplier}})</td>
+            <td>{{calculated.other.levels}}</td>
+            <td>{{calculated.other.initiatorLevel}}</td>
+          </tr>
+          {{/if}}
+        </tbody>
+      </table>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{localize "MERRITT_POW.Initiator.Totals"}}</legend>
+      <table class="merritt-pow-table">
+        <thead>
+          <tr>
+            <th>{{localize "MERRITT_POW.Initiator.Modifier"}}</th>
+            <th>{{localize "MERRITT_POW.Initiator.Known"}}</th>
+            <th>{{localize "MERRITT_POW.Initiator.Readied"}}</th>
+            {{#if useStances}}<th>{{localize "MERRITT_POW.Initiator.Stances"}}</th>{{/if}}
+            {{#if usesGranted}}
+            <th>{{localize "MERRITT_POW.Initiator.GrantedInitial"}}</th>
+            <th>{{localize "MERRITT_POW.Initiator.GrantedTotal"}}</th>
+            {{/if}}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{{numberFormat calculated.mod sign=true decimals=0}}</td>
+            <td>{{calculated.maneuvers.known}}</td>
+            <td>{{calculated.maneuvers.readied}}</td>
+            {{#if useStances}}<td>{{calculated.maneuvers.stances}}</td>{{/if}}
+            {{#if usesGranted}}
+            <td>{{calculated.maneuvers.granted.initial}}</td>
+            <td>{{calculated.maneuvers.granted.total}}</td>
+            {{/if}}
+          </tr>
+        </tbody>
+      </table>
+    </fieldset>
+    {{/if}}
+  </div>
+</section>

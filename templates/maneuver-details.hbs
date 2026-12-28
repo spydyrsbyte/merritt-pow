@@ -1,0 +1,288 @@
+<section class="tab details {{tabs.primary.details.cssClass}}" data-group="primary" data-tab="details">
+  {{> "systems/pf1/templates/items/parts/item-actions.hbs"}}
+
+  <div class="form-group select">
+    <label>{{localize "PF1.Type"}}</label>
+    <div class="form-fields">
+      <select name="system.subType">
+        {{selectOptions maneuverKinds selected=system.subType}}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group select">
+    <label>{{localize "MERRITT_POW.Maneuver.Level"}}</label>
+    <div class="form-fields">
+      <select name="system.level" data-dtype="Number">
+        {{selectOptions maneuverLevels selected=system.level}}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Maneuver.Discipline"}}</label>
+    <div class="form-fields">
+      <select name="system.discipline">
+        {{selectOptions disciplines selected=system.discipline blank=""}}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Maneuver.Prerequisite"}}</label>
+    <div class="form-fields">
+      <input type="number" name="system.prerequisite" value="{{system.prerequisite}}" min="0" step="1">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Maneuver.Descriptors"}}</label>
+    <div class="form-fields">
+      <input type="text" name="system.descriptors" value="{{descriptors}}">
+    </div>
+  </div>
+
+  {{#if usesWeapon}}
+  <h3 class="form-header">{{localize "MERRITT_POW.Strike.Section"}}</h3>
+
+  <div class="form-group select">
+    <label>{{localize "MERRITT_POW.Strike.Weapon"}}</label>
+    <div class="form-fields">
+      <select name="system.strike.weapon">
+        {{selectOptions strikeWeapons selected=system.strike.weapon localize=true}}
+      </select>
+    </div>
+  </div>
+
+  {{#if system.strike.weapon}}
+  <div class="form-group select">
+    <label>{{localize "MERRITT_POW.Strike.Activation"}}</label>
+    <div class="form-fields">
+      <select name="system.strike.activation">
+        {{selectOptions abilityActivationTypes selected=system.strike.activation}}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Strike.Attacks"}}</label>
+    <div class="form-fields">
+      <input type="text" name="system.strike.attacks" value="{{system.strike.attacks}}" placeholder="1">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="checkbox">
+      <input type="checkbox" name="system.strike.fullAttack" {{checked system.strike.fullAttack}}>
+      {{localize "MERRITT_POW.Strike.FullAttack"}}
+    </label>
+  </div>
+
+  {{#if system.strike.fullAttack}}
+  <div class="form-group">
+    <label class="checkbox">
+      <input type="checkbox" name="system.strike.sameBonus" {{checked system.strike.sameBonus}}>
+      {{localize "MERRITT_POW.Strike.SameBonus"}}
+    </label>
+  </div>
+  {{/if}}
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Strike.AttackBonus"}}</label>
+    <div class="form-fields">
+      <input type="text" name="system.strike.attackBonus" value="{{system.strike.attackBonus}}" placeholder="0">
+    </div>
+  </div>
+
+  <div class="form-group select">
+    <label>{{localize "MERRITT_POW.Strike.Skill"}}</label>
+    <div class="form-fields">
+      <select name="system.strike.skill">
+        {{selectOptions skills selected=system.strike.skill blank=""}}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="checkbox">
+      <input type="checkbox" name="system.strike.touch" {{checked system.strike.touch}}>
+      {{localize "MERRITT_POW.Strike.Touch"}}
+    </label>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Strike.Damage"}}</label>
+    <div class="form-fields">
+      <input type="text" name="system.strike.damage" value="{{system.strike.damage}}" placeholder="0">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Strike.DamageTypes"}}</label>
+    <div class="form-fields">
+      <multi-select name="system.strike.damageTypes">
+        {{selectOptions damageTypeChoices selected=strikeDamageTypes}}
+      </multi-select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="checkbox">
+      <input type="checkbox" name="system.strike.replacesDamage" {{checked system.strike.replacesDamage}}>
+      {{localize "MERRITT_POW.Strike.ReplacesDamage"}}
+    </label>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Strike.Multiplier"}}</label>
+    <div class="form-fields">
+      <input type="text" name="system.strike.multiplier" value="{{system.strike.multiplier}}" placeholder="1">
+    </div>
+  </div>
+
+  <div class="form-group select">
+    <label>{{localize "MERRITT_POW.Strike.Save"}}</label>
+    <div class="form-fields">
+      <select name="system.strike.save.type">
+        {{selectOptions savingThrows selected=system.strike.save.type blank=""}}
+      </select>
+    </div>
+  </div>
+
+  {{#if system.strike.save.type}}
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Strike.SaveDC"}}</label>
+    <div class="form-fields">
+      <input type="text" name="system.strike.save.dc" value="{{system.strike.save.dc}}" placeholder="@initiator.dc">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Strike.SaveEffect"}}</label>
+    <div class="form-fields">
+      <input type="text" name="system.strike.save.description" value="{{system.strike.save.description}}">
+    </div>
+  </div>
+  {{/if}}
+  {{/if}}
+  {{/if}}
+
+  <h3 class="form-header">{{localize "MERRITT_POW.Check.Label"}}</h3>
+
+  <div class="form-group select">
+    <label>{{localize "MERRITT_POW.Check.Skill"}}</label>
+    <div class="form-fields">
+      <select name="system.check.skill">
+        {{selectOptions skills selected=system.check.skill blank=""}}
+      </select>
+    </div>
+  </div>
+
+  {{#if system.check.skill}}
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Check.Bonus"}}</label>
+    <div class="form-fields">
+      <input type="text" name="system.check.bonus" value="{{system.check.bonus}}" placeholder="0">
+    </div>
+  </div>
+  {{/if}}
+
+  <h3 class="form-header merritt-pow-effects-header">
+    <span>{{localize "MERRITT_POW.Effect.Label"}}</span>
+    {{#if editable}}
+    <a data-action="addManeuverEffect" data-tooltip="PF1.Add"><i class="fa-solid fa-plus" inert></i></a>
+    {{/if}}
+  </h3>
+
+  {{#each maneuverEffects}}
+  <fieldset class="merritt-pow-effect-entry" data-effect="{{key}}">
+    <legend>
+      <img src="{{img}}" width="20" height="20" alt="">
+      <a data-action="editManeuverEffect" data-tooltip="MERRITT_POW.Effect.Edit"><i class="fa-solid fa-edit" inert></i> {{localize "MERRITT_POW.Effect.Buff"}}</a>
+      {{#if @root.editable}}
+      <a data-action="removeManeuverEffect" data-tooltip="MERRITT_POW.Effect.Remove"><i class="fa-solid fa-trash" inert></i></a>
+      {{/if}}
+    </legend>
+    <div class="form-group">
+      <label>{{localize "MERRITT_POW.Effect.Name"}}</label>
+      <div class="form-fields">
+        <input type="text" name="system.effects.{{key}}.name" value="{{name}}">
+      </div>
+    </div>
+    <div class="form-group select">
+      <label>{{localize "MERRITT_POW.Effect.To"}}</label>
+      <div class="form-fields">
+        <select name="system.effects.{{key}}.to">
+          {{selectOptions @root.effectTargets selected=to localize=true}}
+        </select>
+      </div>
+    </div>
+    {{#if near}}
+    <div class="form-group">
+      <label>{{localize "MERRITT_POW.Effect.Feet"}}</label>
+      <div class="form-fields">
+        <input type="text" name="system.effects.{{key}}.feet" value="{{feet}}" placeholder="30">
+      </div>
+    </div>
+    {{/if}}
+    <div class="form-group">
+      <label class="checkbox">
+        <input type="checkbox" name="system.effects.{{key}}.auto" {{checked auto}}>
+        {{localize "MERRITT_POW.Effect.Auto"}}
+      </label>
+    </div>
+    <div class="form-group">
+      <label>{{localize "MERRITT_POW.Effect.Healing"}}</label>
+      <div class="form-fields">
+        <input type="text" name="system.effects.{{key}}.healing" value="{{healing}}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>{{localize "MERRITT_POW.Effect.TemporaryPoints"}}</label>
+      <div class="form-fields">
+        <input type="text" name="system.effects.{{key}}.temporary" value="{{temporary}}">
+      </div>
+    </div>
+  </fieldset>
+  {{/each}}
+
+  <h3 class="form-header">{{localize "MERRITT_POW.Animus.Augmentation"}}</h3>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Animus.MaxPoints"}}</label>
+    <div class="form-fields">
+      <input type="text" name="system.animus.maxPoints" value="{{system.animus.maxPoints}}">
+    </div>
+    <p class="hint">{{localize "MERRITT_POW.Animus.MaxPointsHint"}}</p>
+  </div>
+
+  {{#if system.animus.maxPoints}}
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Animus.MinPoints"}}</label>
+    <div class="form-fields">
+      <input type="number" name="system.animus.minPoints" value="{{system.animus.minPoints}}" min="1" step="1">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Animus.Damage"}}</label>
+    <div class="form-fields">
+      <input type="text" name="system.animus.damage" value="{{system.animus.damage}}">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Animus.DC"}}</label>
+    <div class="form-fields">
+      <input type="text" name="system.animus.dc" value="{{system.animus.dc}}">
+    </div>
+    <p class="hint">{{localize "MERRITT_POW.Animus.FormulaHint"}}</p>
+  </div>
+  {{/if}}
+
+  <h3 class="form-header">{{localize "PF1.Advanced"}}</h3>
+
+  {{~> "systems/pf1/templates/items/parts/item-tags.hbs"}}
+
+  {{~> "systems/pf1/templates/items/parts/item-tag.hbs"}}
+</section>

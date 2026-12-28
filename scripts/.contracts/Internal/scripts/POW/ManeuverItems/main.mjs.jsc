@@ -1,0 +1,69 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW Maneuver Items",
+  ".type": "module",
+  ".description": "Registers the Maneuver Item subtype's data model and its default sheet.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/ManeuverItems/main.mjs",
+  ".sourceHash": "b81c4861717d8c63e6444ae060f940698abf773a8ace53752d539a90c0abd1d3",
+  ".imports": [
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "./data.mjs",
+      ".names": [
+        {
+          "local": "MANEUVER_TYPE",
+          "imported": "MANEUVER_TYPE"
+        },
+        {
+          "local": "createManeuverData",
+          "imported": "createManeuverData"
+        }
+      ]
+    },
+    {
+      ".from": "./sheet.mjs",
+      ".names": [
+        {
+          "local": "createManeuverSheet",
+          "imported": "createManeuverSheet"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "module.json"
+  ],
+  "registerManeuverItemType": {
+    ".name": "registerManeuverItemType",
+    ".type": "function",
+    ".description": "Sets the built ManeuverData class as the data model of the merritt-pow.maneuver Item subtype and registers the built ManeuverSheet as its default sheet.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "createManeuverData",
+      "createManeuverSheet",
+      "foundry.applications.apps.DocumentSheetConfig.registerSheet"
+    ],
+    ".effects": [
+      "Writes CONFIG.Item.dataModels for the Maneuver subtype.",
+      "Registers a sheet for the Maneuver subtype."
+    ]
+  }
+}

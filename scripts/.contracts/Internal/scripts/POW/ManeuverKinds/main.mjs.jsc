@@ -1,0 +1,151 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW maneuver types",
+  ".type": "module",
+  ".description": "Registry of maneuver types stored in a Maneuver Item's system.subType. merritt-pow registers strike, boost, counter and stance during init, then calls the merritt-pow.registerManeuverKinds hook so other modules can register their own types in the same init. The registry order is the order types are listed in the maneuver sheet, the Maneuvers tab browse filters and the compendium browser.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/ManeuverKinds/main.mjs",
+  ".sourceHash": "1e4058e4cd65424c66c25303173eb6c941e86b53c306e1ba91b21519476d6886",
+  ".imports": [
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    }
+  ],
+  "MANEUVER_KIND_HOOK": {
+    ".name": "MANEUVER_KIND_HOOK",
+    ".type": "constant",
+    ".description": "Name of the hook other modules use to register maneuver types: merritt-pow.registerManeuverKinds. It is called once during init with { register }.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "public",
+    ".exported": true,
+    ".valueType": "string"
+  },
+  "DEFAULT_MANEUVER_KIND": {
+    ".name": "DEFAULT_MANEUVER_KIND",
+    ".type": "constant",
+    ".description": "Default maneuver type: strike.",
+    ".descriptionSource": "reviewed",
+    ".line": 4,
+    ".access": "internal",
+    ".exported": true,
+    ".valueType": "string"
+  },
+  "CORE_KINDS": {
+    ".name": "CORE_KINDS",
+    ".type": "constant",
+    ".description": "Types merritt-pow registers: strike, boost, counter and stance.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "module",
+    ".valueType": "string[]"
+  },
+  "KIND_ID": {
+    ".name": "KIND_ID",
+    ".type": "constant",
+    ".description": "Pattern a type ID must match: a lowercase letter followed by letters or digits.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "module",
+    ".valueType": "RegExp"
+  },
+  "kinds": {
+    ".name": "kinds",
+    ".type": "constant",
+    ".description": "Registered types by ID, in registration order, each with its ID and label localization key.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "module",
+    ".valueType": "Map"
+  },
+  "registerManeuverKind": {
+    ".name": "registerManeuverKind",
+    ".type": "function",
+    ".description": "Registers a maneuver type. The label is a localization key and defaults to MERRITT_POW.Maneuver.Kinds.<id>.",
+    ".descriptionSource": "reviewed",
+    ".line": 9,
+    ".access": "public",
+    ".exported": true,
+    ".errors": [
+      "Throws when the ID does not match KIND_ID.",
+      "Throws when the ID is already registered."
+    ],
+    ".parameters": [
+      {
+        ".name": "data",
+        ".type": "object",
+        ".description": "Type data: id (string) and label (localization key, optional)."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "maneuverKinds": {
+    ".name": "maneuverKinds",
+    ".type": "function",
+    ".description": "Registered type IDs in registration order.",
+    ".descriptionSource": "reviewed",
+    ".line": 16,
+    ".access": "public",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "string[]",
+      ".description": "Type IDs."
+    }
+  },
+  "maneuverKindLabel": {
+    ".name": "maneuverKindLabel",
+    ".type": "function",
+    ".description": "Localized label of a type; an unregistered type returns its stored ID.",
+    ".descriptionSource": "reviewed",
+    ".line": 20,
+    ".access": "public",
+    ".exported": true,
+    ".calls": [
+      "game.i18n.localize"
+    ],
+    ".parameters": [
+      {
+        ".name": "kind",
+        ".type": "string",
+        ".description": "Type ID."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Label."
+    }
+  },
+  "registerManeuverKinds": {
+    ".name": "registerManeuverKinds",
+    ".type": "function",
+    ".description": "Registers the core types and calls the merritt-pow.registerManeuverKinds hook with { register: registerManeuverKind }.",
+    ".descriptionSource": "reviewed",
+    ".line": 25,
+    ".access": "internal",
+    ".exported": true,
+    ".calls": [
+      "registerManeuverKind",
+      "Hooks.callAll"
+    ],
+    ".effects": [
+      "Registers maneuver types.",
+      "Calls the merritt-pow.registerManeuverKinds hook."
+    ],
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  }
+}

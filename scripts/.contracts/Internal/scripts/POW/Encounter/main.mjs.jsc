@@ -1,0 +1,358 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW encounter",
+  ".type": "module",
+  ".description": "Drives granted maneuvers and encounter recovery from Foundry combat, on the active GM's client only. Combat start begins the encounter for every combatant's Initiators once per Combat. The end of a combatant's turn grants once per round per combatant, recorded on the Combatant, so a GM moving the turn back and forward does not grant again. Deleting a begun Combat ends the encounter. Animus: at each turn start the actor's pool gets the turn gain once per round (combatant animusRounds flag; the first recorded turn sets the start), at a round change actors that initiated in the ended round gain 1 once per round (combat roundsEnded flag), and deleting a combat clears its actors' pools.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Encounter/main.mjs",
+  ".sourceHash": "99d239a9cb2c82fe9927a13a1fdb0831e3d10760427541aea71410c5e9e05207",
+  ".imports": [
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "ITEM_TYPE",
+          "imported": "ITEM_TYPE"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "../Animus/main.mjs",
+      ".names": [
+        {
+          "local": "clearAnimus",
+          "imported": "clearAnimus"
+        },
+        {
+          "local": "gainTurnAnimus",
+          "imported": "gainTurnAnimus"
+        },
+        {
+          "local": "hasAnimus",
+          "imported": "hasAnimus"
+        },
+        {
+          "local": "initiatedIn",
+          "imported": "initiatedIn"
+        },
+        {
+          "local": "animusPoints",
+          "imported": "animusPoints"
+        },
+        {
+          "local": "setAnimusPoints",
+          "imported": "setAnimusPoints"
+        }
+      ]
+    },
+    {
+      ".from": "../Candle/illumination.mjs",
+      ".names": [
+        {
+          "local": "clearIllumination",
+          "imported": "clearIllumination"
+        },
+        {
+          "local": "gainIllumination",
+          "imported": "gainIllumination"
+        },
+        {
+          "local": "hasIllumination",
+          "imported": "hasIllumination"
+        }
+      ]
+    }
+  ],
+  "BEGUN_FLAG": {
+    ".name": "BEGUN_FLAG",
+    ".type": "constant",
+    ".description": "Combat flag key below the merritt-pow scope set once the encounter has begun.",
+    ".valueType": "string",
+    ".initialExpression": "\"encounterBegun\"",
+    ".line": 5,
+    ".access": "module"
+  },
+  "GRANTED_ROUNDS_FLAG": {
+    ".name": "GRANTED_ROUNDS_FLAG",
+    ".type": "constant",
+    ".description": "Combatant flag key below the merritt-pow scope holding the rounds whose end-of-turn grant was given.",
+    ".valueType": "string",
+    ".initialExpression": "\"grantedRounds\"",
+    ".line": 6,
+    ".access": "module"
+  },
+  "ANIMUS_ROUNDS_FLAG": {
+    ".name": "ANIMUS_ROUNDS_FLAG",
+    ".type": "constant",
+    ".description": "Combatant flag key listing the rounds whose turn-start animus gain was applied.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "ROUNDS_ENDED_FLAG": {
+    ".name": "ROUNDS_ENDED_FLAG",
+    ".type": "constant",
+    ".description": "Combat flag key listing the rounds whose end-of-round animus gain was applied.",
+    ".descriptionSource": "reviewed",
+    ".line": 8,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "registerEncounterHooks": {
+    ".name": "registerEncounterHooks",
+    ".type": "function",
+    ".description": "Registers the combatTurnChange and deleteCombat hooks.",
+    ".descriptionSource": "reviewed",
+    ".line": 10,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "initiatorsOf": {
+    ".name": "initiatorsOf",
+    ".type": "function",
+    ".description": "The actor's Initiator Items, or an empty list without an actor.",
+    ".descriptionSource": "reviewed",
+    ".line": 15,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor|null",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "Item[]",
+      ".description": "Initiator Items."
+    }
+  },
+  "forEachInitiator": {
+    ".name": "forEachInitiator",
+    ".type": "function",
+    ".description": "Runs a function for every Initiator Item of the combatants' distinct actors, one after another.",
+    ".descriptionSource": "reviewed",
+    ".line": 19,
+    ".access": "module",
+    ".async": true,
+    ".calls": [
+      "initiatorsOf"
+    ],
+    ".parameters": [
+      {
+        ".name": "combatants",
+        ".type": "Iterable<Combatant>",
+        ".description": "Combatants."
+      },
+      {
+        ".name": "run",
+        ".type": "function",
+        ".description": "Called with each Initiator Item."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Completion."
+    }
+  },
+  "advanced": {
+    ".name": "advanced",
+    ".type": "function",
+    ".description": "Whether the combat moved forward: a later round, or the same round and a later turn.",
+    ".descriptionSource": "reviewed",
+    ".line": 26,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "previous",
+        ".type": "object",
+        ".description": "Prior combat state."
+      },
+      {
+        ".name": "current",
+        ".type": "object",
+        ".description": "Current combat state."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "Moved forward."
+    }
+  },
+  "beginEncounter": {
+    ".name": "beginEncounter",
+    ".type": "function",
+    ".description": "Unless the Combat's begun flag is set, sets it and calls InitiatorData#beginEncounter for every combatant's Initiators.",
+    ".descriptionSource": "reviewed",
+    ".line": 30,
+    ".access": "module",
+    ".async": true,
+    ".calls": [
+      "Document#getFlag",
+      "Document#setFlag",
+      "forEachInitiator",
+      "InitiatorData#beginEncounter"
+    ],
+    ".parameters": [
+      {
+        ".name": "combat",
+        ".type": "Combat",
+        ".description": "Combat."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Completion."
+    }
+  },
+  "endTurn": {
+    ".name": "endTurn",
+    ".type": "function",
+    ".description": "Unless the round is already in the combatant's granted rounds, records it and calls InitiatorData#endTurn for the combatant's Initiators.",
+    ".descriptionSource": "reviewed",
+    ".line": 36,
+    ".access": "module",
+    ".async": true,
+    ".calls": [
+      "Document#getFlag",
+      "Document#setFlag",
+      "forEachInitiator",
+      "InitiatorData#endTurn"
+    ],
+    ".parameters": [
+      {
+        ".name": "combatant",
+        ".type": "Combatant",
+        ".description": "Combatant whose turn ended."
+      },
+      {
+        ".name": "round",
+        ".type": "number",
+        ".description": "Round of that turn."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Completion."
+    }
+  },
+  "startTurn": {
+    ".name": "startTurn",
+    ".type": "function",
+    ".description": "Turn start of the current combatant: applies gainTurnAnimus once per round for an actor with an animus source, first when no round was recorded.",
+    ".descriptionSource": "reviewed",
+    ".line": 43,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "combat",
+        ".type": "Combat",
+        ".description": "Combat."
+      },
+      {
+        ".name": "current",
+        ".type": "object",
+        ".description": "Current turn state."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "No return value."
+    }
+  },
+  "endRound": {
+    ".name": "endRound",
+    ".type": "function",
+    ".description": "End of a round, once per round: adds 1 animus to each actor with an animus source that initiated in that round.",
+    ".descriptionSource": "reviewed",
+    ".line": 54,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "combat",
+        ".type": "Combat",
+        ".description": "Combat."
+      },
+      {
+        ".name": "round",
+        ".type": "number",
+        ".description": "Ended round."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "No return value."
+    }
+  },
+  "onTurnChange": {
+    ".name": "onTurnChange",
+    ".type": "function",
+    ".description": "combatTurnChange hook for the active GM: at the start of round 1 begins the encounter and starts the first turn; on an advance ends the previous combatant's turn, ends the round when the round changed, and starts the current turn.",
+    ".descriptionSource": "reviewed",
+    ".line": 64,
+    ".access": "module",
+    ".calls": [
+      "beginEncounter",
+      "advanced",
+      "endTurn"
+    ],
+    ".parameters": [
+      {
+        ".name": "combat",
+        ".type": "Combat",
+        ".description": "Combat."
+      },
+      {
+        ".name": "previous",
+        ".type": "object",
+        ".description": "Prior combat state."
+      },
+      {
+        ".name": "current",
+        ".type": "object",
+        ".description": "Current combat state."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>|undefined",
+      ".description": "Completion."
+    },
+    ".async": true
+  },
+  "onDeleteCombat": {
+    ".name": "onDeleteCombat",
+    ".type": "function",
+    ".description": "deleteCombat hook for the active GM: clears the animus pools of the combat's actors, and when the encounter began ends it on every Initiator.",
+    ".descriptionSource": "reviewed",
+    ".line": 77,
+    ".access": "module",
+    ".calls": [
+      "forEachInitiator",
+      "InitiatorData#endEncounter"
+    ],
+    ".parameters": [
+      {
+        ".name": "combat",
+        ".type": "Combat",
+        ".description": "Combat."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>|undefined",
+      ".description": "Completion."
+    },
+    ".async": true
+  }
+}

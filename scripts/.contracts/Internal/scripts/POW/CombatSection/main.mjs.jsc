@@ -1,0 +1,152 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW combat section",
+  ".type": "module",
+  ".description": "Adds a Maneuvers section to pf1's Combat tab through pf1.config.sheetSections.combat (pf1 fills in its id, path and localized label at setup). pf1 lists every Maneuver Item there; after each render the rows are reduced to what can be done right now: maneuvers of Initiators with showInCombat on that are usable now (readied, not expended, granted when granting restricts use), plus stances that can be entered. An expended maneuver drops out on the next render.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/CombatSection/main.mjs",
+  ".sourceHash": "50382573137685de6a41bdffb17070f9c1e8941270fbd8ab8b7223673f452e41",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "USE_STANCES",
+          "imported": "USE_STANCES"
+        },
+        {
+          "local": "setting",
+          "imported": "setting"
+        }
+      ]
+    },
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverItems/data.mjs",
+      ".names": [
+        {
+          "local": "MANEUVER_TYPE",
+          "imported": "MANEUVER_TYPE"
+        }
+      ]
+    }
+  ],
+  "SECTION_ID": {
+    ".name": "SECTION_ID",
+    ".type": "constant",
+    ".description": "Key of the section in pf1.config.sheetSections.combat, also its data-list value in the Combat tab.",
+    ".valueType": "string",
+    ".initialExpression": "`${MODULE_ID}-maneuver`",
+    ".line": 5,
+    ".access": "module"
+  },
+  "registerCombatSection": {
+    ".name": "registerCombatSection",
+    ".type": "function",
+    ".description": "Adds the section (label MERRITT_POW.ActorTab.CombatSection, filter on the Maneuver Item type, sort 8500, after Spells) and registers render hooks for pf1 character and NPC sheets.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "internal",
+    ".exported": true,
+    ".effects": [
+      "Adds an entry to pf1.config.sheetSections.combat.",
+      "Registers renderCharacterSheetPF and renderNPCSheetPF hooks."
+    ],
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "availableNow": {
+    ".name": "availableNow",
+    ".type": "function",
+    ".description": "Whether a maneuver belongs in the Combat section now: its Initiator must have showInCombat on. A stance qualifies only when Use Stances is on and it is not the active stance. Anything else follows InitiatorData#canUse.",
+    ".descriptionSource": "reviewed",
+    ".line": 17,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item|undefined",
+        ".description": "Maneuver Item of the row."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "Keep the row."
+    },
+    ".calls": [
+      "Item#$meta.initiator",
+      "setting",
+      "InitiatorData#canInitiate"
+    ]
+  },
+  "addUseControl": {
+    ".name": "addUseControl",
+    ".type": "function",
+    ".description": "Adds pf1's d20 Use control to a row whose item has no action, because pf1 draws it only for items with a default action. In play mode it carries pf1's useItem action, which calls Item#use and so ManeuverData#use (chat card, then expended); in edit mode it is drawn disabled like pf1's own. Does nothing when the row already has a roll control.",
+    ".descriptionSource": "reviewed",
+    ".line": 26,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "row",
+        ".type": "HTMLElement",
+        ".description": "Row element."
+      },
+      {
+        ".name": "play",
+        ".type": "boolean",
+        ".description": "Sheet is in play mode."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".effects": [
+      "Appends a control to the row's action cell."
+    ]
+  },
+  "markCombatSection": {
+    ".name": "markCombatSection",
+    ".type": "function",
+    ".description": "Render hook, in both sheet modes. Removes each row of the section that availableNow rejects, adds a Use control to kept rows whose maneuver has no action, and removes the section when no rows remain.",
+    ".descriptionSource": "reviewed",
+    ".line": 37,
+    ".access": "module",
+    ".calls": [
+      "availableNow",
+      "addUseControl"
+    ],
+    ".effects": [
+      "Removes rows and the section from the Combat tab DOM."
+    ],
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ActorSheetPF",
+        ".description": "pf1 actor sheet."
+      },
+      {
+        ".name": "element",
+        ".type": "HTMLElement",
+        ".description": "Sheet element."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  }
+}

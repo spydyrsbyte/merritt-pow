@@ -1,0 +1,387 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW aid",
+  ".type": "module",
+  ".description": "Heals and helps other creatures, through the active GM when needed, and tracks temporary hit points that end with a buff.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Aid/main.mjs",
+  ".sourceHash": "df7d2244fac2309b2906fabdf605aba061a275992ac17fee57af1e7763a1ff27",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "../PlacedBuffs/main.mjs",
+      ".names": [
+        {
+          "local": "createPlacedBuff",
+          "imported": "createPlacedBuff"
+        },
+        {
+          "local": "distanceBetween",
+          "imported": "distanceBetween"
+        },
+        {
+          "local": "isSameBuff",
+          "imported": "isSameBuff"
+        },
+        {
+          "local": "removePlacedBuffs",
+          "imported": "removePlacedBuffs"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/merritt-pow.js",
+    "scripts/POW/PlacedBuffs/main.mjs"
+  ],
+  "AID_QUERY": {
+    ".name": "AID_QUERY",
+    ".type": "constant",
+    ".description": "User query that asks the GM to apply aid.",
+    ".descriptionSource": "reviewed",
+    ".line": 4,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "TEMPORARY_FLAG": {
+    ".name": "TEMPORARY_FLAG",
+    ".type": "constant",
+    ".description": "Flag key of a buff granting temporary hit points: remaining, and the total last seen.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "TEMPORARY_OPTION": {
+    ".name": "TEMPORARY_OPTION",
+    ".type": "constant",
+    ".description": "Update option marking temporary hit point changes made here.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "healthKey": {
+    ".name": "healthKey",
+    ".type": "function",
+    ".description": "Attribute holding the actor's hit points: vigor under wounds and vigor, else hp.",
+    ".descriptionSource": "reviewed",
+    ".line": 8,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "ActorPF",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Key."
+    }
+  },
+  "setTemporary": {
+    ".name": "setTemporary",
+    ".type": "function",
+    ".description": "Sets temporary hit points without counting the change as damage.",
+    ".descriptionSource": "reviewed",
+    ".line": 12,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "ActorPF",
+        ".description": "Actor."
+      },
+      {
+        ".name": "value",
+        ".type": "number",
+        ".description": "New total."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<ActorPF>",
+      ".description": "Updated actor."
+    },
+    ".effects": [
+      "Updates the actor."
+    ]
+  },
+  "temporaryOn": {
+    ".name": "temporaryOn",
+    ".type": "function",
+    ".description": "Temporary hit point flag of a buff.",
+    ".descriptionSource": "reviewed",
+    ".line": 16,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "ItemPF",
+        ".description": "Item."
+      }
+    ],
+    ".return": {
+      ".type": "object|undefined",
+      ".description": "Flag."
+    }
+  },
+  "grantTemporary": {
+    ".name": "grantTemporary",
+    ".type": "function",
+    ".description": "Adds temporary hit points with a buff that takes back what is left, replacing those of the same feature.",
+    ".descriptionSource": "reviewed",
+    ".line": 20,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "source",
+        ".type": "Document",
+        ".description": "Feature or actor giving the aid."
+      },
+      {
+        ".name": "target",
+        ".type": "ActorPF",
+        ".description": "Recipient."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "buff UUID, amount, duration."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "Whether the buff was created."
+    },
+    ".effects": [
+      "Updates the target and its buffs."
+    ]
+  },
+  "restoreAbilities": {
+    ".name": "restoreAbilities",
+    ".type": "function",
+    ".description": "Heals ability damage and drain.",
+    ".descriptionSource": "reviewed",
+    ".line": 30,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "target",
+        ".type": "ActorPF",
+        ".description": "Recipient."
+      },
+      {
+        ".name": "aid",
+        ".type": "object",
+        ".description": "abilityDamage and abilityDrain by ability."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Updates the target."
+    ]
+  },
+  "revive": {
+    ".name": "revive",
+    ".type": "function",
+    ".description": "Ends the dead condition when hit points are above negative Constitution.",
+    ".descriptionSource": "reviewed",
+    ".line": 41,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "target",
+        ".type": "ActorPF",
+        ".description": "Recipient."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Updates conditions."
+    ]
+  },
+  "applyAidTo": {
+    ".name": "applyAidTo",
+    ".type": "function",
+    ".description": "Applies every part of the aid to a target the user can update.",
+    ".descriptionSource": "reviewed",
+    ".line": 48,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "source, target, aid."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "True once applied."
+    },
+    ".effects": [
+      "Updates the target, its conditions and buffs."
+    ]
+  },
+  "onAidQuery": {
+    ".name": "onAidQuery",
+    ".type": "function",
+    ".description": "Answers the query when the asking user owns the source.",
+    ".descriptionSource": "reviewed",
+    ".line": 61,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "data",
+        ".type": "object",
+        ".description": "UUIDs and aid."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "Holds the asking user."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "Whether it was applied."
+    }
+  },
+  "applyAid": {
+    ".name": "applyAid",
+    ".type": "function",
+    ".description": "Applies aid directly or through the active GM. Aid: healing, revive, nonlethal, abilityDamage, abilityDrain, removeConditions, temporary, buffs, replaces (buffs of the source removed first).",
+    ".descriptionSource": "reviewed",
+    ".line": 67,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "source, target, aid."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "Whether it was applied."
+    }
+  },
+  "alliesNear": {
+    ".name": "alliesNear",
+    ".type": "function",
+    ".description": "Tokens of the same disposition within a distance, the token itself included.",
+    ".descriptionSource": "reviewed",
+    ".line": 77,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "token",
+        ".type": "Token",
+        ".description": "Token."
+      },
+      {
+        ".name": "feet",
+        ".type": "number",
+        ".description": "Distance in feet."
+      }
+    ],
+    ".return": {
+      ".type": "Token[]",
+      ".description": "Tokens."
+    }
+  },
+  "onUpdateActor": {
+    ".name": "onUpdateActor",
+    ".type": "function",
+    ".description": "Takes lost temporary hit points out of the buffs that granted them.",
+    ".descriptionSource": "reviewed",
+    ".line": 82,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "ActorPF",
+        ".description": "Actor."
+      },
+      {
+        ".name": "changed",
+        ".type": "object",
+        ".description": "Changes."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Update options."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Updates or deletes buffs."
+    ]
+  },
+  "onDeleteItem": {
+    ".name": "onDeleteItem",
+    ".type": "function",
+    ".description": "Removes the temporary hit points still left when their buff ends.",
+    ".descriptionSource": "reviewed",
+    ".line": 102,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "ItemPF",
+        ".description": "Item."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Delete options."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "registerAid": {
+    ".name": "registerAid",
+    ".type": "function",
+    ".description": "Registers the API, the query and the hooks.",
+    ".descriptionSource": "reviewed",
+    ".line": 110,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  }
+}

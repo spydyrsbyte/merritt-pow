@@ -1,0 +1,281 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW feature disciplines",
+  ".type": "module",
+  ".description": "Disciplines row in the Granted Traits of the feature sheet's Changes tab: the disciplines of the feature and its choices.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Disciplines/feature.mjs",
+  ".sourceHash": "3ffb74e8bca3bc856033b02a76f8df8e348ee5a34266a51c58b5e8e94154b222",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "../Choices/action.mjs",
+      ".names": [
+        {
+          "local": "chooseUpdate",
+          "imported": "chooseUpdate"
+        }
+      ]
+    },
+    {
+      ".from": "../Choices/data.mjs",
+      ".names": [
+        {
+          "local": "CHOICE_ALIGNMENTS",
+          "imported": "CHOICE_ALIGNMENTS"
+        },
+        {
+          "local": "DISCIPLINES_FLAG",
+          "imported": "DISCIPLINES_FLAG"
+        },
+        {
+          "local": "disciplineChoices",
+          "imported": "disciplineChoices"
+        }
+      ]
+    },
+    {
+      ".from": "./import.mjs",
+      ".names": [
+        {
+          "local": "disciplineOptions",
+          "imported": "disciplineOptions"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Disciplines/import.mjs",
+    "scripts/POW/InitiatorItems/data.mjs",
+    "templates/feature-disciplines.hbs"
+  ],
+  "TEMPLATE": {
+    ".name": "TEMPLATE",
+    ".type": "constant",
+    ".description": "Row template path.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "module"
+  },
+  "LABEL": {
+    ".name": "LABEL",
+    ".type": "constant",
+    ".description": "Label key.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "module"
+  },
+  "ROW": {
+    ".name": "ROW",
+    ".type": "constant",
+    ".description": "CSS class of the row.",
+    ".descriptionSource": "reviewed",
+    ".line": 8,
+    ".access": "module"
+  },
+  "renders": {
+    ".name": "renders",
+    ".type": "constant",
+    ".description": "Latest render token of each sheet.",
+    ".descriptionSource": "reviewed",
+    ".line": 9,
+    ".access": "module"
+  },
+  "editDisciplines": {
+    ".name": "editDisciplines",
+    ".type": "function",
+    ".description": "Opens pf1's trait selector on the feature's discipline list.",
+    ".descriptionSource": "reviewed",
+    ".line": 34,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "injectDisciplines": {
+    ".name": "injectDisciplines",
+    ".type": "function",
+    ".description": "Adds the row below class skills after a feature sheet renders.",
+    ".descriptionSource": "reviewed",
+    ".line": 74,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "Application",
+        ".description": "Rendered sheet."
+      },
+      {
+        ".name": "element",
+        ".type": "HTMLElement",
+        ".description": "Sheet element."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves after insertion."
+    }
+  },
+  "registerFeatureDisciplines": {
+    ".name": "registerFeatureDisciplines",
+    ".type": "function",
+    ".description": "Registers the item sheet hook.",
+    ".descriptionSource": "reviewed",
+    ".line": 91,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "sortedOptions": {
+    ".name": "sortedOptions",
+    ".type": "function",
+    ".description": "Discipline options in name order.",
+    ".descriptionSource": "reviewed",
+    ".line": 11,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "ids",
+        ".type": "string[]",
+        ".description": "Ids that must be offered."
+      },
+      {
+        ".name": "chosen",
+        ".type": "string[]",
+        ".description": "Selected ids."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "Value, label and selected."
+    }
+  },
+  "featureContext": {
+    ".name": "featureContext",
+    ".type": "function",
+    ".description": "Template data of the row.",
+    ".descriptionSource": "reviewed",
+    ".line": 16,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      },
+      {
+        ".name": "editable",
+        ".type": "boolean",
+        ".description": "Sheet is editable."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Disciplines and discipline choices."
+    }
+  },
+  "saveChoices": {
+    ".name": "saveChoices",
+    ".type": "function",
+    ".description": "Stores changed discipline choices.",
+    ".descriptionSource": "reviewed",
+    ".line": 48,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      },
+      {
+        ".name": "change",
+        ".type": "Function",
+        ".description": "Changes a copy of the choices."
+      },
+      {
+        ".name": "system",
+        ".type": "object",
+        ".description": "System update stored with it."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Item>",
+      ".description": "Updated item."
+    }
+  },
+  "changeChoice": {
+    ".name": "changeChoice",
+    ".type": "function",
+    ".description": "Applies an input to a choice.",
+    ".descriptionSource": "reviewed",
+    ".line": 54,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "choice",
+        ".type": "object",
+        ".description": "Discipline choice."
+      },
+      {
+        ".name": "input",
+        ".type": "HTMLElement",
+        ".description": "Input."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "activateRow": {
+    ".name": "activateRow",
+    ".type": "function",
+    ".description": "Binds the controls of the row. The first choice brings the Choose action.",
+    ".descriptionSource": "reviewed",
+    ".line": 60,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "row",
+        ".type": "HTMLElement",
+        ".description": "Row."
+      },
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "Template data."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  }
+}

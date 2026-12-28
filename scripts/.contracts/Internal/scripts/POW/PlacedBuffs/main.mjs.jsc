@@ -1,0 +1,466 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW placed buffs",
+  ".type": "module",
+  ".description": "Puts a feature's buff on another creature, through the active GM when needed, and reports when that creature drops to 0 hit points.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/PlacedBuffs/main.mjs",
+  ".sourceHash": "3319186d4e8a7d7602caed7319d66decfada191b91e53fe9c6441f82337b6a06",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/merritt-pow.js"
+  ],
+  "PLACED_FLAG": {
+    ".name": "PLACED_FLAG",
+    ".type": "constant",
+    ".description": "Flag key of a placed buff: by (source UUID), dropped, attacker.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "PLACE_QUERY": {
+    ".name": "PLACE_QUERY",
+    ".type": "constant",
+    ".description": "User query that asks the GM to place a buff.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "DROPPED_HOOK": {
+    ".name": "DROPPED_HOOK",
+    ".type": "constant",
+    ".description": "Hook called for the source's actor with {source, target, attacker}.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "attackers": {
+    ".name": "attackers",
+    ".type": "constant",
+    ".description": "Last attacker UUID by damaged actor UUID, until the damage is stored.",
+    ".descriptionSource": "reviewed",
+    ".line": 8,
+    ".access": "module",
+    ".valueType": "Map<string, string>"
+  },
+  "placement": {
+    ".name": "placement",
+    ".type": "function",
+    ".description": "Placement flag of a buff.",
+    ".descriptionSource": "reviewed",
+    ".line": 10,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "ItemPF",
+        ".description": "Item."
+      }
+    ],
+    ".return": {
+      ".type": "object|undefined",
+      ".description": "Flag."
+    }
+  },
+  "buffsOn": {
+    ".name": "buffsOn",
+    ".type": "function",
+    ".description": "Active placed buffs on an actor.",
+    ".descriptionSource": "reviewed",
+    ".line": 14,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "ActorPF",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "ItemPF[]",
+      ".description": "Buffs."
+    }
+  },
+  "placedBuffs": {
+    ".name": "placedBuffs",
+    ".type": "function",
+    ".description": "Active buffs a feature has placed on world actors, the current scene and the current combat.",
+    ".descriptionSource": "reviewed",
+    ".line": 18,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "source",
+        ".type": "ItemPF",
+        ".description": "Feature."
+      }
+    ],
+    ".return": {
+      ".type": "ItemPF[]",
+      ".description": "Buffs."
+    }
+  },
+  "distanceBetween": {
+    ".name": "distanceBetween",
+    ".type": "function",
+    ".description": "Shortest distance between the cells of two tokens.",
+    ".descriptionSource": "reviewed",
+    ".line": 27,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "first",
+        ".type": "Token",
+        ".description": "Token."
+      },
+      {
+        ".name": "second",
+        ".type": "Token",
+        ".description": "Token."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Distance."
+    }
+  },
+  "createPlacedBuff": {
+    ".name": "createPlacedBuff",
+    ".type": "function",
+    ".description": "Creates the buff on the target, replacing the one the same feature placed.",
+    ".descriptionSource": "reviewed",
+    ".line": 57,
+    ".access": "internal",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "source, target, buff UUID, duration, conditions, level, unique (replaces any source's copy), flags, dictionary (numbers for the buff's formulas), system (data merged into the buff)."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "Whether it was created."
+    },
+    ".effects": [
+      "Creates and deletes Items on the target."
+    ],
+    ".exported": true
+  },
+  "onPlaceQuery": {
+    ".name": "onPlaceQuery",
+    ".type": "function",
+    ".description": "Answers the query when the asking user owns the source.",
+    ".descriptionSource": "reviewed",
+    ".line": 76,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "data",
+        ".type": "object",
+        ".description": "UUIDs and options."
+      },
+      {
+        ".name": "context",
+        ".type": "object",
+        ".description": "Holds the asking user."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "Whether it was placed."
+    }
+  },
+  "placeBuff": {
+    ".name": "placeBuff",
+    ".type": "function",
+    ".description": "Places a buff directly or through the active GM.",
+    ".descriptionSource": "reviewed",
+    ".line": 82,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "source, target and the options of createPlacedBuff."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "Whether it was placed."
+    }
+  },
+  "onConfigureDamage": {
+    ".name": "onConfigureDamage",
+    ".type": "function",
+    ".description": "Remembers who dealt the damage.",
+    ".descriptionSource": "reviewed",
+    ".line": 92,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "ActorPF",
+        ".description": "Damaged actor."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Damage options."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onUpdateActor": {
+    ".name": "onUpdateActor",
+    ".type": "function",
+    ".description": "Marks placed buffs when the actor drops to 0 hit points or recovers.",
+    ".descriptionSource": "reviewed",
+    ".line": 99,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "ActorPF",
+        ".description": "Actor."
+      },
+      {
+        ".name": "changed",
+        ".type": "object",
+        ".description": "Changes."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Update options."
+      },
+      {
+        ".name": "userId",
+        ".type": "string",
+        ".description": "Updating user."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once marked."
+    },
+    ".effects": [
+      "Updates the buffs."
+    ]
+  },
+  "answersFor": {
+    ".name": "answersFor",
+    ".type": "function",
+    ".description": "User whose client answers for an actor: an active player who owns it, else the active GM.",
+    ".descriptionSource": "reviewed",
+    ".line": 111,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "ActorPF",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "User|null",
+      ".description": "User."
+    }
+  },
+  "onUpdateItem": {
+    ".name": "onUpdateItem",
+    ".type": "function",
+    ".description": "Calls the dropped hook on the client answering for the source's actor.",
+    ".descriptionSource": "reviewed",
+    ".line": 116,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "ItemPF",
+        ".description": "Item."
+      },
+      {
+        ".name": "changed",
+        ".type": "object",
+        ".description": "Changes."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onToggleItem": {
+    ".name": "onToggleItem",
+    ".type": "function",
+    ".description": "Deletes a placed buff once it ends.",
+    ".descriptionSource": "reviewed",
+    ".line": 124,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "ItemPF",
+        ".description": "Item."
+      },
+      {
+        ".name": "active",
+        ".type": "boolean",
+        ".description": "New state."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "registerPlacedBuffs": {
+    ".name": "registerPlacedBuffs",
+    ".type": "function",
+    ".description": "Registers the API, the query and the hooks.",
+    ".descriptionSource": "reviewed",
+    ".line": 129,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "LEVEL_NEEDED_FLAG": {
+    ".name": "LEVEL_NEEDED_FLAG",
+    ".type": "constant",
+    ".description": "Flag key of the level each change, note, script or resistance of a buff needs.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "dropAboveLevel": {
+    ".name": "dropAboveLevel",
+    ".type": "function",
+    ".description": "Removes the parts of a buff that need a higher level.",
+    ".descriptionSource": "reviewed",
+    ".line": 32,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "data",
+        ".type": "object",
+        ".description": "Buff data, changed in place."
+      },
+      {
+        ".name": "level",
+        ".type": "number",
+        ".description": "Buff level."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "removePlacedBuffs": {
+    ".name": "removePlacedBuffs",
+    ".type": "function",
+    ".description": "Removes the listed buffs a source placed on a target.",
+    ".descriptionSource": "reviewed",
+    ".line": 40,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "source, target, buffs (UUIDs)."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once done."
+    },
+    ".effects": [
+      "Deletes buffs."
+    ]
+  },
+  "EFFECT_FLAG": {
+    ".name": "EFFECT_FLAG",
+    ".type": "constant",
+    ".description": "Flag naming the maneuver effect a buff came from.",
+    ".descriptionSource": "reviewed",
+    ".line": 4,
+    ".access": "module"
+  },
+  "isSameBuff": {
+    ".name": "isSameBuff",
+    ".type": "function",
+    ".description": "Whether a placed buff has the given origin.",
+    ".descriptionSource": "reviewed",
+    ".line": 45,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Placed buff."
+      },
+      {
+        ".name": "origin",
+        ".type": "object",
+        ".description": "Compendium uuid or buff data."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True for the same origin."
+    }
+  },
+  "buffSource": {
+    ".name": "buffSource",
+    ".type": "function",
+    ".description": "Data of a buff from a compendium or given directly.",
+    ".descriptionSource": "reviewed",
+    ".line": 50,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "origin",
+        ".type": "object",
+        ".description": "Compendium uuid or buff data."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<object>",
+      ".description": "Buff data."
+    }
+  }
+}

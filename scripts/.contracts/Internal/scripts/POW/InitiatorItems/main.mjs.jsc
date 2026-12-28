@@ -1,0 +1,216 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW Initiator Items",
+  ".type": "module",
+  ".description": "Registers the Initiator Item subtype's data model and its default sheet.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/InitiatorItems/main.mjs",
+  ".sourceHash": "dbe2707615b6823cb3f30ba7b685d0b177ab61e585b0688c04d75416337fca46",
+  ".imports": [
+    {
+      ".from": "./data.mjs",
+      ".names": [
+        {
+          "local": "ITEM_TYPE",
+          "imported": "ITEM_TYPE"
+        },
+        {
+          "local": "InitiatorData",
+          "imported": "InitiatorData"
+        },
+        {
+          "local": "MANEUVER_PATHS",
+          "imported": "MANEUVER_PATHS"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        },
+        {
+          "local": "isOwningPath",
+          "imported": "isOwningPath"
+        },
+        {
+          "local": "relistManeuver",
+          "imported": "relistManeuver"
+        },
+        {
+          "local": "stripManeuver",
+          "imported": "stripManeuver"
+        }
+      ]
+    },
+    {
+      ".from": "./sheet.mjs",
+      ".names": [
+        {
+          "local": "InitiatorSheet",
+          "imported": "InitiatorSheet"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverItems/data.mjs",
+      ".names": [
+        {
+          "local": "MANEUVER_TYPE",
+          "imported": "MANEUVER_TYPE"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "module.json"
+  ],
+  "registerInitiatorItemType": {
+    ".name": "registerInitiatorItemType",
+    ".type": "function",
+    ".description": "Sets InitiatorData as the data model of the merritt-pow.initiator Item subtype, registers InitiatorSheet as its default sheet, and registers the deleteItem hooks that clear deleted maneuvers from Initiator lists and delete a deleted Initiator's maneuvers and stances and the updateItem hook that keeps a maneuver in the list matching its level and kind.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "foundry.applications.apps.DocumentSheetConfig.registerSheet",
+      "Hooks.on"
+    ],
+    ".effects": [
+      "Writes CONFIG.Item.dataModels for the Initiator subtype.",
+      "Registers a sheet for the Initiator subtype.",
+      "Registers the updateItem hook onUpdateManeuver."
+    ]
+  },
+  "onDeleteManeuver": {
+    ".name": "onDeleteManeuver",
+    ".type": "function",
+    ".description": "deleteItem hook. When this user deleted a Maneuver Item from an actor, removes its embedded ID from every list of every Initiator Item on that actor.",
+    ".descriptionSource": "reviewed",
+    ".line": 16,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Deleted Item."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Deletion options."
+      },
+      {
+        ".name": "userId",
+        ".type": "string",
+        ".description": "ID of the user who deleted it."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "Nothing."
+    },
+    ".calls": [
+      "stripManeuver"
+    ]
+  },
+  "ownedIds": {
+    ".name": "ownedIds",
+    ".type": "function",
+    ".description": "Embedded IDs in an Initiator's known and stances lists at every level.",
+    ".descriptionSource": "reviewed",
+    ".line": 23,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      }
+    ],
+    ".return": {
+      ".type": "string[]",
+      ".description": "Maneuver Item IDs."
+    },
+    ".calls": [
+      "foundry.utils.getProperty"
+    ]
+  },
+  "onDeleteInitiator": {
+    ".name": "onDeleteInitiator",
+    ".type": "function",
+    ".description": "deleteItem hook. When this user deleted an Initiator Item from an actor, deletes the maneuvers and stances in its known and stances lists that are still on the actor and are not in another Initiator's known or stances lists.",
+    ".descriptionSource": "reviewed",
+    ".line": 27,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Deleted Item."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Deletion options."
+      },
+      {
+        ".name": "userId",
+        ".type": "string",
+        ".description": "ID of the user who deleted the Item."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Item[]>|undefined",
+      ".description": "The deleted maneuvers, when any were deleted."
+    },
+    ".calls": [
+      "ownedIds",
+      "Actor#deleteEmbeddedDocuments"
+    ],
+    ".effects": [
+      "Deletes Maneuver Items from the actor."
+    ]
+  },
+  "onUpdateManeuver": {
+    ".name": "onUpdateManeuver",
+    ".type": "function",
+    ".description": "updateItem hook. For a Maneuver Item on an actor, updated by this user, whose system.level or system.subType changed, calls relistManeuver for every Initiator Item on the actor.",
+    ".descriptionSource": "reviewed",
+    ".line": 35,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Updated Item."
+      },
+      {
+        ".name": "changed",
+        ".type": "object",
+        ".description": "Changed data."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Update options."
+      },
+      {
+        ".name": "userId",
+        ".type": "string",
+        ".description": "ID of the updating user."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "relistManeuver"
+    ]
+  }
+}

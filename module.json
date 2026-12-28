@@ -1,0 +1,47 @@
+{
+  "id": "merritt-pow",
+  "title": "Merritt POW - Path of War",
+  "description": "<p>Path of War initiators and maneuvers for the Pathfinder 1e system.</p>",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "pf1",
+        "type": "system"
+      }
+    ],
+    "requires": [
+      {
+        "id": "merritt-qol",
+        "type": "module"
+      }
+    ]
+  },
+  "documentTypes": {
+    "Item": {
+      "initiator": {},
+      "maneuver": {}
+    }
+  },
+  "esmodules": [
+    "scripts/merritt-pow.js"
+  ],
+  "styles": [
+    {
+      "src": "styles/merritt-pow.css"
+    }
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json",
+      "flags": {}
+    }
+  ],
+  "flags": {}
+}

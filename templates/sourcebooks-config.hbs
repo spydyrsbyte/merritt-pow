@@ -1,0 +1,14 @@
+<section class="merritt-pow-sourcebooks">
+  <p class="hint">{{localize "MERRITT_POW.Sourcebooks.Hint"}}</p>
+  {{#each packs}}
+  <div class="form-group stacked">
+    <label class="checkbox">
+      <input type="checkbox" data-pack="{{id}}" {{checked allowed}}>
+      {{label}} <span class="hint">({{packageTitle}})</span>
+    </label>
+    <p class="hint">{{disciplines}}</p>
+  </div>
+  {{else}}
+  <p>{{localize "MERRITT_POW.Sourcebooks.None"}}</p>
+  {{/each}}
+</section>

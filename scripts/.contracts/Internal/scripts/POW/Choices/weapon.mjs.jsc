@@ -1,0 +1,100 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW weapon choice",
+  ".type": "module",
+  ".description": "Weapons offered as favored weapon and the proficiencies they give.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Choices/weapon.mjs",
+  ".sourceHash": "771a1f06f4efee7c2848df0a4b83e80f3a37d93ef7fdd50fc7d0b164220ab8ea",
+  ".imports": [],
+  ".relatedSources": [
+    "scripts/POW/Choices/box.mjs"
+  ],
+  "WEAPON_PACK": {
+    ".name": "WEAPON_PACK",
+    ".type": "constant",
+    ".description": "pf1 weapon compendium.",
+    ".descriptionSource": "reviewed",
+    ".line": 1,
+    ".access": "module"
+  },
+  "UNARMED_STRIKE": {
+    ".name": "UNARMED_STRIKE",
+    ".type": "constant",
+    ".description": "Name of the unarmed strike.",
+    ".descriptionSource": "reviewed",
+    ".line": 2,
+    ".access": "internal",
+    ".exported": true
+  },
+  "weapons": {
+    ".name": "weapons",
+    ".type": "variable",
+    ".description": "Loaded weapons; null before the first use.",
+    ".descriptionSource": "reviewed",
+    ".line": 4,
+    ".access": "module"
+  },
+  "loadWeapons": {
+    ".name": "loadWeapons",
+    ".type": "function",
+    ".description": "Reads the weapon index once.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "Promise<object[]>",
+      ".description": "Name, base types, groups and category of each weapon."
+    }
+  },
+  "weaponOptions": {
+    ".name": "weaponOptions",
+    ".type": "function",
+    ".description": "Weapons of a select.",
+    ".descriptionSource": "reviewed",
+    ".line": 18,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "allowed",
+        ".type": "string[]|undefined",
+        ".description": "Names; every weapon without it."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<object>",
+      ".description": "Names by name."
+    }
+  },
+  "weaponProficiencies": {
+    ".name": "weaponProficiencies",
+    ".type": "function",
+    ".description": "Proficiencies of a chosen weapon.",
+    ".descriptionSource": "reviewed",
+    ".line": 23,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "field",
+        ".type": "object",
+        ".description": "Choice field."
+      },
+      {
+        ".name": "weapon",
+        ".type": "string",
+        ".description": "Weapon name."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<string[]>",
+      ".description": "Weapon names; the martial weapons of its groups too where the field asks for it."
+    }
+  }
+}

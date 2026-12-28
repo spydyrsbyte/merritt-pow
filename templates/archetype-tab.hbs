@@ -1,0 +1,83 @@
+<div class="merritt-pow-archetype-tab">
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.ArchetypeTab.Lost"}}</label>
+    <div class="form-fields">
+      <input type="checkbox" name="{{base}}.lost" {{checked lost}} {{disabled (not editable)}}>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Initiator.Modifier"}}</label>
+    <div class="form-fields">
+      <select name="{{base}}.modifier" {{disabled (not editable)}}>
+        {{selectOptions abilities selected=modifier blank=(localize "MERRITT_POW.ArchetypeTab.Unchanged")}}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Initiator.Access"}}</label>
+    <div class="form-fields">
+      <select name="{{base}}.access" {{disabled (not editable)}}>
+        {{selectOptions accessTypes selected=access blank=(localize "MERRITT_POW.ArchetypeTab.Unchanged") localize=true}}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "MERRITT_POW.Animus.Label"}}</label>
+    <div class="form-fields">
+      <select name="{{base}}.animus" {{disabled (not editable)}}>
+        {{selectOptions animusSources selected=animus blank=(localize "MERRITT_POW.ArchetypeTab.Unchanged") localize=true}}
+      </select>
+    </div>
+  </div>
+
+  <fieldset>
+    <legend>{{localize "MERRITT_POW.Initiator.Disciplines"}}</legend>
+    <div class="form-group">
+      <label>{{localize "MERRITT_POW.ArchetypeTab.Added"}}</label>
+      <div class="form-fields">
+        <multi-select name="{{base}}.disciplines.added" {{disabled (not editable)}}>
+          {{selectOptions disciplines selected=added}}
+        </multi-select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>{{localize "MERRITT_POW.ArchetypeTab.Removed"}}</label>
+      <div class="form-fields">
+        <multi-select name="{{base}}.disciplines.removed" {{disabled (not editable)}}>
+          {{selectOptions disciplines selected=removed}}
+        </multi-select>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{localize "MERRITT_POW.ArchetypeTab.Delta"}}</legend>
+    <table class="merritt-pow-table">
+      <thead>
+        <tr>
+          <th>{{localize "MERRITT_POW.ClassTab.ClassLevel"}}</th>
+          {{#if useStances}}<th>{{localize "MERRITT_POW.Initiator.Stances"}}</th>{{/if}}
+          <th>{{localize "MERRITT_POW.Initiator.Known"}}</th>
+          <th>{{localize "MERRITT_POW.Initiator.Readied"}}</th>
+          <th>{{localize "MERRITT_POW.Initiator.GrantedInitial"}}</th>
+          <th>{{localize "MERRITT_POW.Initiator.GrantedTotal"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each rows}}
+        <tr>
+          <td>{{level}}</td>
+          {{#if @root.useStances}}<td><input type="number" name="{{path}}.stances" value="{{stances}}" step="1" {{disabled (not @root.editable)}}></td>{{/if}}
+          <td><input type="number" name="{{path}}.known" value="{{known}}" step="1" {{disabled (not @root.editable)}}></td>
+          <td><input type="number" name="{{path}}.readied" value="{{readied}}" step="1" {{disabled (not @root.editable)}}></td>
+          <td><input type="number" name="{{path}}.granted.initial" value="{{grantedInitial}}" step="1" {{disabled (not @root.editable)}}></td>
+          <td><input type="number" name="{{path}}.granted.total" value="{{grantedTotal}}" step="1" {{disabled (not @root.editable)}}></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </fieldset>
+</div>

@@ -1,0 +1,264 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW prerequisites",
+  ".type": "module",
+  ".description": "Maneuver prerequisites: a maneuver's prerequisite is met when the actor knows at least system.prerequisite maneuvers of its discipline, stances included, counted across every Initiator on the actor. A known maneuver is in that count, so it counts toward its own prerequisite when kept; a maneuver being learned is not, so learning needs that many others already known. Readied maneuvers whose prerequisite is no longer met are unreadied after any Initiator or Maneuver Item update or delete. The shield requirement of Iron Tortoise is not checked.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Prerequisites/main.mjs",
+  ".sourceHash": "6ba745a891b21e12090423d4242e25c237142e26d989b9fa13b0304d22bc3766",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "DISCIPLINES",
+          "imported": "DISCIPLINES"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        },
+        {
+          "local": "setting",
+          "imported": "setting"
+        }
+      ]
+    },
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "ITEM_TYPE",
+          "imported": "ITEM_TYPE"
+        },
+        {
+          "local": "MANEUVER_LEVELS",
+          "imported": "MANEUVER_LEVELS"
+        },
+        {
+          "local": "unreadyUpdate",
+          "imported": "unreadyUpdate"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverItems/data.mjs",
+      ".names": [
+        {
+          "local": "MANEUVER_TYPE",
+          "imported": "MANEUVER_TYPE"
+        }
+      ]
+    },
+    {
+      ".from": "../Choices/data.mjs",
+      ".names": [
+        {
+          "local": "DISCIPLINES_FLAG",
+          "imported": "DISCIPLINES_FLAG"
+        },
+        {
+          "local": "hasChoices",
+          "imported": "hasChoices"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "lang/en.json"
+  ],
+  "knownIds": {
+    ".name": "knownIds",
+    ".type": "function",
+    ".description": "IDs in an Initiator's known lists, every level.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      }
+    ],
+    ".return": {
+      ".type": "string[]",
+      ".description": "Embedded maneuver IDs."
+    }
+  },
+  "countsTowards": {
+    ".name": "countsTowards",
+    ".type": "function",
+    ".description": "Whether an Item counts toward prerequisites: any Maneuver Item, stances included.",
+    ".descriptionSource": "reviewed",
+    ".line": 11,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item|undefined",
+        ".description": "Item."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "Counts."
+    }
+  },
+  "knownCounts": {
+    ".name": "knownCounts",
+    ".type": "function",
+    ".description": "Known maneuvers, stances included, per discipline across every Initiator on the actor, each maneuver counted once. aligned maps each aligned discipline to the disciplines aligned with it, itself included.",
+    ".descriptionSource": "reviewed",
+    ".line": 15,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "{counts: Map<string,number>, known: Set<string>}",
+      ".description": "Counts by discipline ID and the counted maneuver IDs."
+    },
+    ".calls": [
+      "knownIds",
+      "countsTowards"
+    ]
+  },
+  "prerequisiteStatus": {
+    ".name": "prerequisiteStatus",
+    ".type": "function",
+    ".description": "Whether a maneuver's prerequisite is met: the known count of its discipline (which includes the maneuver when it is known) is at least system.prerequisite. Maneuvers of aligned disciplines count towards each other.",
+    ".descriptionSource": "reviewed",
+    ".line": 34,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Maneuver Item."
+      },
+      {
+        ".name": "tally",
+        ".type": "object",
+        ".description": "knownCounts result; defaults to the item's actor."
+      }
+    ],
+    ".return": {
+      ".type": "{required: number, have: number, met: boolean}",
+      ".description": "Status."
+    },
+    ".calls": [
+      "knownCounts"
+    ]
+  },
+  "prerequisiteMessage": {
+    ".name": "prerequisiteMessage",
+    ".type": "function",
+    ".description": "Localized reason a prerequisite is not met, with the maneuver name, required and known counts and the discipline name from the Disciplines setting (the ID when missing).",
+    ".descriptionSource": "reviewed",
+    ".line": 41,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Maneuver Item."
+      },
+      {
+        ".name": "status",
+        ".type": "object",
+        ".description": "prerequisiteStatus result."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Message."
+    },
+    ".calls": [
+      "setting",
+      "game.i18n.format"
+    ]
+  },
+  "validateReadied": {
+    ".name": "validateReadied",
+    ".type": "function",
+    ".description": "Unreadies, on every Initiator of the actor, the readied maneuvers whose prerequisite is not met (unreadyUpdate), and lists their names in an info notification.",
+    ".descriptionSource": "reviewed",
+    ".line": 46,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "knownCounts",
+      "prerequisiteStatus",
+      "unreadyUpdate",
+      "ui.notifications.info"
+    ],
+    ".effects": [
+      "Updates Initiator Items."
+    ]
+  },
+  "onItemChange": {
+    ".name": "onItemChange",
+    ".type": "function",
+    ".description": "updateItem and deleteItem hook: for this user's change to an Initiator or Maneuver Item on an actor, runs validateReadied.",
+    ".descriptionSource": "reviewed",
+    ".line": 63,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Changed Item."
+      },
+      {
+        ".name": "args",
+        ".type": "...any",
+        ".description": "Hook arguments; the last is the user ID."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "validateReadied"
+    ]
+  },
+  "registerPrerequisiteHooks": {
+    ".name": "registerPrerequisiteHooks",
+    ".type": "function",
+    ".description": "Registers onItemChange on the updateItem and deleteItem hooks.",
+    ".descriptionSource": "reviewed",
+    ".line": 70,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "Hooks.on"
+    ]
+  }
+}

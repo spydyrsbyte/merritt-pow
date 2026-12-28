@@ -1,0 +1,271 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW maneuver sheet",
+  ".type": "module",
+  ".description": "Maneuver Item sheet built on pf1's action item sheet.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/ManeuverItems/sheet.mjs",
+  ".sourceHash": "82f8ea2f15be4f58b9a38cf3c97ad481616abb4a04740458a18283ffd31b7f1b",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "ALLOW_ZERO_LEVEL_MANEUVERS",
+          "imported": "ALLOW_ZERO_LEVEL_MANEUVERS"
+        },
+        {
+          "local": "DISCIPLINES",
+          "imported": "DISCIPLINES"
+        },
+        {
+          "local": "USE_STANCES",
+          "imported": "USE_STANCES"
+        },
+        {
+          "local": "setting",
+          "imported": "setting"
+        }
+      ]
+    },
+    {
+      ".from": "../Disciplines/import.mjs",
+      ".names": [
+        {
+          "local": "disciplineLabel",
+          "imported": "disciplineLabel"
+        }
+      ]
+    },
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "MANEUVER_LEVELS",
+          "imported": "MANEUVER_LEVELS"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverKinds/main.mjs",
+      ".names": [
+        {
+          "local": "maneuverKindLabel",
+          "imported": "maneuverKindLabel"
+        },
+        {
+          "local": "maneuverKinds",
+          "imported": "maneuverKinds"
+        }
+      ]
+    },
+    {
+      ".from": "../Strikes/main.mjs",
+      ".names": [
+        {
+          "local": "STRIKE_WEAPONS",
+          "imported": "STRIKE_WEAPONS"
+        }
+      ]
+    },
+    {
+      ".from": "../Animus/main.mjs",
+      ".names": [
+        {
+          "local": "ACTIVE_ELEMENT_TYPE",
+          "imported": "ACTIVE_ELEMENT_TYPE"
+        }
+      ]
+    },
+    {
+      ".from": "../ManeuverEffects/main.mjs",
+      ".names": [
+        {
+          "local": "EFFECT_TARGETS",
+          "imported": "EFFECT_TARGETS"
+        }
+      ]
+    },
+    {
+      ".from": "./effects.mjs",
+      ".names": [
+        {
+          "local": "addEffect",
+          "imported": "addEffect"
+        },
+        {
+          "local": "editEffect",
+          "imported": "editEffect"
+        },
+        {
+          "local": "removeEffect",
+          "imported": "removeEffect"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "templates/maneuver-header.hbs",
+    "templates/maneuver-sidebar.hbs",
+    "templates/maneuver-details.hbs",
+    "lang/en.json"
+  ],
+  "PF1_ITEMS": {
+    ".name": "PF1_ITEMS",
+    ".type": "constant",
+    ".description": "Path of pf1's item templates.",
+    ".valueType": "string",
+    ".line": 10,
+    ".access": "module"
+  },
+  "splitList": {
+    ".name": "splitList",
+    ".type": "function",
+    ".description": "Splits comma-separated text into trimmed, non-empty entries.",
+    ".descriptionSource": "reviewed",
+    ".line": 12,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "text",
+        ".type": "string",
+        ".description": "Comma-separated text."
+      }
+    ],
+    ".return": {
+      ".type": "string[]",
+      ".description": "Entries."
+    }
+  },
+  "createManeuverSheet": {
+    ".name": "createManeuverSheet",
+    ".type": "function",
+    ".description": "Builds the Maneuver sheet class. The class is built when called, at init, because it extends pf1.applications.item.abstract.ActionItemSheetPF.",
+    ".descriptionSource": "reviewed",
+    ".line": 26,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "class",
+      ".description": "ManeuverSheet."
+    },
+    "ManeuverSheet": {
+      ".name": "ManeuverSheet",
+      ".type": "class",
+      ".description": "pf1 action item sheet for Maneuvers, with pf1's description, changes, links and advanced tabs and its action editing. Header, sidebar and details use this module's templates, because pf1's common header builds its template path from the Item type.",
+      ".descriptionSource": "reviewed",
+      ".line": 29,
+      ".access": "internal",
+      ".signature": "class ManeuverSheet extends ActionItemSheetPF",
+      "DEFAULT_OPTIONS": {
+        ".name": "DEFAULT_OPTIONS",
+        ".type": "field",
+        ".description": "Adds the merritt-pow-maneuver class and a window icon.",
+        ".valueType": "object",
+        ".line": 30,
+        ".access": "internal",
+        ".modifiers": [
+          "static"
+        ]
+      },
+      "PARTS": {
+        ".name": "PARTS",
+        ".type": "field",
+        ".description": "pf1's parts with this module's header, sidebar and details templates and pf1's immaterial description template.",
+        ".valueType": "object",
+        ".line": 40,
+        ".access": "internal",
+        ".modifiers": [
+          "static"
+        ]
+      },
+      "_prepareContext": {
+        ".name": "_prepareContext",
+        ".type": "method",
+        ".description": "Adds discipline choices from the Disciplines setting (ID to name; a discipline ID on the maneuver that is not in the setting is kept as an Unknown discipline choice) and the current discipline's label, maneuver type choices from the type registry with their localized labels (stance only when Use Stances is on or the maneuver is a stance), the current type's label, and further choices and the current kind's label, maneuver level choices (level 0 only when Allow 0 Level Maneuvers is on or the maneuver is already level 0) and the current level's label, and stored descriptors joined by commas, read from system.descriptors.base because pf1 prepares a field named descriptors as a pf1.components.Trait, which is not iterable. The Type choices leave out stance when Use Stances is off, unless the maneuver already is a stance. For strikes it adds isStrike, the strike weapon choices and the damage types as a comma list of names (Active Element by its localized name).",
+        ".descriptionSource": "reviewed",
+        ".line": 72,
+        ".access": "internal",
+        ".async": true,
+        ".parameters": [
+          {
+            ".name": "options",
+            ".type": "object",
+            ".description": "Render options."
+          }
+        ],
+        ".return": {
+          ".type": "object",
+          ".description": "Render context."
+        },
+        ".calls": [
+          "setting"
+        ]
+      },
+      "_processFormData": {
+        ".name": "_processFormData",
+        ".type": "method",
+        ".description": "Converts comma-separated descriptors text into a list before the update. The strike damage types text is split on commas and each entry mapped to a pf1 damage type ID.",
+        ".descriptionSource": "reviewed",
+        ".line": 115,
+        ".access": "internal",
+        ".parameters": [
+          {
+            ".name": "event",
+            ".type": "SubmitEvent",
+            ".description": "Submit event."
+          },
+          {
+            ".name": "form",
+            ".type": "HTMLFormElement",
+            ".description": "Form."
+          },
+          {
+            ".name": "formData",
+            ".type": "FormDataExtended",
+            ".description": "Form data."
+          }
+        ],
+        ".return": {
+          ".type": "object",
+          ".description": "Update data."
+        },
+        ".calls": [
+          "splitList"
+        ]
+      }
+    }
+  },
+  "damageTypeChoices": {
+    ".name": "damageTypeChoices",
+    ".type": "function",
+    ".description": "Damage types to choose from, with the active element.",
+    ".descriptionSource": "reviewed",
+    ".line": 16,
+    ".access": "module",
+    ".parameters": [],
+    ".return": {
+      ".type": "Record<string, string>",
+      ".description": "Labels by id."
+    }
+  },
+  "skillChoices": {
+    ".name": "skillChoices",
+    ".type": "function",
+    ".description": "Skills to choose from.",
+    ".descriptionSource": "reviewed",
+    ".line": 21,
+    ".access": "module",
+    ".parameters": [],
+    ".return": {
+      ".type": "Record<string, string>",
+      ".description": "Labels by id."
+    }
+  }
+}

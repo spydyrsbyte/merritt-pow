@@ -1,0 +1,399 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW choice box",
+  ".type": "module",
+  ".description": "Window with the choices of a feature. Each one is stored on the feature as it is made.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Choices/box.mjs",
+  ".sourceHash": "74a5a42d313db4c078de50063a8ead0e85ee98efdfd7ef60df6c809e33a4dc64",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "DISCIPLINES",
+          "imported": "DISCIPLINES"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        },
+        {
+          "local": "setting",
+          "imported": "setting"
+        }
+      ]
+    },
+    {
+      ".from": "../Disciplines/import.mjs",
+      ".names": [
+        {
+          "local": "disciplineLabel",
+          "imported": "disciplineLabel"
+        }
+      ]
+    },
+    {
+      ".from": "./data.mjs",
+      ".names": [
+        {
+          "local": "CHOICES_FLAG",
+          "imported": "CHOICES_FLAG"
+        },
+        {
+          "local": "DEITY_VALUE",
+          "imported": "DEITY_VALUE"
+        },
+        {
+          "local": "DISCIPLINES_FLAG",
+          "imported": "DISCIPLINES_FLAG"
+        },
+        {
+          "local": "DISCIPLINE_VALUES",
+          "imported": "DISCIPLINE_VALUES"
+        },
+        {
+          "local": "barredDisciplines",
+          "imported": "barredDisciplines"
+        },
+        {
+          "local": "choiceApplies",
+          "imported": "choiceApplies"
+        },
+        {
+          "local": "choiceFields",
+          "imported": "choiceFields"
+        },
+        {
+          "local": "choiceValues",
+          "imported": "choiceValues"
+        },
+        {
+          "local": "classFeatures",
+          "imported": "classFeatures"
+        },
+        {
+          "local": "disciplineChoices",
+          "imported": "disciplineChoices"
+        },
+        {
+          "local": "featureDisciplines",
+          "imported": "featureDisciplines"
+        },
+        {
+          "local": "fieldSlots",
+          "imported": "fieldSlots"
+        },
+        {
+          "local": "isPicked",
+          "imported": "isPicked"
+        },
+        {
+          "local": "opposedDisciplines",
+          "imported": "opposedDisciplines"
+        }
+      ]
+    },
+    {
+      ".from": "./unarmed.mjs",
+      ".names": [
+        {
+          "local": "syncUnarmedFeat",
+          "imported": "syncUnarmedFeat"
+        }
+      ]
+    },
+    {
+      ".from": "./weapon.mjs",
+      ".names": [
+        {
+          "local": "UNARMED_STRIKE",
+          "imported": "UNARMED_STRIKE"
+        },
+        {
+          "local": "weaponOptions",
+          "imported": "weaponOptions"
+        },
+        {
+          "local": "weaponProficiencies",
+          "imported": "weaponProficiencies"
+        }
+      ]
+    },
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "ITEM_TYPE",
+          "imported": "ITEM_TYPE"
+        },
+        {
+          "local": "MANEUVER_LEVELS",
+          "imported": "MANEUVER_LEVELS"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Choices/data.mjs",
+    "scripts/POW/Choices/unarmed.mjs",
+    "scripts/POW/Choices/weapon.mjs",
+    "templates/choice-box.hbs",
+    "styles/merritt-pow.css",
+    "lang/en.json"
+  ],
+  "VALUES_PATH": {
+    ".name": "VALUES_PATH",
+    ".type": "constant",
+    ".description": "Path of the chosen values.",
+    ".descriptionSource": "reviewed",
+    ".line": 9,
+    ".access": "module"
+  },
+  "select": {
+    ".name": "select",
+    ".type": "function",
+    ".description": "Template data of one select.",
+    ".descriptionSource": "reviewed",
+    ".line": 11,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "path",
+        ".type": "string",
+        ".description": "Path below the values."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Labels by value."
+      },
+      {
+        ".name": "value",
+        ".type": "string",
+        ".description": "Chosen value."
+      },
+      {
+        ".name": "label",
+        ".type": "string",
+        ".description": "Label beside the select."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Name, options, value and label."
+    }
+  },
+  "named": {
+    ".name": "named",
+    ".type": "function",
+    ".description": "Names of disciplines.",
+    ".descriptionSource": "reviewed",
+    ".line": 16,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "names",
+        ".type": "object",
+        ".description": "Known names by id."
+      },
+      {
+        ".name": "ids",
+        ".type": "string[]",
+        ".description": "Discipline ids."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Names by id."
+    }
+  },
+  "alignmentRow": {
+    ".name": "alignmentRow",
+    ".type": "function",
+    ".description": "Row for the deity's alignment.",
+    ".descriptionSource": "reviewed",
+    ".line": 20,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "scope",
+        ".type": "object",
+        ".description": "item, actor, values, cls, initiator, names."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Row."
+    }
+  },
+  "choiceKind": {
+    ".name": "choiceKind",
+    ".type": "function",
+    ".description": "Text that says what a discipline choice offers.",
+    ".descriptionSource": "reviewed",
+    ".line": 25,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "choice",
+        ".type": "object",
+        ".description": "Discipline choice."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Localized text."
+    }
+  },
+  "disciplineRows": {
+    ".name": "disciplineRows",
+    ".type": "function",
+    ".description": "Rows of the discipline choices. With conditions on the deity, the alignment comes first and the rest follow once it is set.",
+    ".descriptionSource": "reviewed",
+    ".line": 35,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "scope",
+        ".type": "object",
+        ".description": "item, actor, values, cls, initiator, names."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "Rows."
+    }
+  },
+  "KINDS": {
+    ".name": "KINDS",
+    ".type": "constant",
+    ".description": "Row builder of each field kind.",
+    ".descriptionSource": "reviewed",
+    ".line": 60,
+    ".access": "module"
+  },
+  "ChoiceBox": {
+    ".name": "ChoiceBox",
+    ".type": "class",
+    ".description": "The choice window.",
+    ".descriptionSource": "reviewed",
+    ".line": 111,
+    ".access": "internal",
+    ".exported": true,
+    "constructor": {
+      ".name": "constructor",
+      ".type": "method",
+      ".description": "Keeps the feature.",
+      ".descriptionSource": "reviewed",
+      ".line": 125,
+      ".access": "internal",
+      ".parameters": [
+        {
+          ".name": "options",
+          ".type": "object",
+          ".description": "Application options with the item."
+        }
+      ],
+      ".return": {
+        ".type": "void",
+        ".description": "No return value."
+      }
+    },
+    "title": {
+      ".name": "title",
+      ".type": "getter",
+      ".description": "Name of the feature.",
+      ".descriptionSource": "reviewed",
+      ".line": 130,
+      ".access": "internal",
+      ".parameters": [],
+      ".return": {
+        ".type": "string",
+        ".description": "Title."
+      }
+    },
+    "_prepareContext": {
+      ".name": "_prepareContext",
+      ".type": "method",
+      ".description": "Builds the rows of the disciplines and fields.",
+      ".descriptionSource": "reviewed",
+      ".line": 134,
+      ".access": "internal",
+      ".async": true,
+      ".parameters": [
+        {
+          ".name": "options",
+          ".type": "object",
+          ".description": "Render options."
+        }
+      ],
+      ".return": {
+        ".type": "Promise<object>",
+        ".description": "Context."
+      }
+    },
+    "onChangeForm": {
+      ".name": "onChangeForm",
+      ".type": "method",
+      ".description": "Stores the choices with the proficiency of a chosen weapon and the skill of a chosen skill bonus.",
+      ".descriptionSource": "reviewed",
+      ".line": 150,
+      ".access": "internal",
+      ".async": true,
+      ".modifiers": [
+        "static"
+      ],
+      ".parameters": [
+        {
+          ".name": "event",
+          ".type": "Event",
+          ".description": "Change."
+        },
+        {
+          ".name": "form",
+          ".type": "HTMLFormElement",
+          ".description": "Form."
+        },
+        {
+          ".name": "formData",
+          ".type": "FormDataExtended",
+          ".description": "Choices."
+        }
+      ],
+      ".return": {
+        ".type": "Promise<void>",
+        ".description": "Resolves once stored."
+      },
+      ".effects": [
+        "Updates the feature.",
+        "Adds or removes Improved Unarmed Strike."
+      ]
+    }
+  },
+  "tradeOptions": {
+    ".name": "tradeOptions",
+    ".type": "function",
+    ".description": "Disciplines that can be given up: those of the other features of the class.",
+    ".descriptionSource": "reviewed",
+    ".line": 31,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Item document."
+      },
+      {
+        ".name": "cls",
+        ".type": "Item",
+        ".description": "Class."
+      }
+    ],
+    ".return": {
+      ".type": "string[]",
+      ".description": "Discipline ids."
+    }
+  }
+}

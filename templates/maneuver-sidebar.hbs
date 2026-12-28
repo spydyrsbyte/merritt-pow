@@ -1,0 +1,15 @@
+<section class="sidebar">
+  <header>
+    <h3 class="item-type">{{itemType}}</h3>
+    <h4 class="item-subtype">{{maneuverKindLabel}} ({{maneuverLevelLabel}})</h4>
+    {{#if disciplineLabel}}
+    <h4 class="maneuver-discipline">{{disciplineLabel}}</h4>
+    {{/if}}
+  </header>
+
+  <section class="properties">
+    {{> "systems/pf1/templates/items/parts/item-sidebar-inputs.hbs"}}
+  </section>
+
+  {{> "systems/pf1/templates/items/parts/item-sidebar-tags.hbs"}}
+</section>

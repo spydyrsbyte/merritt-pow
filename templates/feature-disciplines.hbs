@@ -1,0 +1,31 @@
+<li class="trait {{row}}">
+  <label>{{localize label}}</label>
+  <div class="trait-fields">
+    <ul class="traits-list tag-list">
+      {{#each chosen}}<li class="tag">{{label}}</li>{{/each}}
+    </ul>
+    {{#each choices}}
+    <div class="discipline-choice" data-pow-choice="{{@index}}">
+      {{#if @root.editable}}
+      <label>{{localize "MERRITT_POW.Disciplines.Count"}} <input type="number" data-pow-field="count" value="{{count}}" min="1" step="1"></label>
+      <label>{{localize "MERRITT_POW.Disciplines.From"}}{{#if any}} ({{localize "MERRITT_POW.Disciplines.Any"}}){{/if}}</label>
+      <multi-select data-pow-field="options">
+        {{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </multi-select>
+      <label>{{localize "MERRITT_POW.Disciplines.Deity"}}
+        <select data-pow-field="alignment">{{selectOptions @root.alignments selected=alignment blank="" localize=true}}</select>
+      </label>
+      <label><input type="checkbox" data-pow-field="trade" {{checked trade}}> {{localize "MERRITT_POW.Disciplines.GivenUp"}}</label>
+      <label><input type="checkbox" data-pow-field="all" {{checked all}}> {{localize "MERRITT_POW.Disciplines.GrantAll"}}</label>
+      <a data-pow-remove-choice="{{@index}}" data-tooltip="MERRITT_POW.Disciplines.RemoveChoice"><i class="fa-solid fa-trash" inert></i></a>
+      {{else}}
+      <span>{{localize "MERRITT_POW.Disciplines.Count"}} {{count}}. {{localize "MERRITT_POW.Disciplines.From"}}: {{#if any}}{{localize "MERRITT_POW.Disciplines.Any"}}{{else}}{{chosen}}{{/if}}{{#if trade}} ({{localize "MERRITT_POW.Disciplines.GivenUp"}}){{/if}}{{#if all}} ({{localize "MERRITT_POW.Disciplines.GrantAll"}}){{/if}}</span>
+      {{/if}}
+    </div>
+    {{/each}}
+    {{#if editable}}<a data-pow-add-choice><i class="fa-solid fa-plus" inert></i> {{localize "MERRITT_POW.Disciplines.AddChoice"}}</a>{{/if}}
+  </div>
+  <div class="controls">
+    <a class="trait-selector {{#unless editable}}disabled{{/unless}}" data-edit-disciplines><i class="fa-solid fa-edit fa-fw" inert></i></a>
+  </div>
+</li>

@@ -1,0 +1,479 @@
+{
+  ".schemaVersion": 1,
+  ".name": "Features",
+  ".type": "module",
+  ".description": "Formulas, pools, buff requests and choices shared by the feature modules.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Features/main.mjs",
+  ".sourceHash": "584021f30de9b015c356fc5e0be56ce85f652021f2ebf92c1cf0f483adcf6016",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "ITEM_TYPE",
+          "imported": "ITEM_TYPE"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/FeatureUse/main.mjs",
+    "scripts/POW/AttackOptions/main.mjs",
+    "scripts/POW/Auras/main.mjs",
+    "scripts/POW/SpellSlots/main.mjs"
+  ],
+  "warnFeature": {
+    ".name": "warnFeature",
+    ".type": "function",
+    ".description": "Shows a feature warning.",
+    ".descriptionSource": "reviewed",
+    ".line": 4,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "key",
+        ".type": "string",
+        ".description": "Language key."
+      },
+      {
+        ".name": "data",
+        ".type": "object",
+        ".description": "Values for the text."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "False."
+    }
+  },
+  "featureData": {
+    ".name": "featureData",
+    ".type": "function",
+    ".description": "Roll data of a feature with the numbers of its class and initiator.",
+    ".descriptionSource": "reviewed",
+    ".line": 9,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      },
+      {
+        ".name": "extra",
+        ".type": "object",
+        ".description": "Values that go over the others."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Roll data."
+    }
+  },
+  "featureLevel": {
+    ".name": "featureLevel",
+    ".type": "function",
+    ".description": "Level of the class a feature belongs to, or the Hit Dice.",
+    ".descriptionSource": "reviewed",
+    ".line": 23,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Level."
+    }
+  },
+  "DICE": {
+    ".name": "DICE",
+    ".type": "constant",
+    ".description": "Finds dice in a formula.",
+    ".descriptionSource": "reviewed",
+    ".line": 27,
+    ".access": "module",
+    ".valueType": "RegExp"
+  },
+  "rollDice": {
+    ".name": "rollDice",
+    ".type": "function",
+    ".description": "Rolls one dice term.",
+    ".descriptionSource": "reviewed",
+    ".line": 29,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "match",
+        ".type": "string",
+        ".description": "Found text."
+      },
+      {
+        ".name": "count",
+        ".type": "string",
+        ".description": "Number of dice."
+      },
+      {
+        ".name": "faces",
+        ".type": "string",
+        ".description": "Faces."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Total."
+    }
+  },
+  "evaluate": {
+    ".name": "evaluate",
+    ".type": "function",
+    ".description": "Result of a formula. Dice are rolled first.",
+    ".descriptionSource": "reviewed",
+    ".line": 35,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "formula",
+        ".type": "string|number",
+        ".description": "Formula."
+      },
+      {
+        ".name": "data",
+        ".type": "object",
+        ".description": "Roll data."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Total, 0 without a formula."
+    }
+  },
+  "evaluateAll": {
+    ".name": "evaluateAll",
+    ".type": "function",
+    ".description": "Results of several formulas.",
+    ".descriptionSource": "reviewed",
+    ".line": 41,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "formulas",
+        ".type": "object",
+        ".description": "Key to formula."
+      },
+      {
+        ".name": "data",
+        ".type": "object",
+        ".description": "Roll data."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Key to total."
+    }
+  },
+  "addRollData": {
+    ".name": "addRollData",
+    ".type": "function",
+    ".description": "Adds initiation and initiator, the highest modifier and level, to actor roll data. expended is the highest number of expended maneuvers of any initiator.",
+    ".descriptionSource": "reviewed",
+    ".line": 47,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "document",
+        ".type": "Document",
+        ".description": "Document."
+      },
+      {
+        ".name": "rollData",
+        ".type": "object",
+        ".description": "Roll data, changed in place."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "registerFeatureData": {
+    ".name": "registerFeatureData",
+    ".type": "function",
+    ".description": "Adds the roll data hook.",
+    ".descriptionSource": "reviewed",
+    ".line": 61,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "pools": {
+    ".name": "pools",
+    ".type": "function",
+    ".description": "Active items with a tag and uses.",
+    ".descriptionSource": "reviewed",
+    ".line": 65,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "tag",
+        ".type": "string",
+        ".description": "Resource tag."
+      }
+    ],
+    ".return": {
+      ".type": "Item[]",
+      ".description": "Items."
+    }
+  },
+  "poolCharges": {
+    ".name": "poolCharges",
+    ".type": "function",
+    ".description": "Charges left in all pools of a tag.",
+    ".descriptionSource": "reviewed",
+    ".line": 69,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "tag",
+        ".type": "string",
+        ".description": "Resource tag."
+      }
+    ],
+    ".return": {
+      ".type": "number",
+      ".description": "Charges."
+    }
+  },
+  "canSpend": {
+    ".name": "canSpend",
+    ".type": "function",
+    ".description": "Whether the pools hold a cost. Warns when they do not.",
+    ".descriptionSource": "reviewed",
+    ".line": 73,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "request",
+        ".type": "object",
+        ".description": "tag and cost."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when enough is left."
+    }
+  },
+  "spendPool": {
+    ".name": "spendPool",
+    ".type": "function",
+    ".description": "Takes charges from the pools of a tag, one item after another.",
+    ".descriptionSource": "reviewed",
+    ".line": 80,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "tag",
+        ".type": "string",
+        ".description": "Resource tag."
+      },
+      {
+        ".name": "cost",
+        ".type": "number",
+        ".description": "Charges."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once taken."
+    },
+    ".effects": [
+      "Updates items."
+    ]
+  },
+  "refillPool": {
+    ".name": "refillPool",
+    ".type": "function",
+    ".description": "Gives charges back to the pools of a tag, up to their maximum.",
+    ".descriptionSource": "reviewed",
+    ".line": 89,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "tag",
+        ".type": "string",
+        ".description": "Resource tag."
+      },
+      {
+        ".name": "amount",
+        ".type": "number",
+        ".description": "Charges."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<number>",
+      ".description": "Charges given."
+    },
+    ".effects": [
+      "Updates items."
+    ]
+  },
+  "buffRequest": {
+    ".name": "buffRequest",
+    ".type": "function",
+    ".description": "Turns a stored buff entry into a request with its numbers.",
+    ".descriptionSource": "reviewed",
+    ".line": 99,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "entry",
+        ".type": "object",
+        ".description": "uuid, level, duration, values, conditions and unique."
+      },
+      {
+        ".name": "data",
+        ".type": "object",
+        ".description": "Roll data."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Buff request."
+    }
+  },
+  "hasTaggedBuff": {
+    ".name": "hasTaggedBuff",
+    ".type": "function",
+    ".description": "Whether an actor has an active buff with a tag.",
+    ".descriptionSource": "reviewed",
+    ".line": 110,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "tag",
+        ".type": "string",
+        ".description": "Tag."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when found."
+    }
+  },
+  "choose": {
+    ".name": "choose",
+    ".type": "function",
+    ".description": "Asks for one option in a dialog.",
+    ".descriptionSource": "reviewed",
+    ".line": 114,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "request",
+        ".type": "object",
+        ".description": "title and options."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<string|null>",
+      ".description": "Chosen value, null when closed."
+    }
+  },
+  "bearersOf": {
+    ".name": "bearersOf",
+    ".type": "function",
+    ".description": "Actors on the scene or in combat with a buff that this actor placed.",
+    ".descriptionSource": "reviewed",
+    ".line": 126,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor."
+      },
+      {
+        ".name": "tag",
+        ".type": "string",
+        ".description": "Tag of the buff."
+      }
+    ],
+    ".return": {
+      ".type": "Actor[]",
+      ".description": "Actors."
+    }
+  },
+  "measured": {
+    ".name": "measured",
+    ".type": "constant",
+    ".description": "Actors whose initiator level is being read, because reading it asks for the actor's roll data again.",
+    ".descriptionSource": "reviewed",
+    ".line": 45,
+    ".access": "module",
+    ".valueType": "WeakSet"
+  }
+}

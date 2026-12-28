@@ -1,0 +1,316 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW disciplines",
+  ".type": "module",
+  ".description": "Settings menu window for editing the world's discipline list. Disciplines are stored in a world setting, not as Items.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Disciplines/config.mjs",
+  ".sourceHash": "4c4e3e3bb8062aa97819a73fbd0f96e553473e2cf99741da4f353549d2df5146",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "DISCIPLINES",
+          "imported": "DISCIPLINES"
+        },
+        {
+          "local": "DISCIPLINES_MENU",
+          "imported": "DISCIPLINES_MENU"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        },
+        {
+          "local": "setting",
+          "imported": "setting"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "templates/disciplines-config.hbs",
+    "styles/merritt-pow.css",
+    "lang/en.json"
+  ],
+  "uniqueId": {
+    ".name": "uniqueId",
+    ".type": "function",
+    ".description": "Builds an ID from a name with String#slugify (strict), using \"discipline\" when the name gives nothing, and appends -2, -3 and so on until the ID is not in the taken set. Adds the ID to the set.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "name",
+        ".type": "string",
+        ".description": "Discipline name."
+      },
+      {
+        ".name": "taken",
+        ".type": "Set<string>",
+        ".description": "IDs already in use; updated."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Unique ID."
+    }
+  },
+  "DisciplinesConfig": {
+    ".name": "DisciplinesConfig",
+    ".type": "class",
+    ".description": "Two-column form window: the list of disciplines on the left, the selected discipline's editor on the right. The editor has name, the ID (read-only; shown as assigned on save until it has one), weapon groups picked from pf1.config.weaponGroups, a skill picked from pf1's skill cache, and an HTML description in a ProseMirror editor. Edits are kept in the window until Save, which assigns IDs to disciplines without one, writes the list to the Disciplines setting and closes the window. An ID never changes once assigned.",
+    ".descriptionSource": "reviewed",
+    ".line": 13,
+    ".access": "internal",
+    ".exported": true,
+    ".signature": "class DisciplinesConfig extends HandlebarsApplicationMixin(ApplicationV2)",
+    "DEFAULT_OPTIONS": {
+      ".name": "DEFAULT_OPTIONS",
+      ".type": "field",
+      ".description": "Form window titled Disciplines, 820 by 620 and resizable. Form changes call onChangeForm without closing. Actions: selectDiscipline, addDiscipline, removeDiscipline and save.",
+      ".valueType": "object",
+      ".line": 14,
+      ".access": "internal",
+      ".modifiers": [
+        "static"
+      ]
+    },
+    "PARTS": {
+      ".name": "PARTS",
+      ".type": "field",
+      ".description": "The editor from templates/disciplines-config.hbs and Foundry's generic form footer.",
+      ".valueType": "object",
+      ".line": 29,
+      ".access": "internal",
+      ".modifiers": [
+        "static"
+      ]
+    },
+    "#rows": {
+      ".name": "#rows",
+      ".type": "field",
+      ".description": "Disciplines being edited; null until first loaded from the setting.",
+      ".valueType": "object[]",
+      ".initialExpression": "null",
+      ".line": 34,
+      ".access": "internal",
+      ".modifiers": [
+        "private"
+      ]
+    },
+    "#selected": {
+      ".name": "#selected",
+      ".type": "field",
+      ".description": "Index of the discipline shown in the editor.",
+      ".valueType": "number",
+      ".initialExpression": "0",
+      ".line": 35,
+      ".access": "internal",
+      ".modifiers": [
+        "private"
+      ]
+    },
+    "#current": {
+      ".name": "#current",
+      ".type": "getter",
+      ".description": "The selected discipline, or null when there is none.",
+      ".descriptionSource": "reviewed",
+      ".line": 37,
+      ".access": "internal",
+      ".modifiers": [
+        "private"
+      ],
+      ".parameters": [],
+      ".return": {
+        ".type": "object",
+        ".description": "Selected discipline."
+      }
+    },
+    "_prepareContext": {
+      ".name": "_prepareContext",
+      ".type": "method",
+      ".description": "Loads the disciplines from the setting on first render, keeps the selection in range, and adds the list entries, the selected discipline, pf1 weapon group choices, skill choices from pf1.utils.packs.generateSkillCache() sorted by full name, and the Save button.",
+      ".descriptionSource": "reviewed",
+      ".line": 41,
+      ".access": "internal",
+      ".async": true,
+      ".parameters": [
+        {
+          ".name": "options",
+          ".type": "object",
+          ".description": "Render options."
+        }
+      ],
+      ".return": {
+        ".type": "object",
+        ".description": "Render context."
+      },
+      ".calls": [
+        "setting",
+        "pf1.utils.packs.generateSkillCache"
+      ]
+    },
+    "#capture": {
+      ".name": "#capture",
+      ".type": "method",
+      ".description": "Copies the editor's name, weapon groups, skill and description from the form into the selected discipline.",
+      ".descriptionSource": "reviewed",
+      ".line": 64,
+      ".access": "internal",
+      ".modifiers": [
+        "private"
+      ],
+      ".parameters": [],
+      ".return": {
+        ".type": "void",
+        ".description": "No return value."
+      },
+      ".calls": [
+        "foundry.applications.ux.FormDataExtended"
+      ]
+    },
+    "onChangeForm": {
+      ".name": "onChangeForm",
+      ".type": "method",
+      ".description": "Captures the editor into the selected discipline. When the name changed, updates that discipline's entry in the list without re-rendering.",
+      ".descriptionSource": "reviewed",
+      ".line": 74,
+      ".access": "internal",
+      ".modifiers": [
+        "static"
+      ],
+      ".parameters": [
+        {
+          ".name": "event",
+          ".type": "Event",
+          ".description": "Change event."
+        }
+      ],
+      ".return": {
+        ".type": "void",
+        ".description": "No return value."
+      },
+      ".calls": [
+        "#capture"
+      ]
+    },
+    "onSelectDiscipline": {
+      ".name": "onSelectDiscipline",
+      ".type": "method",
+      ".description": "Captures the editor, selects the discipline at the entry's data-index and re-renders.",
+      ".descriptionSource": "reviewed",
+      ".line": 81,
+      ".access": "internal",
+      ".modifiers": [
+        "static"
+      ],
+      ".parameters": [
+        {
+          ".name": "event",
+          ".type": "PointerEvent",
+          ".description": "Click event."
+        },
+        {
+          ".name": "target",
+          ".type": "HTMLElement",
+          ".description": "Clicked entry."
+        }
+      ],
+      ".return": {
+        ".type": "void",
+        ".description": "No return value."
+      },
+      ".calls": [
+        "#capture"
+      ]
+    },
+    "onAddDiscipline": {
+      ".name": "onAddDiscipline",
+      ".type": "method",
+      ".description": "Captures the editor, appends an empty discipline, selects it and re-renders.",
+      ".descriptionSource": "reviewed",
+      ".line": 87,
+      ".access": "internal",
+      ".modifiers": [
+        "static"
+      ],
+      ".parameters": [],
+      ".return": {
+        ".type": "void",
+        ".description": "No return value."
+      },
+      ".calls": [
+        "#capture"
+      ]
+    },
+    "onRemoveDiscipline": {
+      ".name": "onRemoveDiscipline",
+      ".type": "method",
+      ".description": "Removes the selected discipline and re-renders.",
+      ".descriptionSource": "reviewed",
+      ".line": 94,
+      ".access": "internal",
+      ".modifiers": [
+        "static"
+      ],
+      ".parameters": [],
+      ".return": {
+        ".type": "void",
+        ".description": "No return value."
+      },
+      ".calls": [
+        "#capture"
+      ]
+    },
+    "onSave": {
+      ".name": "onSave",
+      ".type": "method",
+      ".description": "Captures the editor, trims names, assigns a unique ID to each discipline without one, writes the list to the Disciplines setting and closes the window.",
+      ".descriptionSource": "reviewed",
+      ".line": 100,
+      ".access": "internal",
+      ".async": true,
+      ".modifiers": [
+        "static"
+      ],
+      ".parameters": [],
+      ".return": {
+        ".type": "void",
+        ".description": "No return value."
+      },
+      ".calls": [
+        "#capture",
+        "uniqueId",
+        "game.settings.set"
+      ],
+      ".effects": [
+        "Writes the Disciplines world setting.",
+        "Closes the window."
+      ]
+    }
+  },
+  "registerDisciplinesMenu": {
+    ".name": "registerDisciplinesMenu",
+    ".type": "function",
+    ".description": "Registers the gamemaster-only Disciplines settings menu that opens DisciplinesConfig.",
+    ".descriptionSource": "reviewed",
+    ".line": 112,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "game.settings.registerMenu"
+    ],
+    ".effects": [
+      "Registers a settings menu."
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW unarmed choice",
+  ".type": "module",
+  ".description": "Improved Unarmed Strike for a favored weapon that is the unarmed strike.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Choices/unarmed.mjs",
+  ".sourceHash": "ddfff1645d2200f26d3f7346c38261a565772b9195dde976edd2539a8e5ae519",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Choices/box.mjs"
+  ],
+  "UNARMED_FEAT": {
+    ".name": "UNARMED_FEAT",
+    ".type": "constant",
+    ".description": "Uuid of the feat.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "module"
+  },
+  "GRANTED_BY_FLAG": {
+    ".name": "GRANTED_BY_FLAG",
+    ".type": "constant",
+    ".description": "Flag on the feat that names the feature it came from.",
+    ".descriptionSource": "reviewed",
+    ".line": 4,
+    ".access": "module"
+  },
+  "syncUnarmedFeat": {
+    ".name": "syncUnarmedFeat",
+    ".type": "function",
+    ".description": "Adds the feat, or removes the one the feature gave.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature on an actor."
+      },
+      {
+        ".name": "wanted",
+        ".type": "boolean",
+        ".description": "Unarmed strike is chosen."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves once stored."
+    },
+    ".effects": [
+      "Creates or deletes an item on the actor."
+    ]
+  }
+}

@@ -1,0 +1,176 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW settings",
+  ".type": "module",
+  ".description": "Registers and reads the world settings that hold a table's Path of War rules. World settings are edited by gamemasters in Configure Settings and apply to every initiator in the world.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/settings.mjs",
+  ".sourceHash": "4773fa031b48f383033c7d0ba5c3c67106238b5d9eef296c025f0fc2d094bb2f",
+  ".imports": [],
+  ".relatedSources": [
+    "lang/en.json"
+  ],
+  "MODULE_ID": {
+    ".name": "MODULE_ID",
+    ".type": "constant",
+    ".description": "Module ID used as the settings namespace.",
+    ".valueType": "string",
+    ".initialExpression": "\"merritt-pow\"",
+    ".line": 1,
+    ".access": "internal",
+    ".exported": true
+  },
+  "DISCIPLINES": {
+    ".name": "DISCIPLINES",
+    ".type": "constant",
+    ".description": "Setting key for the world's discipline list.",
+    ".valueType": "string",
+    ".initialExpression": "\"disciplines\"",
+    ".line": 3,
+    ".access": "internal",
+    ".exported": true
+  },
+  "DISCIPLINES_MENU": {
+    ".name": "DISCIPLINES_MENU",
+    ".type": "constant",
+    ".description": "Settings menu key for editing the discipline list.",
+    ".valueType": "string",
+    ".initialExpression": "\"disciplinesMenu\"",
+    ".line": 4,
+    ".access": "internal",
+    ".exported": true
+  },
+  "IMPORTED_DISCIPLINES": {
+    ".name": "IMPORTED_DISCIPLINES",
+    ".type": "constant",
+    ".description": "Setting key for the IDs of pack disciplines already imported into the world.",
+    ".valueType": "string",
+    ".initialExpression": "\"importedDisciplines\"",
+    ".line": 5,
+    ".access": "internal",
+    ".exported": true
+  },
+  "ALLOWED_SOURCEBOOKS": {
+    ".name": "ALLOWED_SOURCEBOOKS",
+    ".type": "constant",
+    ".description": "Setting key for the compendium packs whose disciplines are allowed in the world. Registered in Sourcebooks/main.mjs.",
+    ".valueType": "string",
+    ".initialExpression": "\"allowedSourcebooks\"",
+    ".line": 6,
+    ".access": "internal",
+    ".exported": true
+  },
+  "SOURCEBOOKS_MENU": {
+    ".name": "SOURCEBOOKS_MENU",
+    ".type": "constant",
+    ".description": "Settings menu key for choosing the allowed sourcebooks.",
+    ".valueType": "string",
+    ".initialExpression": "\"sourcebooksMenu\"",
+    ".line": 7,
+    ".access": "internal",
+    ".exported": true
+  },
+  "USE_STANCES": {
+    ".name": "USE_STANCES",
+    ".type": "constant",
+    ".description": "Setting key for Use Stances.",
+    ".valueType": "string",
+    ".initialExpression": "\"useStances\"",
+    ".line": 8,
+    ".access": "internal",
+    ".exported": true
+  },
+  "ALLOW_ZERO_LEVEL_MANEUVERS": {
+    ".name": "ALLOW_ZERO_LEVEL_MANEUVERS",
+    ".type": "constant",
+    ".description": "Setting key for Allow 0 Level Maneuvers.",
+    ".valueType": "string",
+    ".initialExpression": "\"allowZeroLevelManeuvers\"",
+    ".line": 9,
+    ".access": "internal",
+    ".exported": true
+  },
+  "ALLOW_ZERO_LEVEL_INITIATORS": {
+    ".name": "ALLOW_ZERO_LEVEL_INITIATORS",
+    ".type": "constant",
+    ".description": "Setting key for Allow 0 Level Initiators.",
+    ".valueType": "string",
+    ".initialExpression": "\"allowZeroLevelInitiators\"",
+    ".line": 10,
+    ".access": "internal",
+    ".exported": true
+  },
+  "NON_INITIATOR_MULTIPLIER": {
+    ".name": "NON_INITIATOR_MULTIPLIER",
+    ".type": "constant",
+    ".description": "Setting key for Non Initiator Class Multiplier.",
+    ".valueType": "string",
+    ".initialExpression": "\"nonInitiatorMultiplier\"",
+    ".line": 11,
+    ".access": "internal",
+    ".exported": true
+  },
+  "MANEUVER_BASE_DC": {
+    ".name": "MANEUVER_BASE_DC",
+    ".type": "constant",
+    ".description": "Setting key for Maneuver Base DC Formula.",
+    ".valueType": "string",
+    ".initialExpression": "\"maneuverBaseDC\"",
+    ".line": 12,
+    ".access": "internal",
+    ".exported": true
+  },
+  "SETTINGS": {
+    ".name": "SETTINGS",
+    ".type": "constant",
+    ".description": "Every world setting key of this module, including Allowed Sourcebooks, which Sourcebooks/main.mjs registers.",
+    ".valueType": "string[]",
+    ".line": 13,
+    ".access": "internal",
+    ".exported": true
+  },
+  "registerSettings": {
+    ".name": "registerSettings",
+    ".type": "function",
+    ".description": "Registers the hidden world setting Disciplines (a list of id, name, weaponGroups string list, skill and HTML description; default empty), edited through the disciplines settings menu, the hidden world setting Imported Disciplines (a list of discipline IDs already imported from packs; default empty), and five world settings shown in Configure Settings: Use Stances (Boolean, default true), Allow 0 Level Maneuvers (Boolean, default false), Allow 0 Level Initiators (Boolean, default false), Non Initiator Class Multiplier (number, minimum 0, default 0.5) and Maneuver Base DC Formula (non-blank string, default \"@item.level + @initiator.mod + 10\").",
+    ".descriptionSource": "reviewed",
+    ".line": 24,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    },
+    ".calls": [
+      "game.settings.register"
+    ],
+    ".effects": [
+      "Registers seven world settings."
+    ]
+  },
+  "setting": {
+    ".name": "setting",
+    ".type": "function",
+    ".description": "Reads one of this module's settings.",
+    ".descriptionSource": "reviewed",
+    ".line": 87,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "key",
+        ".type": "string",
+        ".description": "Setting key."
+      }
+    ],
+    ".return": {
+      ".type": "unspecified",
+      ".description": "Setting value."
+    },
+    ".calls": [
+      "game.settings.get"
+    ]
+  }
+}

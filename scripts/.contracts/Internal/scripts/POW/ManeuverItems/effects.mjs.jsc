@@ -1,0 +1,139 @@
+{
+  ".schemaVersion": 1,
+  ".name": "ManeuverItems/effects",
+  ".type": "module",
+  ".description": "Adds, edits and removes the effects of a maneuver on its sheet.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/ManeuverItems/effects.mjs",
+  ".sourceHash": "38efb8357b39abff9d7c900635f3d3f2efea547660fe032d51d44ba47a5f7223",
+  ".imports": [
+    {
+      ".from": "../ManeuverEffects/main.mjs",
+      ".names": [
+        {
+          "local": "defaultEffectBuff",
+          "imported": "defaultEffectBuff"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/ManeuverItems/sheet.mjs",
+    "scripts/POW/ManeuverEffects/main.mjs"
+  ],
+  "open": {
+    ".name": "open",
+    ".type": "constant",
+    ".description": "Buff documents opened for editing, by maneuver and effect.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "module"
+  },
+  "buffDocument": {
+    ".name": "buffDocument",
+    ".type": "function",
+    ".description": "Buff document of an effect whose updates are stored on the maneuver.",
+    ".descriptionSource": "reviewed",
+    ".line": 5,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "maneuver",
+        ".type": "Item",
+        ".description": "Maneuver."
+      },
+      {
+        ".name": "key",
+        ".type": "string",
+        ".description": "Key of the effect."
+      },
+      {
+        ".name": "editable",
+        ".type": "boolean",
+        ".description": "Whether changes are stored."
+      }
+    ],
+    ".return": {
+      ".type": "Item",
+      ".description": "Buff without a parent."
+    }
+  },
+  "addEffect": {
+    ".name": "addEffect",
+    ".type": "function",
+    ".description": "Adds an effect to a maneuver.",
+    ".descriptionSource": "reviewed",
+    ".line": 21,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "maneuver",
+        ".type": "Item",
+        ".description": "Maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves when added."
+    }
+  },
+  "editEffect": {
+    ".name": "editEffect",
+    ".type": "function",
+    ".description": "Opens the buff sheet of an effect.",
+    ".descriptionSource": "reviewed",
+    ".line": 26,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "maneuver",
+        ".type": "Item",
+        ".description": "Maneuver."
+      },
+      {
+        ".name": "key",
+        ".type": "string",
+        ".description": "Key of the effect."
+      },
+      {
+        ".name": "editable",
+        ".type": "boolean",
+        ".description": "Whether changes are stored."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Application>|void",
+      ".description": "Rendered sheet."
+    }
+  },
+  "removeEffect": {
+    ".name": "removeEffect",
+    ".type": "function",
+    ".description": "Removes an effect and closes its buff sheet.",
+    ".descriptionSource": "reviewed",
+    ".line": 35,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "maneuver",
+        ".type": "Item",
+        ".description": "Maneuver."
+      },
+      {
+        ".name": "key",
+        ".type": "string",
+        ".description": "Key of the effect."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves when removed."
+    }
+  }
+}

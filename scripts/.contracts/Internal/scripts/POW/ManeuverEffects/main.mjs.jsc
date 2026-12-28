@@ -1,0 +1,470 @@
+{
+  ".schemaVersion": 1,
+  ".name": "ManeuverEffects/main",
+  ".type": "module",
+  ".description": "Effects of maneuvers: buffs, healing and temporary hit points applied on initiation or through links on the chat card.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/ManeuverEffects/main.mjs",
+  ".sourceHash": "b955f4cb5e1541bc14de22237c3199c117fde86b5da5cca6517c20680ad57609",
+  ".imports": [
+    {
+      ".from": "../InitiatorItems/data.mjs",
+      ".names": [
+        {
+          "local": "ITEM_TYPE",
+          "imported": "ITEM_TYPE"
+        },
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    },
+    {
+      ".from": "../Aid/main.mjs",
+      ".names": [
+        {
+          "local": "alliesNear",
+          "imported": "alliesNear"
+        },
+        {
+          "local": "applyAid",
+          "imported": "applyAid"
+        }
+      ]
+    },
+    {
+      ".from": "../Features/main.mjs",
+      ".names": [
+        {
+          "local": "evaluate",
+          "imported": "evaluate"
+        },
+        {
+          "local": "warnFeature",
+          "imported": "warnFeature"
+        }
+      ]
+    },
+    {
+      ".from": "../PlacedBuffs/main.mjs",
+      ".names": [
+        {
+          "local": "placedBuffs",
+          "imported": "placedBuffs"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/POW/Aid/main.mjs",
+    "scripts/POW/PlacedBuffs/main.mjs",
+    "scripts/POW/Strikes/main.mjs"
+  ],
+  "EFFECT_TARGETS": {
+    ".name": "EFFECT_TARGETS",
+    ".type": "constant",
+    ".description": "Who an effect reaches: self, target, allies (with the initiator) or others (without).",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "internal",
+    ".exported": true
+  },
+  "EFFECT_FLAG": {
+    ".name": "EFFECT_FLAG",
+    ".type": "constant",
+    ".description": "Flag on a placed buff naming the maneuver and effect it came from.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "module"
+  },
+  "MANEUVER_TYPE": {
+    ".name": "MANEUVER_TYPE",
+    ".type": "constant",
+    ".description": "Item type of maneuvers.",
+    ".descriptionSource": "reviewed",
+    ".line": 8,
+    ".access": "module"
+  },
+  "LINK": {
+    ".name": "LINK",
+    ".type": "constant",
+    ".description": "Pattern of an effect link in enriched text.",
+    ".descriptionSource": "reviewed",
+    ".line": 9,
+    ".access": "module"
+  },
+  "INITIATOR_VALUE": {
+    ".name": "INITIATOR_VALUE",
+    ".type": "constant",
+    ".description": "Pattern of the references to initiator level and modifier.",
+    ".descriptionSource": "reviewed",
+    ".line": 10,
+    ".access": "module"
+  },
+  "initiatorValues": {
+    ".name": "initiatorValues",
+    ".type": "function",
+    ".description": "Initiator level and modifier of a maneuver.",
+    ".descriptionSource": "reviewed",
+    ".line": 12,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "maneuver",
+        ".type": "Item",
+        ".description": "Maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Level and modifier."
+    }
+  },
+  "withValues": {
+    ".name": "withValues",
+    ".type": "function",
+    ".description": "Replaces references to initiator level and modifier with numbers.",
+    ".descriptionSource": "reviewed",
+    ".line": 17,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "text",
+        ".type": "string",
+        ".description": "Text or formula."
+      },
+      {
+        ".name": "values",
+        ".type": "object",
+        ".description": "Level and modifier."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Text with numbers."
+    }
+  },
+  "defaultEffectBuff": {
+    ".name": "defaultEffectBuff",
+    ".type": "function",
+    ".description": "Buff data a new effect starts with.",
+    ".descriptionSource": "reviewed",
+    ".line": 21,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "maneuver",
+        ".type": "Item",
+        ".description": "Maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "Buff data lasting 1 round."
+    }
+  },
+  "buffData": {
+    ".name": "buffData",
+    ".type": "function",
+    ".description": "Buff data of an effect, with the initiator's numbers, a duration of at least 1 and the effect flag.",
+    ".descriptionSource": "reviewed",
+    ".line": 25,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "maneuver",
+        ".type": "Item",
+        ".description": "Maneuver."
+      },
+      {
+        ".name": "key",
+        ".type": "string",
+        ".description": "Key of the effect."
+      },
+      {
+        ".name": "effect",
+        ".type": "object",
+        ".description": "Effect."
+      },
+      {
+        ".name": "values",
+        ".type": "object",
+        ".description": "Level and modifier."
+      },
+      {
+        ".name": "rollData",
+        ".type": "object",
+        ".description": "Roll data."
+      }
+    ],
+    ".return": {
+      ".type": "object|null",
+      ".description": "Data and level; null without a buff."
+    }
+  },
+  "rolled": {
+    ".name": "rolled",
+    ".type": "function",
+    ".description": "Rolls a formula.",
+    ".descriptionSource": "reviewed",
+    ".line": 34,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "formula",
+        ".type": "string",
+        ".description": "Formula."
+      },
+      {
+        ".name": "rollData",
+        ".type": "object",
+        ".description": "Roll data."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<number>",
+      ".description": "Total, at least 0."
+    }
+  },
+  "targetsOf": {
+    ".name": "targetsOf",
+    ".type": "function",
+    ".description": "Actors an effect reaches.",
+    ".descriptionSource": "reviewed",
+    ".line": 40,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "maneuver",
+        ".type": "Item",
+        ".description": "Maneuver."
+      },
+      {
+        ".name": "effect",
+        ".type": "object",
+        ".description": "Effect."
+      },
+      {
+        ".name": "rollData",
+        ".type": "object",
+        ".description": "Roll data."
+      }
+    ],
+    ".return": {
+      ".type": "Actor[]|null",
+      ".description": "Actors; null when none is targeted or there is no token."
+    }
+  },
+  "applyManeuverEffect": {
+    ".name": "applyManeuverEffect",
+    ".type": "function",
+    ".description": "Applies one effect of a maneuver to the actors it reaches.",
+    ".descriptionSource": "reviewed",
+    ".line": 54,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "maneuver",
+        ".type": "Item",
+        ".description": "Maneuver."
+      },
+      {
+        ".name": "key",
+        ".type": "string",
+        ".description": "Key of the effect."
+      },
+      {
+        ".name": "values",
+        ".type": "object",
+        ".description": "Level and modifier."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<boolean>",
+      ".description": "False when nothing was applied."
+    }
+  },
+  "applyOwnEffects": {
+    ".name": "applyOwnEffects",
+    ".type": "function",
+    ".description": "Applies the automatic effects of a maneuver.",
+    ".descriptionSource": "reviewed",
+    ".line": 73,
+    ".access": "internal",
+    ".exported": true,
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "maneuver",
+        ".type": "Item",
+        ".description": "Maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves when applied."
+    }
+  },
+  "effectLinks": {
+    ".name": "effectLinks",
+    ".type": "function",
+    ".description": "Footnotes with links to the effects that are not automatic.",
+    ".descriptionSource": "reviewed",
+    ".line": 77,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "maneuver",
+        ".type": "Item",
+        ".description": "Maneuver."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "Footnotes."
+    }
+  },
+  "enrichLink": {
+    ".name": "enrichLink",
+    ".type": "function",
+    ".description": "Creates the element of an effect link.",
+    ".descriptionSource": "reviewed",
+    ".line": 83,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "match",
+        ".type": "RegExpMatchArray",
+        ".description": "Match."
+      }
+    ],
+    ".return": {
+      ".type": "HTMLElement",
+      ".description": "Link."
+    }
+  },
+  "onClick": {
+    ".name": "onClick",
+    ".type": "function",
+    ".description": "Applies the effect of a clicked link.",
+    ".descriptionSource": "reviewed",
+    ".line": 94,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "event",
+        ".type": "Event",
+        ".description": "Click."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves when applied."
+    }
+  },
+  "lastsWithStance": {
+    ".name": "lastsWithStance",
+    ".type": "function",
+    ".description": "Whether a placed buff is a permanent automatic effect of a stance.",
+    ".descriptionSource": "reviewed",
+    ".line": 106,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "stance",
+        ".type": "Item",
+        ".description": "Maneuver."
+      },
+      {
+        ".name": "buff",
+        ".type": "Item",
+        ".description": "Placed buff."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when it ends with the stance."
+    }
+  },
+  "removesBuff": {
+    ".name": "removesBuff",
+    ".type": "function",
+    ".description": "Whether this user removes a buff: the user who changed the stance as owner of the actor, otherwise the active GM.",
+    ".descriptionSource": "reviewed",
+    ".line": 111,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Actor with the buff."
+      },
+      {
+        ".name": "userId",
+        ".type": "string",
+        ".description": "User who changed the stance."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True on the one client that removes it."
+    }
+  },
+  "onStanceChanged": {
+    ".name": "onStanceChanged",
+    ".type": "function",
+    ".description": "Removes the permanent automatic effects of stances that ended.",
+    ".descriptionSource": "reviewed",
+    ".line": 116,
+    ".access": "module",
+    ".async": true,
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Updated item."
+      },
+      {
+        ".name": "changed",
+        ".type": "object",
+        ".description": "Changes."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Options."
+      },
+      {
+        ".name": "userId",
+        ".type": "string",
+        ".description": "User."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "Resolves when removed."
+    }
+  },
+  "registerManeuverEffects": {
+    ".name": "registerManeuverEffects",
+    ".type": "function",
+    ".description": "Registers the link enricher, its click listener and the stance hook.",
+    ".descriptionSource": "reviewed",
+    ".line": 124,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  }
+}

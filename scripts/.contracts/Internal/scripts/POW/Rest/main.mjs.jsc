@@ -1,0 +1,104 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW rest",
+  ".type": "module",
+  ".description": "Multiplies natural healing for a party rest when a feature of a resting character asks for it.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Rest/main.mjs",
+  ".sourceHash": "355698658736c609a9e1ac926dbad553494a83f1a9b2cd2c3b1c2098bee94c47",
+  ".imports": [
+    {
+      ".from": "../settings.mjs",
+      ".names": [
+        {
+          "local": "MODULE_ID",
+          "imported": "MODULE_ID"
+        }
+      ]
+    }
+  ],
+  ".relatedSources": [
+    "scripts/merritt-pow.js"
+  ],
+  "PARTY_REST_HOOK": {
+    ".name": "PARTY_REST_HOOK",
+    ".type": "constant",
+    ".description": "Hook called for each resting actor with (actor, resting, gathered); listeners add {actor, multiplier}.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "module",
+    ".valueType": "string"
+  },
+  "multipliers": {
+    ".name": "multipliers",
+    ".type": "constant",
+    ".description": "Healing multiplier by actor UUID during a party rest.",
+    ".descriptionSource": "reviewed",
+    ".line": 4,
+    ".access": "module",
+    ".valueType": "Map<string, number>"
+  },
+  "onConfigurePartyRest": {
+    ".name": "onConfigurePartyRest",
+    ".type": "function",
+    ".description": "Gathers the multipliers before the characters rest.",
+    ".descriptionSource": "reviewed",
+    ".line": 6,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "config",
+        ".type": "object",
+        ".description": "Party rest configuration."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "onConfigureRest": {
+    ".name": "onConfigureRest",
+    ".type": "function",
+    ".description": "Multiplies the hit points and ability damage a rest heals.",
+    ".descriptionSource": "reviewed",
+    ".line": 16,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "ActorPF",
+        ".description": "Actor."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Rest options."
+      },
+      {
+        ".name": "operations",
+        ".type": "object[]",
+        ".description": "Pending updates."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "registerRest": {
+    ".name": "registerRest",
+    ".type": "function",
+    ".description": "Registers the rest hooks.",
+    ".descriptionSource": "reviewed",
+    ".line": 30,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  }
+}
