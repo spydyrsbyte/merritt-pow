@@ -6,7 +6,7 @@
   ".descriptionSource": "reviewed",
   ".language": "JavaScript",
   ".source": "scripts/POW/ManeuverItems/data.mjs",
-  ".sourceHash": "c4616721f08859776555a3713b121d659e6b0237e69b3dc91ae3f847538d6797",
+  ".sourceHash": "603e75ba28c8625a9bdf2faab9c0503396a3f1d1cd6c75f7a3a028ae4f9fbb8a",
   ".imports": [
     {
       ".from": "../InitiatorItems/data.mjs",

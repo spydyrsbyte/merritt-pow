@@ -6,7 +6,7 @@
   ".descriptionSource": "reviewed",
   ".language": "JavaScript",
   ".source": "scripts/POW/ActorTab/main.mjs",
-  ".sourceHash": "261c4c0ba64e9c72fc75dbe0b34f8ea17bf7a7dff03f7e6d0abdf6e0fea8beff",
+  ".sourceHash": "570b0e558b6fd0def8f0429957129898a18c28212df473b79b3505da919ba164",
   ".imports": [
     {
       ".from": "../settings.mjs",

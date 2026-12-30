@@ -167,8 +167,9 @@ function sharedInitiator(buff) {
 export function sharedManeuvers(buff) {
   const initiator = sharedInitiator(buff);
   if (!initiator) return [];
-  const { readied, expended } = initiator._source.system.maneuvers;
-  return (buff.getFlag(MODULE_ID, SHARED_FLAG) ?? []).filter((id) => readied.includes(id) && !expended.includes(id)).map((id) => initiator.actor.items.get(id)).filter(Boolean);
+  const { readied } = initiator._source.system.maneuvers;
+  const { expendedIds } = initiator.system;
+  return (buff.getFlag(MODULE_ID, SHARED_FLAG) ?? []).filter((id) => readied.includes(id) && !expendedIds.includes(id)).map((id) => initiator.actor.items.get(id)).filter(Boolean);
 }
 
 async function expendShared({ buff, maneuver }) {

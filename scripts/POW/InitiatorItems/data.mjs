@@ -200,6 +200,13 @@ export class InitiatorData extends foundry.abstract.TypeDataModel {
     return super.migrateData(source);
   }
 
+  async _preUpdate(changes, options, user) {
+    const allowed = await super._preUpdate(changes, options, user);
+    const lists = changes.system?.maneuvers;
+    if (lists?.expended) lists.expended = this.#withoutLevelZero(lists.expended);
+    return allowed;
+  }
+
   prepareDerivedData() {
     super.prepareDerivedData();
     Object.defineProperties(this.settings, {
@@ -234,8 +241,12 @@ export class InitiatorData extends foundry.abstract.TypeDataModel {
     return this.inEncounter ? granted.current : granted.initial;
   }
 
+  get expendedIds() {
+    return this.#withoutLevelZero(this.parent._source.system.maneuvers.expended);
+  }
+
   canUse(id) {
-    if (this.parent._source.system.maneuvers.expended.includes(id)) return false;
+    if (this.expendedIds.includes(id)) return false;
     if (this.freelyReadied.includes(id)) return true;
     return this.isReadied(id) && (!this.usesGranted || this.grantedIds.includes(id));
   }
@@ -257,6 +268,10 @@ export class InitiatorData extends foundry.abstract.TypeDataModel {
     return [...new Set([...readied, ...this.freelyReadied])].filter((id) => this.canUse(id)).map((id) => this.parent.actor?.items.get(id)).filter(Boolean);
   }
 
+  get expendableManeuvers() {
+    return this.usableManeuvers.filter((maneuver) => maneuver.system.level > 0);
+  }
+
   get linkedDisciplines() {
     return this.#gather(LINK_DISCIPLINES_HOOK);
   }
@@ -267,11 +282,15 @@ export class InitiatorData extends foundry.abstract.TypeDataModel {
 
   payments(id) {
     const maneuver = this.parent?.actor?.items.get(id);
-    return maneuver ? [...new Set(this.#gather(PAY_MANEUVER_HOOK, maneuver))] : [];
+    return maneuver ? [...new Set(this.#gather(PAY_MANEUVER_HOOK, maneuver))].filter((payment) => payment.system.level > 0) : [];
   }
 
   canInitiate(id) {
     return this.canUse(id) || this.payments(id).length > 0;
+  }
+
+  #withoutLevelZero(ids) {
+    return ids.filter((id) => this.parent.actor?.items.get(id)?.system.level !== 0);
   }
 
   #gather(hook, ...args) {
@@ -313,7 +332,7 @@ export class InitiatorData extends foundry.abstract.TypeDataModel {
     const item = this.parent;
     const actor = item?.actor;
     if (!actor) return [];
-    const items = item._source.system.maneuvers.expended.map((id) => actor.items.get(id)).filter((entry) => entry && (Number(entry.system.level) || 0) <= maxLevel);
+    const items = this.expendedIds.map((id) => actor.items.get(id)).filter((entry) => entry && (Number(entry.system.level) || 0) <= maxLevel);
     if (!items.length) {
       ui.notifications.info("MERRITT_POW.Recovery.NoneExpended", { localize: true });
       return [];
@@ -323,7 +342,7 @@ export class InitiatorData extends foundry.abstract.TypeDataModel {
     const ids = limit >= items.length ? items.map((entry) => entry.id) : await (pickOnSheet(item, items, limit) ?? chooseExpended(items, limit, RECOVER_TEMPLATE));
     if (!ids?.length) return [];
     const chosen = new Set(ids);
-    const update = { "system.maneuvers.expended": item._source.system.maneuvers.expended.filter((id) => !chosen.has(id)) };
+    const update = { "system.maneuvers.expended": this.expendedIds.filter((id) => !chosen.has(id)) };
     if (this.usesGranted && this.inEncounter) {
       const current = item._source.system.maneuvers.granted.current;
       update["system.maneuvers.granted.current"] = [...new Set([...current, ...chosen])];

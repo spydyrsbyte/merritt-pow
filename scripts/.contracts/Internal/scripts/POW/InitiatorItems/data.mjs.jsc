@@ -6,7 +6,7 @@
   ".descriptionSource": "reviewed",
   ".language": "JavaScript",
   ".source": "scripts/POW/InitiatorItems/data.mjs",
-  ".sourceHash": "fbbcd599fc50a05d2f133eac6bcfee4fa552a96c0060cbce3a7f48d001ad32c1",
+  ".sourceHash": "9929e5f74c6d345f6a8f423afba50dcd764d08e0af1e5ed76ef0a32a27593fa1",
   ".imports": [
     {
       ".from": "../settings.mjs",
@@ -550,7 +550,7 @@
       ".type": "method",
       ".description": "Defines settings.level, settings.maneuvers, settings.availableDisciplines, settings.modifier.ability and settings.modifier.value as non-enumerable getters on the prepared settings objects, so each is calculated every time it is read.",
       ".descriptionSource": "reviewed",
-      ".line": 203,
+      ".line": 210,
       ".access": "internal",
       ".parameters": [],
       ".return": {
@@ -573,7 +573,7 @@
       ".type": "getter",
       ".description": "Counted classes of the actor that link to this Initiator Item.",
       ".descriptionSource": "reviewed",
-      ".line": 216,
+      ".line": 223,
       ".access": "internal",
       ".parameters": [],
       ".return": {
@@ -590,7 +590,7 @@
       ".type": "getter",
       ".description": "Whether the Initiator uses granted maneuvers: settings.access is granted. The class's granted initial and total numbers only take effect then.",
       ".descriptionSource": "reviewed",
-      ".line": 224,
+      ".line": 231,
       ".access": "internal",
       ".parameters": [],
       ".return": {
@@ -603,7 +603,7 @@
       ".type": "getter",
       ".description": "Whether the Initiator's actor is in combat.",
       ".descriptionSource": "reviewed",
-      ".line": 228,
+      ".line": 235,
       ".access": "internal",
       ".parameters": [],
       ".return": {
@@ -616,7 +616,7 @@
       ".type": "getter",
       ".description": "The maneuvers granted now: granted.current while the actor is in combat, otherwise granted.initial (the chosen ones).",
       ".descriptionSource": "reviewed",
-      ".line": 232,
+      ".line": 239,
       ".access": "internal",
       ".parameters": [],
       ".return": {
@@ -627,9 +627,9 @@
     "canUse": {
       ".name": "canUse",
       ".type": "method",
-      ".description": "Whether a maneuver can be used now: readied, not expended, and, when the Initiator uses granted maneuvers, in grantedIds (chosen out of combat, granted.current in combat).",
+      ".description": "Whether a maneuver can be used now: readied, not expended (a level 0 maneuver never is), and, when the Initiator uses granted maneuvers, in grantedIds (chosen out of combat, granted.current in combat).",
       ".descriptionSource": "reviewed",
-      ".line": 237,
+      ".line": 248,
       ".access": "internal",
       ".parameters": [
         {
@@ -648,7 +648,7 @@
       ".type": "method",
       ".description": "A new group of granted maneuvers: the readied maneuvers in granted.initial (the chosen ones), up to the calculated granted.initial, then random other readied maneuvers until the calculated granted.total is reached.",
       ".descriptionSource": "reviewed",
-      ".line": 283,
+      ".line": 302,
       ".access": "internal",
       ".modifiers": [
         "private"
@@ -667,7 +667,7 @@
       ".type": "method",
       ".description": "Start of an encounter: clears the expended list and sets granted.current to a new granted group, or empties it when the Initiator does not use granted maneuvers.",
       ".descriptionSource": "reviewed",
-      ".line": 292,
+      ".line": 311,
       ".access": "internal",
       ".calls": [
         "#grantedGroup",
@@ -684,7 +684,7 @@
       ".type": "method",
       ".description": "End of the actor's combat turn. Does nothing (null) when the Initiator does not use granted maneuvers. Grants one random withheld readied maneuver; when none is withheld, recovers all expended maneuvers and grants a new group as at the start of an encounter.",
       ".descriptionSource": "reviewed",
-      ".line": 299,
+      ".line": 318,
       ".access": "internal",
       ".calls": [
         "randomIndex",
@@ -702,7 +702,7 @@
       ".type": "method",
       ".description": "Clears expended and granted maneuvers.",
       ".descriptionSource": "reviewed",
-      ".line": 307,
+      ".line": 326,
       ".access": "internal",
       ".calls": [
         "Item#update"
@@ -716,9 +716,9 @@
     "recover": {
       ".name": "recover",
       ".type": "method",
-      ".description": "Recovers this Initiator's expended maneuvers. Called from a class feat's Use script call, for example item.$meta.initiator.system.recover(count). With no count, or a count that covers every expended maneuver on the actor, recovers them all without asking; with a smaller count the user chooses which on the Maneuvers tab when its Readied list for this Initiator is showing, otherwise in a dialog; a count of 0 recovers nothing. While the Initiator uses granted maneuvers and its actor is in combat, the recovered maneuvers are also added to granted.current. Informs the user when nothing is expended. Returns an empty list when the Item has no actor or the choice is cancelled. Posts a chat message naming the recovered maneuvers.",
+      ".description": "Recovers this Initiator's expended maneuvers (expendedIds). Called from a class feat's Use script call, for example item.$meta.initiator.system.recover(count). With no count, or a count that covers every expended maneuver on the actor, recovers them all without asking; with a smaller count the user chooses which on the Maneuvers tab when its Readied list for this Initiator is showing, otherwise in a dialog; a count of 0 recovers nothing. While the Initiator uses granted maneuvers and its actor is in combat, the recovered maneuvers are also added to granted.current. Informs the user when nothing is expended. Returns an empty list when the Item has no actor or the choice is cancelled. Posts a chat message naming the recovered maneuvers.",
       ".descriptionSource": "reviewed",
-      ".line": 312,
+      ".line": 331,
       ".access": "public",
       ".async": true,
       ".parameters": [
@@ -748,7 +748,7 @@
       ".type": "method",
       ".description": "Calculates settings.level: the sum of each linked class's initiator level formula, plus the Non Initiator Class Multiplier setting times the summed levels of every other counted class, rounded down. 0 without an actor.",
       ".descriptionSource": "reviewed",
-      ".line": 337,
+      ".line": 356,
       ".access": "internal",
       ".parameters": [],
       ".return": {
@@ -770,7 +770,7 @@
       ".type": "method",
       ".description": "Calculates settings.modifier.value: the actor's modifier for settings.modifier.ability. 0 when there is no ability or the Item has no actor.",
       ".descriptionSource": "reviewed",
-      ".line": 365,
+      ".line": 384,
       ".access": "internal",
       ".modifiers": [
         "private"
@@ -786,7 +786,7 @@
       ".type": "method",
       ".description": "Calculates settings.maneuvers: sums the per-level deltas of each linked class and its archetypes for stances, known, readied, granted.initial and granted.total from class level 1, or 0 when Allow 0 Level Initiators is on, through the class's level, capped at 20. No total is below 0.",
       ".descriptionSource": "reviewed",
-      ".line": 370,
+      ".line": 389,
       ".access": "internal",
       ".parameters": [],
       ".return": {
@@ -808,7 +808,7 @@
       ".type": "method",
       ".description": "Initiator flag data of every archetype on the linked classes.",
       ".descriptionSource": "reviewed",
-      ".line": 347,
+      ".line": 366,
       ".access": "internal",
       ".modifiers": [
         "private"
@@ -828,7 +828,7 @@
       ".type": "method",
       ".description": "Calculates settings.modifier.ability: the last archetype's initiating modifier override, or the linked ability.",
       ".descriptionSource": "reviewed",
-      ".line": 351,
+      ".line": 370,
       ".access": "internal",
       ".modifiers": [
         "private"
@@ -847,7 +847,7 @@
       ".type": "method",
       ".description": "Disciplines granted by the linked classes plus those chosen by hand, minus those an archetype removes, plus those it adds.",
       ".descriptionSource": "reviewed",
-      ".line": 355,
+      ".line": 374,
       ".access": "internal",
       ".modifiers": [
         "private"
@@ -866,7 +866,7 @@
       ".type": "method",
       ".description": "Whether a maneuver can be used or paid for.",
       ".descriptionSource": "reviewed",
-      ".line": 273,
+      ".line": 288,
       ".access": "internal",
       ".parameters": [
         {
@@ -885,7 +885,7 @@
       ".type": "getter",
       ".description": "Readied maneuvers that can be used now.",
       ".descriptionSource": "reviewed",
-      ".line": 255,
+      ".line": 266,
       ".access": "internal",
       ".parameters": [],
       ".return": {
@@ -898,7 +898,7 @@
       ".type": "getter",
       ".description": "Groups of disciplines that count as one.",
       ".descriptionSource": "reviewed",
-      ".line": 260,
+      ".line": 275,
       ".access": "internal",
       ".parameters": [],
       ".return": {
@@ -911,7 +911,7 @@
       ".type": "getter",
       ".description": "Weapons associated with every discipline.",
       ".descriptionSource": "reviewed",
-      ".line": 264,
+      ".line": 279,
       ".access": "internal",
       ".parameters": [],
       ".return": {
@@ -922,9 +922,9 @@
     "payments": {
       ".name": "payments",
       ".type": "method",
-      ".description": "Maneuvers that can be expended to initiate one that cannot be used itself.",
+      ".description": "Maneuvers above level 0 that can be expended to initiate one that cannot be used itself.",
       ".descriptionSource": "reviewed",
-      ".line": 268,
+      ".line": 283,
       ".access": "internal",
       ".parameters": [
         {
@@ -943,7 +943,7 @@
       ".type": "method",
       ".description": "Calls a hook with the Initiator, the arguments and an array features add to.",
       ".descriptionSource": "reviewed",
-      ".line": 277,
+      ".line": 296,
       ".access": "private",
       ".modifiers": [
         "private"
@@ -973,7 +973,7 @@
       ".type": "method",
       ".description": "Whether a maneuver is readied or counts as readied.",
       ".descriptionSource": "reviewed",
-      ".line": 243,
+      ".line": 254,
       ".access": "internal",
       ".parameters": [
         {
@@ -992,7 +992,7 @@
       ".type": "getter",
       ".description": "IDs of maneuvers that count as readied through features.",
       ".descriptionSource": "reviewed",
-      ".line": 247,
+      ".line": 258,
       ".access": "internal",
       ".parameters": [],
       ".return": {
@@ -1005,7 +1005,7 @@
       ".type": "method",
       ".description": "Sum of the save DC bonuses for a maneuver.",
       ".descriptionSource": "reviewed",
-      ".line": 251,
+      ".line": 262,
       ".access": "internal",
       ".parameters": [
         {
@@ -1017,6 +1017,84 @@
       ".return": {
         ".type": "number",
         ".description": "Bonus."
+      }
+    },
+    "_preUpdate": {
+      ".name": "_preUpdate",
+      ".type": "method",
+      ".description": "Runs in Foundry before an update of the Initiator is sent. When the update sets maneuvers.expended, IDs of level 0 maneuvers are taken out of it, whichever code made the update, because a level 0 maneuver is never expended.",
+      ".descriptionSource": "reviewed",
+      ".line": 203,
+      ".access": "internal",
+      ".async": true,
+      ".parameters": [
+        {
+          ".name": "changes",
+          ".type": "object",
+          ".description": "Update data."
+        },
+        {
+          ".name": "options",
+          ".type": "object",
+          ".description": "Update options."
+        },
+        {
+          ".name": "user",
+          ".type": "User",
+          ".description": "User making the update."
+        }
+      ],
+      ".return": {
+        ".type": "Promise<boolean|void>",
+        ".description": "Result of the parent method; false stops the update."
+      },
+      ".effects": [
+        "Changes changes.system.maneuvers.expended."
+      ]
+    },
+    "expendedIds": {
+      ".name": "expendedIds",
+      ".type": "getter",
+      ".description": "IDs of the expended maneuvers. A level 0 maneuver left in the stored list is not counted.",
+      ".descriptionSource": "reviewed",
+      ".line": 244,
+      ".access": "internal",
+      ".parameters": [],
+      ".return": {
+        ".type": "string[]",
+        ".description": "Embedded maneuver Item IDs."
+      }
+    },
+    "expendableManeuvers": {
+      ".name": "expendableManeuvers",
+      ".type": "getter",
+      ".description": "Usable maneuvers above level 0, the ones a feature can expend.",
+      ".descriptionSource": "reviewed",
+      ".line": 271,
+      ".access": "internal",
+      ".parameters": [],
+      ".return": {
+        ".type": "ItemPF[]",
+        ".description": "Maneuvers."
+      }
+    },
+    "#withoutLevelZero": {
+      ".name": "#withoutLevelZero",
+      ".type": "method",
+      ".description": "Leaves out the IDs of level 0 maneuvers on the actor. IDs that are not on the actor stay.",
+      ".descriptionSource": "reviewed",
+      ".line": 292,
+      ".access": "private",
+      ".parameters": [
+        {
+          ".name": "ids",
+          ".type": "string[]",
+          ".description": "Embedded maneuver Item IDs."
+        }
+      ],
+      ".return": {
+        ".type": "string[]",
+        ".description": "Remaining IDs."
       }
     }
   },

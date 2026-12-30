@@ -15,7 +15,8 @@ export function featureData(item, extra = {}) {
     initiator: initiator?.system.settings.level ?? rollData.initiator ?? 0,
     classLevel: featureLevel(item),
     held: initiator?.system.usableManeuvers.length ?? 0,
-    expended: initiator?.system.maneuvers.expended.length ?? 0,
+    expendable: initiator?.system.expendableManeuvers.length ?? 0,
+    expended: initiator?.system.expendedIds.length ?? 0,
     ...extra
   };
 }
@@ -48,7 +49,7 @@ function addRollData(document, rollData) {
   if (!(document instanceof Actor)) return;
   const settings = document.items.filter((item) => item.type === ITEM_TYPE).map((item) => item.system.settings);
   rollData.initiation = settings.length ? Math.max(...settings.map(({ modifier }) => Number(modifier?.value) || 0)) : 0;
-  rollData.expended = Math.max(0, ...document.items.filter((item) => item.type === ITEM_TYPE).map((item) => item.system.maneuvers.expended.length));
+  rollData.expended = Math.max(0, ...document.items.filter((item) => item.type === ITEM_TYPE).map((item) => item.system.expendedIds.length));
   if (measured.has(document)) return;
   measured.add(document);
   try {

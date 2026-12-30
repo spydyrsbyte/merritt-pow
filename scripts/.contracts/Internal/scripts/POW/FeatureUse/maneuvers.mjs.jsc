@@ -6,7 +6,7 @@
   ".descriptionSource": "reviewed",
   ".language": "JavaScript",
   ".source": "scripts/POW/FeatureUse/maneuvers.mjs",
-  ".sourceHash": "d5242a54e7d5b6737132df021f309681928ef3017ec5d88555c3798dd839a3bc",
+  ".sourceHash": "aa039aa56088402f1c9873db580a86e1c31eb07ddea86eee531e73c82199992f",
   ".imports": [
     {
       ".from": "../ManeuverItems/data.mjs",
@@ -55,18 +55,18 @@
     "scripts/POW/Strikes/main.mjs",
     "scripts/POW/Features/main.mjs"
   ],
-  "usable": {
-    ".name": "usable",
+  "matching": {
+    ".name": "matching",
     ".type": "function",
-    ".description": "Usable maneuvers that fit a request.",
+    ".description": "Maneuvers of a list that fit a request.",
     ".descriptionSource": "reviewed",
     ".line": 6,
     ".access": "module",
     ".parameters": [
       {
-        ".name": "initiator",
-        ".type": "Item",
-        ".description": "Initiator."
+        ".name": "maneuvers",
+        ".type": "Item[]",
+        ".description": "Maneuvers to pick from."
       },
       {
         ".name": "request",
@@ -79,19 +79,19 @@
       ".description": "Maneuvers."
     }
   },
-  "chooseUsable": {
-    ".name": "chooseUsable",
+  "chooseFrom": {
+    ".name": "chooseFrom",
     ".type": "function",
-    ".description": "Asks for the maneuvers of a request.",
+    ".description": "Asks for the maneuvers of a request, one at a time, out of a list.",
     ".descriptionSource": "reviewed",
     ".line": 12,
     ".access": "module",
     ".async": true,
     ".parameters": [
       {
-        ".name": "initiator",
-        ".type": "Item",
-        ".description": "Initiator."
+        ".name": "maneuvers",
+        ".type": "Item[]",
+        ".description": "Maneuvers to pick from."
       },
       {
         ".name": "request",
@@ -141,7 +141,7 @@
   "expendManeuvers": {
     ".name": "expendManeuvers",
     ".type": "function",
-    ".description": "Expends chosen maneuvers.",
+    ".description": "Expends chosen maneuvers above level 0.",
     ".descriptionSource": "reviewed",
     ".line": 38,
     ".access": "internal",
@@ -189,7 +189,7 @@
   "expendWithheld": {
     ".name": "expendWithheld",
     ".type": "function",
-    ".description": "Grants all readied maneuvers and expends the withheld ones.",
+    ".description": "Grants all readied maneuvers and expends the withheld ones, except level 0 ones, which the initiator keeps out of the expended list.",
     ".descriptionSource": "reviewed",
     ".line": 52,
     ".access": "internal",
@@ -213,7 +213,7 @@
   "expendHeld": {
     ".name": "expendHeld",
     ".type": "function",
-    ".description": "Expends all usable maneuvers.",
+    ".description": "Expends all usable maneuvers above level 0.",
     ".descriptionSource": "reviewed",
     ".line": 61,
     ".access": "internal",

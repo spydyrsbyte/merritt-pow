@@ -3,17 +3,17 @@ import { chooseManeuvers } from "../ManeuverChoice/main.mjs";
 import { isStandardStrike } from "../Strikes/main.mjs";
 import { evaluate, warnFeature } from "../Features/main.mjs";
 
-function usable(initiator, { types, standard, disciplines }) {
-  return initiator.system.usableManeuvers.filter((maneuver) => (!types || types.includes(maneuver.system.subType))
+function matching(maneuvers, { types, standard, disciplines }) {
+  return maneuvers.filter((maneuver) => (!types || types.includes(maneuver.system.subType))
     && (!standard || isStandardStrike(maneuver))
     && (!disciplines || disciplines.includes(maneuver.system.discipline)));
 }
 
-async function chooseUsable(initiator, request, { item, data, confirm }) {
+async function chooseFrom(maneuvers, request, { item, data, confirm }) {
   const count = Math.max(1, evaluate(request.count ?? 1, data));
   const chosen = [];
   for (let index = 0; index < count; index += 1) {
-    const items = usable(initiator, request).filter((maneuver) => !chosen.includes(maneuver));
+    const items = matching(maneuvers, request).filter((maneuver) => !chosen.includes(maneuver));
     if (!items.length) return warnFeature("NoManeuver") || null;
     const picked = await chooseManeuvers({ title: item.name, confirm, choices: [{ name: "maneuver", label: "MERRITT_POW.Feature.Maneuver", items }] });
     if (!picked) return null;
@@ -25,7 +25,7 @@ async function chooseUsable(initiator, request, { item, data, confirm }) {
 export async function initiateManeuvers(request, { item, data }) {
   const initiator = item.$meta.initiator;
   if (!initiator) return warnFeature("NoInitiator");
-  const chosen = await chooseUsable(initiator, request, { item, data, confirm: "MERRITT_POW.Feature.Initiate" });
+  const chosen = await chooseFrom(initiator.system.usableManeuvers, request, { item, data, confirm: "MERRITT_POW.Feature.Initiate" });
   if (!chosen) return false;
   let used = 0;
   for (const maneuver of chosen) {
@@ -38,7 +38,7 @@ export async function initiateManeuvers(request, { item, data }) {
 export async function expendManeuvers(request, { item, data }) {
   const initiator = item.$meta.initiator;
   if (!initiator) return warnFeature("NoInitiator") || null;
-  const chosen = await chooseUsable(initiator, request, { item, data, confirm: "MERRITT_POW.Feature.Expend" });
+  const chosen = await chooseFrom(initiator.system.expendableManeuvers, request, { item, data, confirm: "MERRITT_POW.Feature.Expend" });
   if (!chosen) return null;
   await initiator.update({ "system.maneuvers.expended": [...new Set([...initiator._source.system.maneuvers.expended, ...chosen.map((maneuver) => maneuver.id)])] });
   return chosen;
@@ -61,15 +61,15 @@ export async function expendWithheld(item) {
 export async function expendHeld(item) {
   const initiator = item.$meta.initiator;
   if (!initiator) return warnFeature("NoInitiator") || null;
-  const held = initiator.system.usableManeuvers;
+  const held = initiator.system.expendableManeuvers;
   await initiator.update({ "system.maneuvers.expended": [...new Set([...initiator._source.system.maneuvers.expended, ...held.map((maneuver) => maneuver.id)])] });
   return held;
 }
 
 export async function drawManeuvers(initiator, count = 1) {
-  const { readied, granted, expended } = initiator._source.system.maneuvers;
+  const { readied, granted } = initiator._source.system.maneuvers;
   let current = [...granted.current];
-  let spent = [...expended];
+  let spent = initiator.system.expendedIds;
   const drawn = [];
   while (drawn.length < count) {
     let deck = readied.filter((id) => !current.includes(id));
@@ -94,9 +94,10 @@ export async function swapReadied({ max = 1, sameLevel = false }, { item, data }
   const count = Math.max(1, evaluate(max, data));
   let swapped = 0;
   while (swapped < count) {
-    const { readied, expended, granted } = initiator._source.system.maneuvers;
+    const { readied, granted } = initiator._source.system.maneuvers;
+    const { expendedIds } = initiator.system;
     const known = knownManeuvers(initiator);
-    const held = known.filter((maneuver) => readied.includes(maneuver.id) && !expended.includes(maneuver.id));
+    const held = known.filter((maneuver) => readied.includes(maneuver.id) && !expendedIds.includes(maneuver.id));
     const others = known.filter((maneuver) => !readied.includes(maneuver.id) && (!sameLevel || held.some((other) => other.system.level >= maneuver.system.level)));
     if (!held.length || !others.length) return swapped > 0 || warnFeature("NoManeuver");
     const picked = await chooseManeuvers({ title: `${item.name} (${swapped + 1}/${count})`, confirm: "MERRITT_POW.Feature.Swap", choices: [

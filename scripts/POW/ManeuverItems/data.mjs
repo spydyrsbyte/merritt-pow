@@ -96,7 +96,7 @@ export function createManeuverData() {
         return item.actions.size ? this.#useAction(actionId, options) : null;
       }
       const blocked = !initiator.system.isReadied(item.id) ? "NotReadied"
-        : lists.expended.includes(item.id) ? "AlreadyExpended"
+        : initiator.system.expendedIds.includes(item.id) ? "AlreadyExpended"
           : !initiator.system.canUse(item.id) ? "NotGranted"
             : null;
       const payments = blocked ? initiator.system.payments(item.id) : [];

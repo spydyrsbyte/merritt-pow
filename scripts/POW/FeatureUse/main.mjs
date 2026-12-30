@@ -112,7 +112,7 @@ async function rollTotal(formula, data) {
 async function recoverManeuvers(use, { item, data }) {
   const initiator = item.$meta.initiator;
   if (!initiator) return warnFeature("NoInitiator") || null;
-  if (!initiator.system.maneuvers.expended.length) {
+  if (!initiator.system.expendedIds.length) {
     return use.recoverOnly ? warnFeature("NoneExpended") || null : [];
   }
   const recovered = await initiator.system.recover(Math.max(1, evaluate(use.recover, data)), use.recoverLevel === undefined ? 9 : evaluate(use.recoverLevel, data));

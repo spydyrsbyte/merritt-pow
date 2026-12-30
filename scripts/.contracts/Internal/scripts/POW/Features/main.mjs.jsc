@@ -6,7 +6,7 @@
   ".descriptionSource": "reviewed",
   ".language": "JavaScript",
   ".source": "scripts/POW/Features/main.mjs",
-  ".sourceHash": "584021f30de9b015c356fc5e0be56ce85f652021f2ebf92c1cf0f483adcf6016",
+  ".sourceHash": "dc2b276329d4943d6ed1b0d4d4cc1163e76ca1667b7194fa8b1a400f7196a2a6",
   ".imports": [
     {
       ".from": "../settings.mjs",
@@ -61,7 +61,7 @@
   "featureData": {
     ".name": "featureData",
     ".type": "function",
-    ".description": "Roll data of a feature with the numbers of its class and initiator.",
+    ".description": "Roll data of a feature with the numbers of its class and initiator: held counts all usable maneuvers, expendable the usable ones above level 0, expended the expended ones.",
     ".descriptionSource": "reviewed",
     ".line": 9,
     ".access": "internal",
@@ -88,7 +88,7 @@
     ".type": "function",
     ".description": "Level of the class a feature belongs to, or the Hit Dice.",
     ".descriptionSource": "reviewed",
-    ".line": 23,
+    ".line": 24,
     ".access": "internal",
     ".exported": true,
     ".parameters": [
@@ -108,7 +108,7 @@
     ".type": "constant",
     ".description": "Finds dice in a formula.",
     ".descriptionSource": "reviewed",
-    ".line": 27,
+    ".line": 28,
     ".access": "module",
     ".valueType": "RegExp"
   },
@@ -117,7 +117,7 @@
     ".type": "function",
     ".description": "Rolls one dice term.",
     ".descriptionSource": "reviewed",
-    ".line": 29,
+    ".line": 30,
     ".access": "module",
     ".parameters": [
       {
@@ -146,7 +146,7 @@
     ".type": "function",
     ".description": "Result of a formula. Dice are rolled first.",
     ".descriptionSource": "reviewed",
-    ".line": 35,
+    ".line": 36,
     ".access": "internal",
     ".exported": true,
     ".parameters": [
@@ -171,7 +171,7 @@
     ".type": "function",
     ".description": "Results of several formulas.",
     ".descriptionSource": "reviewed",
-    ".line": 41,
+    ".line": 42,
     ".access": "internal",
     ".exported": true,
     ".parameters": [
@@ -196,7 +196,7 @@
     ".type": "function",
     ".description": "Adds initiation and initiator, the highest modifier and level, to actor roll data. expended is the highest number of expended maneuvers of any initiator.",
     ".descriptionSource": "reviewed",
-    ".line": 47,
+    ".line": 48,
     ".access": "module",
     ".parameters": [
       {
@@ -220,7 +220,7 @@
     ".type": "function",
     ".description": "Adds the roll data hook.",
     ".descriptionSource": "reviewed",
-    ".line": 61,
+    ".line": 62,
     ".access": "internal",
     ".exported": true,
     ".parameters": [],
@@ -234,7 +234,7 @@
     ".type": "function",
     ".description": "Active items with a tag and uses.",
     ".descriptionSource": "reviewed",
-    ".line": 65,
+    ".line": 66,
     ".access": "module",
     ".parameters": [
       {
@@ -258,7 +258,7 @@
     ".type": "function",
     ".description": "Charges left in all pools of a tag.",
     ".descriptionSource": "reviewed",
-    ".line": 69,
+    ".line": 70,
     ".access": "internal",
     ".exported": true,
     ".parameters": [
@@ -283,7 +283,7 @@
     ".type": "function",
     ".description": "Whether the pools hold a cost. Warns when they do not.",
     ".descriptionSource": "reviewed",
-    ".line": 73,
+    ".line": 74,
     ".access": "internal",
     ".exported": true,
     ".parameters": [
@@ -308,7 +308,7 @@
     ".type": "function",
     ".description": "Takes charges from the pools of a tag, one item after another.",
     ".descriptionSource": "reviewed",
-    ".line": 80,
+    ".line": 81,
     ".access": "internal",
     ".exported": true,
     ".async": true,
@@ -342,7 +342,7 @@
     ".type": "function",
     ".description": "Gives charges back to the pools of a tag, up to their maximum.",
     ".descriptionSource": "reviewed",
-    ".line": 89,
+    ".line": 90,
     ".access": "internal",
     ".exported": true,
     ".async": true,
@@ -376,7 +376,7 @@
     ".type": "function",
     ".description": "Turns a stored buff entry into a request with its numbers.",
     ".descriptionSource": "reviewed",
-    ".line": 99,
+    ".line": 100,
     ".access": "internal",
     ".exported": true,
     ".parameters": [
@@ -401,7 +401,7 @@
     ".type": "function",
     ".description": "Whether an actor has an active buff with a tag.",
     ".descriptionSource": "reviewed",
-    ".line": 110,
+    ".line": 111,
     ".access": "internal",
     ".exported": true,
     ".parameters": [
@@ -426,7 +426,7 @@
     ".type": "function",
     ".description": "Asks for one option in a dialog.",
     ".descriptionSource": "reviewed",
-    ".line": 114,
+    ".line": 115,
     ".access": "internal",
     ".exported": true,
     ".async": true,
@@ -447,7 +447,7 @@
     ".type": "function",
     ".description": "Actors on the scene or in combat with a buff that this actor placed.",
     ".descriptionSource": "reviewed",
-    ".line": 126,
+    ".line": 127,
     ".access": "internal",
     ".exported": true,
     ".parameters": [
@@ -472,7 +472,7 @@
     ".type": "constant",
     ".description": "Actors whose initiator level is being read, because reading it asks for the actor's roll data again.",
     ".descriptionSource": "reviewed",
-    ".line": 45,
+    ".line": 46,
     ".access": "module",
     ".valueType": "WeakSet"
   }

@@ -6,7 +6,7 @@
   ".descriptionSource": "reviewed",
   ".language": "JavaScript",
   ".source": "scripts/POW/Candle/main.mjs",
-  ".sourceHash": "da3a3e6fbe518eda17555520df9d80e42c215180e8c3732822dbdd287fa63138",
+  ".sourceHash": "7996e9a0cbc900a156d023f784942babefddc53728bbf8ef79a1b1a061c6778e",
   ".imports": [
     {
       ".from": "../InitiatorItems/data.mjs",
@@ -507,7 +507,7 @@
     ".type": "function",
     ".description": "Expends a shared maneuver of the knight.",
     ".descriptionSource": "reviewed",
-    ".line": 174,
+    ".line": 175,
     ".access": "module",
     ".async": true,
     ".parameters": [
@@ -530,7 +530,7 @@
     ".type": "constant",
     ".description": "Operations of the query.",
     ".descriptionSource": "reviewed",
-    ".line": 184,
+    ".line": 185,
     ".access": "module",
     ".valueType": "object"
   },
@@ -539,7 +539,7 @@
     ".type": "function",
     ".description": "Runs an operation for a user that owns the item.",
     ".descriptionSource": "reviewed",
-    ".line": 186,
+    ".line": 187,
     ".access": "module",
     ".async": true,
     ".parameters": [
@@ -564,7 +564,7 @@
     ".type": "function",
     ".description": "Runs an operation, through the active GM for players.",
     ".descriptionSource": "reviewed",
-    ".line": 192,
+    ".line": 193,
     ".access": "module",
     ".parameters": [
       {
@@ -583,7 +583,7 @@
     ".type": "function",
     ".description": "Shows a candle warning.",
     ".descriptionSource": "reviewed",
-    ".line": 202,
+    ".line": 203,
     ".access": "module",
     ".parameters": [
       {
@@ -602,7 +602,7 @@
     ".type": "function",
     ".description": "Brings the candle to the knight.",
     ".descriptionSource": "reviewed",
-    ".line": 207,
+    ".line": 208,
     ".access": "internal",
     ".exported": true,
     ".parameters": [
@@ -622,7 +622,7 @@
     ".type": "function",
     ".description": "Moves the candle to a picked space.",
     ".descriptionSource": "reviewed",
-    ".line": 214,
+    ".line": 215,
     ".access": "internal",
     ".exported": true,
     ".async": true,
@@ -643,7 +643,7 @@
     ".type": "function",
     ".description": "Teleports the knight to the candle.",
     ".descriptionSource": "reviewed",
-    ".line": 225,
+    ".line": 226,
     ".access": "internal",
     ".exported": true,
     ".async": true,
@@ -664,7 +664,7 @@
     ".type": "function",
     ".description": "Teleports an ally beside the knight.",
     ".descriptionSource": "reviewed",
-    ".line": 236,
+    ".line": 237,
     ".access": "internal",
     ".exported": true,
     ".async": true,
@@ -685,7 +685,7 @@
     ".type": "function",
     ".description": "Ends bonfire effects after an ally used one.",
     ".descriptionSource": "reviewed",
-    ".line": 246,
+    ".line": 247,
     ".access": "internal",
     ".exported": true,
     ".parameters": [
@@ -705,7 +705,7 @@
     ".type": "function",
     ".description": "Expends a shared maneuver.",
     ".descriptionSource": "reviewed",
-    ".line": 250,
+    ".line": 251,
     ".access": "internal",
     ".exported": true,
     ".parameters": [
@@ -730,7 +730,7 @@
     ".type": "function",
     ".description": "Targeted allies within a distance.",
     ".descriptionSource": "reviewed",
-    ".line": 254,
+    ".line": 255,
     ".access": "internal",
     ".exported": true,
     ".parameters": [
@@ -760,7 +760,7 @@
     ".type": "function",
     ".description": "Moves the candle with the knight and updates the scene.",
     ".descriptionSource": "reviewed",
-    ".line": 261,
+    ".line": 262,
     ".access": "module",
     ".parameters": [
       {
@@ -784,7 +784,7 @@
     ".type": "function",
     ".description": "Updates candles after a token is removed.",
     ".descriptionSource": "reviewed",
-    ".line": 272,
+    ".line": 273,
     ".access": "module",
     ".parameters": [
       {
@@ -803,7 +803,7 @@
     ".type": "function",
     ".description": "Updates the candle after illumination or abilities change.",
     ".descriptionSource": "reviewed",
-    ".line": 279,
+    ".line": 280,
     ".access": "module",
     ".parameters": [
       {
@@ -827,7 +827,7 @@
     ".type": "function",
     ".description": "Updates the candle after its items change.",
     ".descriptionSource": "reviewed",
-    ".line": 283,
+    ".line": 284,
     ".access": "module",
     ".parameters": [
       {
@@ -846,7 +846,7 @@
     ".type": "function",
     ".description": "Removes the candle and buffs with the feature.",
     ".descriptionSource": "reviewed",
-    ".line": 287,
+    ".line": 288,
     ".access": "module",
     ".async": true,
     ".parameters": [
@@ -869,7 +869,7 @@
     ".type": "function",
     ".description": "Adds the API, query and hooks.",
     ".descriptionSource": "reviewed",
-    ".line": 294,
+    ".line": 295,
     ".access": "internal",
     ".exported": true,
     ".parameters": [],

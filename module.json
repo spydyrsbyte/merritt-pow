@@ -2,10 +2,10 @@
   "id": "merritt-pow",
   "title": "Merritt POW - Path of War",
   "description": "<p>Path of War initiators and maneuvers for the Pathfinder 1e system.</p>",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "url": "https://github.com/spydyrsbyte/merritt-pow",
   "manifest": "https://github.com/spydyrsbyte/merritt-pow/releases/latest/download/module.json",
-  "download": "https://github.com/spydyrsbyte/merritt-pow/releases/download/v0.1.1/merritt-pow.zip",
+  "download": "https://github.com/spydyrsbyte/merritt-pow/releases/download/v0.1.2/merritt-pow.zip",
   "compatibility": {
     "minimum": "14",
     "verified": "14"
