@@ -1,0 +1,177 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW inline recovery",
+  ".type": "module",
+  ".description": "Choosing which expended maneuvers to recover on the Maneuvers tab's Readied list.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Recovery/inline.mjs",
+  ".sourceHash": "1cb3c2117eb17295176b4c91fd1bb0ffdd0a75f4496d75e4ad95fdcbf2e474f5",
+  ".imports": [],
+  "picks": {
+    ".name": "picks",
+    ".type": "constant",
+    ".description": "Initiator Item to its choice in progress: {sheet, count, resolve, ids, chosen}.",
+    ".descriptionSource": "reviewed",
+    ".line": 1,
+    ".access": "module"
+  },
+  "redraw": {
+    ".name": "redraw",
+    ".type": "function",
+    ".description": "Renders the sheet when it is open.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ActorSheetPF",
+        ".description": "pf1 actor sheet."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "listSheet": {
+    ".name": "listSheet",
+    ".type": "function",
+    ".description": "Finds the actor's sheet when it is open with this Initiator's Readied list on the active tab.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      }
+    ],
+    ".return": {
+      ".type": "ActorSheetPF|null",
+      ".description": "The sheet, or null."
+    }
+  },
+  "pickState": {
+    ".name": "pickState",
+    ".type": "function",
+    ".description": "Returns the Initiator's choice in progress.",
+    ".descriptionSource": "reviewed",
+    ".line": 14,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      }
+    ],
+    ".return": {
+      ".type": "object|null",
+      ".description": "The choice, or null."
+    }
+  },
+  "pickOnSheet": {
+    ".name": "pickOnSheet",
+    ".type": "function",
+    ".description": "Starts a choice on the Readied list, cancelling an earlier one for the same Initiator.",
+    ".descriptionSource": "reviewed",
+    ".line": 18,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "items",
+        ".type": "Item[]",
+        ".description": "Expended Maneuver Items."
+      },
+      {
+        ".name": "count",
+        ".type": "number",
+        ".description": "Most maneuvers that can be chosen."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<string[]>|null",
+      ".description": "Chosen IDs, empty when cancelled; null when the list is not showing."
+    }
+  },
+  "finishPick": {
+    ".name": "finishPick",
+    ".type": "function",
+    ".description": "Ends the choice, resolving it with the chosen IDs or with none.",
+    ".descriptionSource": "reviewed",
+    ".line": 28,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "accepted",
+        ".type": "boolean",
+        ".description": "Keep the chosen IDs."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "togglePick": {
+    ".name": "togglePick",
+    ".type": "function",
+    ".description": "Chooses or unchooses a maneuver, and ends the choice once count are chosen.",
+    ".descriptionSource": "reviewed",
+    ".line": 36,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "id",
+        ".type": "string",
+        ".description": "Embedded Item ID."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  },
+  "cancelPicks": {
+    ".name": "cancelPicks",
+    ".type": "function",
+    ".description": "closeActorSheetPF hook. Cancels the choices in progress on that sheet.",
+    ".descriptionSource": "reviewed",
+    ".line": 44,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "sheet",
+        ".type": "ActorSheetPF",
+        ".description": "pf1 actor sheet."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "No return value."
+    }
+  }
+}

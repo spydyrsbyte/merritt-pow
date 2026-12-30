@@ -1,8 +1,7 @@
 import { registerSettings } from "./POW/settings.mjs";
 import { registerManeuverKinds } from "./POW/ManeuverKinds/main.mjs";
 import { registerDisciplinesMenu } from "./POW/Disciplines/config.mjs";
-import { importPackDisciplines } from "./POW/Disciplines/import.mjs";
-import { registerSourcebooks } from "./POW/Sourcebooks/main.mjs";
+import { importSourcebooks, registerSourcebooks } from "./POW/Sourcebooks/main.mjs";
 import { registerManeuverBrowser } from "./POW/ManeuverBrowser/main.mjs";
 import { registerPrerequisiteHooks } from "./POW/Prerequisites/main.mjs";
 import { registerPlacedBuffs } from "./POW/PlacedBuffs/main.mjs";
@@ -59,4 +58,4 @@ Hooks.once("init", registerAuras);
 Hooks.once("init", registerRest);
 Hooks.once("init", registerCandle);
 Hooks.once("init", registerWhileAnimus);
-Hooks.once("ready", importPackDisciplines);
+Hooks.once("ready", importSourcebooks);

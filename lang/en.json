@@ -46,7 +46,6 @@
       "GrantedInitial": "Granted (initial)",
       "GrantedTotal": "Granted (total)",
       "NeedsActor": "Maneuvers can only be added to an Initiator on an actor.",
-      "NotManeuver": "Only Maneuver Items can be added.",
       "LearnFirst": "A maneuver must be known before it can be readied, expended or granted.",
       "Class": "Class",
       "NoLinkedClass": "No class links to this Initiator.",
@@ -164,13 +163,28 @@
       "NotKnown": "This maneuver is not known by any Initiator on this actor.",
       "CombatSection": "Maneuvers",
       "Level": "Level",
-      "Restore": "Restore (undo expended)"
+      "Restore": "Restore (undo expended)",
+      "Features": "Features",
+      "AddFeature": "Add a feature",
+      "RemoveFeature": "Remove from this box",
+      "FeaturesHint": "Added features can be used from this list in Play mode. Features can also be dropped here.",
+      "FeaturesRecovery": "Recovers maneuvers",
+      "FeaturesOther": "Other features",
+      "FeatureNotOwned": "Only features on this actor can be added.",
+      "FeatureNoActions": "{name} has no action to use.",
+      "NotManeuverOrFeature": "Only maneuvers and features can be added."
     },
     "Recovery": {
       "Title": "Recover Maneuvers",
       "Recover": "Recover",
       "Choose": "Choose up to {count} expended maneuvers to recover.",
-      "NoneExpended": "No maneuvers are expended."
+      "NoneExpended": "No maneuvers are expended.",
+      "Pick": "Choose to recover",
+      "Recovered": "Recovered: {names}",
+      "PickStatus": "Choose maneuvers to recover ({chosen} / {count})",
+      "RecoverOne": "Recover 1 maneuver",
+      "RecoverModifier": "Recover maneuvers equal to the initiating modifier ({count})",
+      "Cancel": "Cancel"
     },
     "Strike": {
       "Label": "Strike",

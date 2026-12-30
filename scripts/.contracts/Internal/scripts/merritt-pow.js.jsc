@@ -6,7 +6,7 @@
   ".descriptionSource": "reviewed",
   ".language": "JavaScript",
   ".source": "scripts/merritt-pow.js",
-  ".sourceHash": "5a334b2cc724e8fa19b74b2d2d777e75bfd7f86859852f6186e676f2643a0105",
+  ".sourceHash": "606920fa4d456d3ae6dcde3fd6adaed73b50c0eaf7094b675d80edff6726c456",
   ".imports": [
     {
       ".from": "./POW/settings.mjs",
@@ -36,17 +36,12 @@
       ]
     },
     {
-      ".from": "./POW/Disciplines/import.mjs",
-      ".names": [
-        {
-          "local": "importPackDisciplines",
-          "imported": "importPackDisciplines"
-        }
-      ]
-    },
-    {
       ".from": "./POW/Sourcebooks/main.mjs",
       ".names": [
+        {
+          "local": "importSourcebooks",
+          "imported": "importSourcebooks"
+        },
         {
           "local": "registerSourcebooks",
           "imported": "registerSourcebooks"

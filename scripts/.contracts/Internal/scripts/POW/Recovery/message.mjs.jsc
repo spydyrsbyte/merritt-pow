@@ -1,0 +1,76 @@
+{
+  ".schemaVersion": 1,
+  ".name": "POW recovery message",
+  ".type": "module",
+  ".description": "Chat message naming the maneuvers an actor recovered.",
+  ".descriptionSource": "reviewed",
+  ".language": "JavaScript",
+  ".source": "scripts/POW/Recovery/message.mjs",
+  ".sourceHash": "13a4bd4fa08feac57b0d51240f2d39b161d167d272fde426a9bc36d0c2771bcf",
+  ".imports": [],
+  "HEALTH_AUDIENCE": {
+    ".name": "HEALTH_AUDIENCE",
+    ".type": "constant",
+    ".description": "Merritt QOL's Health Monitor audience setting.",
+    ".valueType": "string",
+    ".line": 1,
+    ".access": "module"
+  },
+  "hidesNpcs": {
+    ".name": "hidesNpcs",
+    ".type": "function",
+    ".description": "Whether Health Monitor is loaded with an audience other than everyone.",
+    ".descriptionSource": "reviewed",
+    ".line": 3,
+    ".access": "module",
+    ".parameters": [],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when notices for hidden NPCs are held back."
+    }
+  },
+  "knownToPlayers": {
+    ".name": "knownToPlayers",
+    ".type": "function",
+    ".description": "Whether any player has Limited or better permission on the actor.",
+    ".descriptionSource": "reviewed",
+    ".line": 7,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Recovering actor."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when one does."
+    }
+  },
+  "postRecovered": {
+    ".name": "postRecovered",
+    ".type": "function",
+    ".description": "Posts the names in the user's current message mode, or to GMs only for an actor no player knows while hidesNpcs is true.",
+    ".descriptionSource": "reviewed",
+    ".line": 11,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Recovering actor."
+      },
+      {
+        ".name": "maneuvers",
+        ".type": "Item[]",
+        ".description": "Recovered Maneuver Items."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<ChatMessage>",
+      ".description": "The message."
+    }
+  }
+}

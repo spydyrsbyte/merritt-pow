@@ -6,7 +6,7 @@
   ".descriptionSource": "reviewed",
   ".language": "JavaScript",
   ".source": "scripts/POW/InitiatorItems/main.mjs",
-  ".sourceHash": "dbe2707615b6823cb3f30ba7b685d0b177ab61e585b0688c04d75416337fca46",
+  ".sourceHash": "d43c91cd79f304375f983db4bb53a625db25b4f1be686e1af443c043d3da737d",
   ".imports": [
     {
       ".from": "./data.mjs",
@@ -91,7 +91,7 @@
     ".type": "function",
     ".description": "deleteItem hook. When this user deleted a Maneuver Item from an actor, removes its embedded ID from every list of every Initiator Item on that actor.",
     ".descriptionSource": "reviewed",
-    ".line": 16,
+    ".line": 17,
     ".access": "module",
     ".parameters": [
       {
@@ -123,7 +123,7 @@
     ".type": "function",
     ".description": "Embedded IDs in an Initiator's known and stances lists at every level.",
     ".descriptionSource": "reviewed",
-    ".line": 23,
+    ".line": 34,
     ".access": "module",
     ".parameters": [
       {
@@ -145,7 +145,7 @@
     ".type": "function",
     ".description": "deleteItem hook. When this user deleted an Initiator Item from an actor, deletes the maneuvers and stances in its known and stances lists that are still on the actor and are not in another Initiator's known or stances lists.",
     ".descriptionSource": "reviewed",
-    ".line": 27,
+    ".line": 38,
     ".access": "module",
     ".parameters": [
       {
@@ -181,7 +181,7 @@
     ".type": "function",
     ".description": "updateItem hook. For a Maneuver Item on an actor, updated by this user, whose system.level or system.subType changed, calls relistManeuver for every Initiator Item on the actor.",
     ".descriptionSource": "reviewed",
-    ".line": 35,
+    ".line": 46,
     ".access": "module",
     ".parameters": [
       {
@@ -211,6 +211,38 @@
     },
     ".calls": [
       "relistManeuver"
+    ]
+  },
+  "onDeleteFeature": {
+    ".name": "onDeleteFeature",
+    ".type": "function",
+    ".description": "deleteItem hook. When this user deleted a feature from an actor, removes IDs of missing Items from settings.features of each Initiator that listed it.",
+    ".descriptionSource": "reviewed",
+    ".line": 24,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Deleted Item."
+      },
+      {
+        ".name": "options",
+        ".type": "object",
+        ".description": "Deletion options."
+      },
+      {
+        ".name": "userId",
+        ".type": "string",
+        ".description": "ID of the user who deleted it."
+      }
+    ],
+    ".return": {
+      ".type": "void",
+      ".description": "Nothing."
+    },
+    ".calls": [
+      "Item#update"
     ]
   }
 }

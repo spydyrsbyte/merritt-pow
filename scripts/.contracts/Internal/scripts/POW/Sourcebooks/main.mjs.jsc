@@ -6,7 +6,7 @@
   ".descriptionSource": "reviewed",
   ".language": "JavaScript",
   ".source": "scripts/POW/Sourcebooks/main.mjs",
-  ".sourceHash": "743bc5f7b2ae07bf71ea6e86c39453977428ccbabb9c9d27e926f7f27336c47c",
+  ".sourceHash": "6369be8287694da232e61954a9284a560ba87f892870d76ed951668f1a22d799",
   ".imports": [
     {
       ".from": "../settings.mjs",
@@ -60,9 +60,9 @@
   "DEFAULT_SOURCEBOOKS": {
     ".name": "DEFAULT_SOURCEBOOKS",
     ".type": "constant",
-    ".description": "Allowed packs in a new world: this module's Path of War and Path of War Expanded compendiums.",
+    ".description": "Allowed packs in a new world: the library module's Path of War and Path of War Expanded compendiums.",
     ".valueType": "string[]",
-    ".line": 6,
+    ".line": 7,
     ".access": "module"
   },
   "sourcebookPacks": {
@@ -70,7 +70,7 @@
     ".type": "function",
     ".description": "Every pack in game.packs that carries at least one discipline in its manifest flags, sorted by package name, then label.",
     ".descriptionSource": "reviewed",
-    ".line": 8,
+    ".line": 9,
     ".access": "module",
     ".parameters": [],
     ".return": {
@@ -86,7 +86,7 @@
     ".type": "class",
     ".description": "Settings menu form listing the packs with disciplines, one checkbox each, with the package title and the names of the pack's disciplines.",
     ".descriptionSource": "reviewed",
-    ".line": 14,
+    ".line": 15,
     ".access": "internal",
     ".exported": true,
     ".signature": "class SourcebooksConfig extends HandlebarsApplicationMixin(ApplicationV2)",
@@ -115,7 +115,7 @@
       ".type": "method",
       ".description": "Adds packs (collection ID, label, package title, discipline names, whether allowed) and the save button.",
       ".descriptionSource": "reviewed",
-      ".line": 29,
+      ".line": 30,
       ".access": "protected",
       ".async": true,
       ".parameters": [
@@ -140,7 +140,7 @@
       ".type": "method",
       ".description": "Writes the collection IDs of the checked packs to the Allowed Sourcebooks setting. Reads the checkboxes' data-pack attributes because pack IDs contain dots.",
       ".descriptionSource": "reviewed",
-      ".line": 44,
+      ".line": 45,
       ".access": "internal",
       ".modifiers": [
         "static"
@@ -175,7 +175,7 @@
     ".type": "function",
     ".description": "Registers the hidden world setting Allowed Sourcebooks (a list of pack collection IDs; default DEFAULT_SOURCEBOOKS), whose change runs resetManeuverBrowser and importPackDisciplines, and the gamemaster-only Sourcebooks settings menu.",
     ".descriptionSource": "reviewed",
-    ".line": 50,
+    ".line": 65,
     ".access": "internal",
     ".exported": true,
     ".parameters": [],
@@ -192,5 +192,46 @@
     ".effects": [
       "Registers one world setting and one settings menu."
     ]
+  },
+  "LIBRARY_ID": {
+    ".name": "LIBRARY_ID",
+    ".type": "constant",
+    ".description": "ID of the module that holds the Path of War packs.",
+    ".valueType": "string",
+    ".line": 6,
+    ".access": "module"
+  },
+  "currentPackId": {
+    ".name": "currentPackId",
+    ".type": "function",
+    ".description": "Gives the library module's ID for a pack saved under this module's ID, when that pack exists there and not here.",
+    ".descriptionSource": "reviewed",
+    ".line": 51,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "id",
+        ".type": "string",
+        ".description": "Saved pack collection ID."
+      }
+    ],
+    ".return": {
+      ".type": "string",
+      ".description": "Current pack ID."
+    }
+  },
+  "importSourcebooks": {
+    ".name": "importSourcebooks",
+    ".type": "function",
+    ".description": "ready hook, run by the active GM. Rewrites moved pack IDs in Allowed Sourcebooks, whose change imports the disciplines; with nothing to rewrite, imports them directly.",
+    ".descriptionSource": "reviewed",
+    ".line": 57,
+    ".access": "internal",
+    ".exported": true,
+    ".parameters": [],
+    ".return": {
+      ".type": "Promise<void>",
+      ".description": "No return value."
+    }
   }
 }

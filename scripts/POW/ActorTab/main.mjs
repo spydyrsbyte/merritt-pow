@@ -6,20 +6,25 @@ import { MANEUVER_TYPE } from "../ManeuverItems/data.mjs";
 import { maneuverKindLabel, maneuverKinds } from "../ManeuverKinds/main.mjs";
 import { injectTab } from "../sheet-tab.mjs";
 import { BROWSER_ID, browseFilters } from "../ManeuverBrowser/main.mjs";
+import { cancelPicks, finishPick, pickState, togglePick } from "../Recovery/inline.mjs";
 import { knownCounts, prerequisiteMessage, prerequisiteStatus } from "../Prerequisites/main.mjs";
 
 const TAB_ID = `${MODULE_ID}-maneuvers`;
 const INITIATOR_GROUP = `${MODULE_ID}-initiators`;
+const FEATURE_TYPE = "feat";
 const TEMPLATE = `modules/${MODULE_ID}/templates/actor-tab.hbs`;
 
 export function registerActorTab() {
   Hooks.on("renderCharacterSheetPF", injectActorTab);
   Hooks.on("renderNPCSheetPF", injectActorTab);
+  Hooks.on("closeActorSheetPF", cancelPicks);
 }
 
 function sheetModes(sheet) {
   const editable = sheet.isEditable && !sheet.isFragile;
-  return { editable, edit: editable && sheet.isEdit, play: editable && sheet.isPlay };
+  const edit = editable && sheet.isEdit;
+  const play = editable && !!sheet.isPlay;
+  return { editable, edit, play, showPlay: play || !edit };
 }
 
 function countLevels(lists) {
@@ -52,6 +57,8 @@ function maneuverEntry(item, initiator, states, disciplines, prepareItem) {
     chosen: states.chosen.has(item.id),
     active: states.activeStance === item.id,
     usable: initiator.system.canInitiate(item.id),
+    pickable: !!states.pick?.ids.has(item.id) && states.expended.has(item.id),
+    picked: !!states.pick?.chosen.has(item.id),
     ...prerequisiteEntry(item, states.tally),
     defaultAction: row.defaultAction,
     hasAttack: row.hasAttack,
@@ -61,11 +68,42 @@ function maneuverEntry(item, initiator, states, disciplines, prepareItem) {
   };
 }
 
+function recoversManeuvers(item) {
+  const uses = Object.values(item.getFlag(MODULE_ID, "use") ?? {});
+  return uses.some((use) => [use, ...(use.choose ?? [])].some((option) => option.recover !== undefined));
+}
+
+function featureEntry(item) {
+  const single = item.actions.size === 1;
+  return {
+    id: item.id,
+    name: item.name,
+    img: item.img,
+    disabled: !item.isActive,
+    single,
+    actions: [...item.actions].map((action) => ({ id: action.id, name: single ? item.name : action.name }))
+  };
+}
+
+function featureChoices(actor, added) {
+  const features = actor.items
+    .filter((item) => item.type === FEATURE_TYPE && item.actions.size && !added.includes(item.id))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return [
+    { label: "MERRITT_POW.ActorTab.FeaturesRecovery", features: features.filter(recoversManeuvers) },
+    { label: "MERRITT_POW.ActorTab.FeaturesOther", features: features.filter((item) => !recoversManeuvers(item)) }
+  ].filter((group) => group.features.length).map(({ label, features }) => ({ label, features: features.map(({ id, name }) => ({ id, name })) }));
+}
+
 function initiatorContext(initiator, actor, disciplines, useStances, unassigned, prepareItem, tally) {
   const system = initiator.system;
   const lists = system.maneuvers;
   const totals = system.settings.maneuvers;
+  const pick = pickState(initiator);
+  const featureIds = initiator._source.system.settings.features;
+  const modifierCount = Math.max(1, system.settings.modifier.value);
   const states = {
+    pick,
     readied: new Set(lists.readied),
     expended: new Set(lists.expended),
     granted: new Set(system.grantedIds),
@@ -90,7 +128,7 @@ function initiatorContext(initiator, actor, disciplines, useStances, unassigned,
       browse: browseFilters({ levels: [level], kinds: levelKinds, disciplines: browseDisciplines })
     }))
     .filter((group) => group.entries.length || (group.level >= start && group.level <= reach));
-  const readied = maneuvers([...new Set([...lists.readied, ...system.freelyReadied])]).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
+  const readied = maneuvers([...new Set([...lists.readied, ...system.freelyReadied, ...(pick?.ids ?? [])])]).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
 
   return {
     id: initiator.id,
@@ -107,6 +145,11 @@ function initiatorContext(initiator, actor, disciplines, useStances, unassigned,
       granted: { value: lists.readied.filter((id) => states.granted.has(id)).length, max: totals.granted.total }
     },
     usesGranted: system.usesGranted,
+    features: featureIds.map((id) => actor.items.get(id)).filter(Boolean).map(featureEntry),
+    featureChoices: featureChoices(actor, featureIds),
+    hasExpended: lists.expended.length > 0,
+    modifierCount,
+    pick: pick ? { count: pick.count, chosen: pick.chosen.size } : null,
     animus: hasAnimus(actor) ? { points: animusPoints(actor) } : null,
     illumination: hasIllumination(actor) ? { points: illuminationPoints(actor) } : null,
     element: usesElements(initiator, MANEUVER_TYPE) || hasIllumination(actor) ? {
@@ -213,6 +256,25 @@ function restoreManeuver(initiator, id) {
   return initiator.update({ "system.maneuvers.expended": expended.filter((entry) => entry !== id) });
 }
 
+function addFeature(initiator, item) {
+  if (item?.parent !== initiator.actor) {
+    ui.notifications.warn("MERRITT_POW.ActorTab.FeatureNotOwned", { localize: true });
+    return null;
+  }
+  if (!item.actions.size) {
+    ui.notifications.warn(game.i18n.format("MERRITT_POW.ActorTab.FeatureNoActions", { name: item.name }));
+    return null;
+  }
+  const { features } = initiator._source.system.settings;
+  if (features.includes(item.id)) return null;
+  return initiator.update({ "system.settings.features": [...features, item.id] });
+}
+
+function removeFeature(initiator, id) {
+  const { features } = initiator._source.system.settings;
+  return initiator.update({ "system.settings.features": features.filter((entry) => entry !== id) });
+}
+
 async function createManeuver(initiator, level, kind) {
   const actor = initiator.actor;
   const name = Item.implementation.defaultName({ type: MANEUVER_TYPE, parent: actor });
@@ -234,6 +296,13 @@ function onAction(sheet, event, target) {
     case "choose": return setChosen(initiator, id, target.checked) ?? (target.checked = false);
     case "stance":
     case "use": return item?.use({ event, token: sheet.activeToken });
+    case "useFeature": return item?.use({ actionId: target.dataset.actionId, event, token: sheet.activeToken });
+    case "addFeature": return target.value && addFeature(initiator, actor.items.get(target.value));
+    case "removeFeature": return removeFeature(initiator, id);
+    case "recover": return initiator.system.recover(Number(target.dataset.count));
+    case "pickExpended": return togglePick(initiator, id);
+    case "finishPick": return finishPick(initiator, true);
+    case "cancelPick": return finishPick(initiator, false);
     case "restore": return restoreManeuver(initiator, id);
     case "learn": return item && learn(initiator, item);
     case "create": return createManeuver(initiator, Number(target.dataset.level), target.dataset.kind);
@@ -251,9 +320,11 @@ async function onDrop(sheet, event, zone) {
   const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
   if (data?.type !== "Item" || !data.uuid) return;
   const item = await fromUuid(data.uuid);
-  if (item?.type !== MANEUVER_TYPE) return ui.notifications.warn("MERRITT_POW.Initiator.NotManeuver", { localize: true });
   const initiator = sheet.actor.items.get(zone.dataset.initiator);
-  if (initiator) await learn(initiator, item);
+  if (!initiator) return;
+  if (item?.type === FEATURE_TYPE) return addFeature(initiator, item);
+  if (item?.type !== MANEUVER_TYPE) return ui.notifications.warn("MERRITT_POW.ActorTab.NotManeuverOrFeature", { localize: true });
+  await learn(initiator, item);
 }
 
 function reopenSummaries(sheet, section) {

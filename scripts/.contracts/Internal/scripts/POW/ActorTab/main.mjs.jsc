@@ -2,11 +2,11 @@
   ".schemaVersion": 1,
   ".name": "POW actor tab",
   ".type": "module",
-  ".description": "Maneuvers tab on pf1 character and NPC sheets, one sub-tab per Initiator Item. pf1 edit mode sets up the character: known maneuvers by level with readied and chosen-to-be-granted checkboxes and a Restore control on expended ones, stances, create, edit, delete, learn, drop and pf1's browse control on each section header, which opens the Maneuvers compendium browser with that section's filters. Play mode shows only what can be acted on: the readied maneuvers with pf1's attack, damage and range columns, with Use enabled only when the maneuver can be used and expended or not-granted ones shown disabled (not chosen out of combat, not yet granted in combat), and the known stances with Enter stance. The R checkbox is disabled for an unreadied maneuver whose prerequisite is not met, with the reason as its tooltip. Each Initiator sub-tab shows the actor's Animus pool with -1/+1 controls when the actor has an animus source, and an Active Element select when the Initiator knows an Elemental Flux maneuver, in edit and play mode.",
+  ".description": "Maneuvers tab on pf1 character and NPC sheets, one sub-tab per Initiator Item. pf1 edit mode sets up the character: known maneuvers by level with readied and chosen-to-be-granted checkboxes and a Restore control on expended ones, stances, create, edit, delete, learn, drop and pf1's browse control on each section header, which opens the Maneuvers compendium browser with that section's filters. Play mode shows only what can be acted on: the readied maneuvers with pf1's attack, damage and range columns, with Use enabled only when the maneuver can be used and expended or not-granted ones shown disabled (not chosen out of combat, not yet granted in combat), and the known stances with Enter stance. The R checkbox is disabled for an unreadied maneuver whose prerequisite is not met, with the reason as its tooltip. Each Initiator sub-tab shows the actor's Animus pool with -1/+1 controls when the actor has an animus source, and an Active Element select when the Initiator knows an Elemental Flux maneuver, in edit and play mode. Each sub-tab has a Features list. In edit mode features are added to it from a select or by dropping them on the tab, and removed. In play mode the list has a clickable row per action of each added feature, and a Recover box in the header recovers 1 maneuver or as many as the initiating modifier. A recovery that covers fewer than are expended is chosen on the Readied list. When the sheet reports both modes at once, both views show.",
   ".descriptionSource": "reviewed",
   ".language": "JavaScript",
   ".source": "scripts/POW/ActorTab/main.mjs",
-  ".sourceHash": "e3358f84d712933d8a34138bbb5d028f9fae46c99fc32cc32db1b2dc7b0781d0",
+  ".sourceHash": "261c4c0ba64e9c72fc75dbe0b34f8ea17bf7a7dff03f7e6d0abdf6e0fea8beff",
   ".imports": [
     {
       ".from": "../settings.mjs",
@@ -160,6 +160,27 @@
           "imported": "prerequisiteStatus"
         }
       ]
+    },
+    {
+      ".from": "../Recovery/inline.mjs",
+      ".names": [
+        {
+          "local": "cancelPicks",
+          "imported": "cancelPicks"
+        },
+        {
+          "local": "finishPick",
+          "imported": "finishPick"
+        },
+        {
+          "local": "pickState",
+          "imported": "pickState"
+        },
+        {
+          "local": "togglePick",
+          "imported": "togglePick"
+        }
+      ]
     }
   ],
   ".relatedSources": [
@@ -173,7 +194,7 @@
     ".description": "Tab ID of the Maneuvers tab, also used as its part ID for pf1's expanded item summaries.",
     ".valueType": "string",
     ".initialExpression": "`${MODULE_ID}-maneuvers`",
-    ".line": 11,
+    ".line": 12,
     ".access": "module"
   },
   "INITIATOR_GROUP": {
@@ -182,7 +203,7 @@
     ".description": "Tab group of the per-Initiator sub-tabs.",
     ".valueType": "string",
     ".initialExpression": "`${MODULE_ID}-initiators`",
-    ".line": 12,
+    ".line": 13,
     ".access": "module"
   },
   "TEMPLATE": {
@@ -191,7 +212,7 @@
     ".description": "Path of the tab's template.",
     ".valueType": "string",
     ".initialExpression": "`modules/${MODULE_ID}/templates/actor-tab.hbs`",
-    ".line": 13,
+    ".line": 15,
     ".access": "module"
   },
   "registerActorTab": {
@@ -199,7 +220,7 @@
     ".type": "function",
     ".description": "Registers render hooks for pf1 character and NPC sheets that add the tab.",
     ".descriptionSource": "reviewed",
-    ".line": 15,
+    ".line": 17,
     ".access": "internal",
     ".exported": true,
     ".parameters": [],
@@ -217,9 +238,9 @@
   "sheetModes": {
     ".name": "sheetModes",
     ".type": "function",
-    ".description": "Returns editable (editable and not fragile), edit (editable and in pf1 edit mode) and play (editable and in pf1 play mode).",
+    ".description": "Returns editable (editable and not fragile), edit (editable and in pf1 edit mode), play (editable and in pf1 play mode) and showPlay (play mode, or not in edit mode).",
     ".descriptionSource": "reviewed",
-    ".line": 20,
+    ".line": 23,
     ".access": "module",
     ".parameters": [
       {
@@ -230,7 +251,7 @@
     ],
     ".return": {
       ".type": "object",
-      ".description": "{editable, edit, play}."
+      ".description": "{editable, edit, play, showPlay}."
     }
   },
   "countLevels": {
@@ -238,7 +259,7 @@
     ".type": "function",
     ".description": "Counts the entries of a per-level list group across maneuver levels 0-9.",
     ".descriptionSource": "reviewed",
-    ".line": 25,
+    ".line": 30,
     ".access": "module",
     ".parameters": [
       {
@@ -257,7 +278,7 @@
     ".type": "function",
     ".description": "Localized label of a maneuver's subType from the type registry.",
     ".descriptionSource": "reviewed",
-    ".line": 29,
+    ".line": 34,
     ".access": "module",
     ".parameters": [
       {
@@ -279,7 +300,7 @@
     ".type": "function",
     ".description": "Row fields for a maneuver's prerequisite: valid, and prerequisiteNote, the reason when it is not met (blank when met).",
     ".descriptionSource": "reviewed",
-    ".line": 33,
+    ".line": 38,
     ".access": "module",
     ".parameters": [
       {
@@ -307,7 +328,7 @@
     ".type": "function",
     ".description": "Builds one maneuver row: ID, name, image, level, kind label, discipline name (the stored ID when it is not in the Disciplines setting), DC, whether it is a stance, readied, expended, granted, chosen and active-stance state, whether it can be used (InitiatorData#canUse), and pf1's default action, attack summary and whether it has attack, damage and range, from the sheet's _prepareItem. Also valid and prerequisiteNote (prerequisiteEntry).",
     ".descriptionSource": "reviewed",
-    ".line": 38,
+    ".line": 43,
     ".access": "module",
     ".parameters": [
       {
@@ -351,9 +372,9 @@
   "initiatorContext": {
     ".name": "initiatorContext",
     ".type": "function",
-    ".description": "Builds one Initiator's sub-tab: ID, name, calculated level and modifier, initiating ability label, highest reachable maneuver level (half the initiator level rounded up, 1 to 9), known, readied, stances, chosen counts against the calculated maximums, the granted count (readied maneuvers in InitiatorData#grantedIds), whether the Initiator uses granted maneuvers, known maneuvers by level (levels with entries plus every level from 1, or 0 when Allow 0 Level Maneuvers is on, to the reachable level), the readied maneuvers sorted by level and name, stances when Use Stances is on, and the unassigned maneuvers. Each level also carries browse, the data-filters for that level (and strike, boost and counter when Use Stances is on) and the Initiator's available disciplines; browseStances carries stance, levels 0 to the reachable level and the disciplines. With Use Stances off, stance maneuvers are left out of every list. The states passed to each row carry the actor's known-maneuver tally. It adds animus ({points}, or null without an animus source) and element ({value, choices}, or null when the Initiator knows no Elemental Flux maneuver).",
+    ".description": "Builds one Initiator's sub-tab: ID, name, calculated level and modifier, initiating ability label, highest reachable maneuver level (half the initiator level rounded up, 1 to 9), known, readied, stances, chosen counts against the calculated maximums, the granted count (readied maneuvers in InitiatorData#grantedIds), whether the Initiator uses granted maneuvers, known maneuvers by level (levels with entries plus every level from 1, or 0 when Allow 0 Level Maneuvers is on, to the reachable level), the readied maneuvers sorted by level and name, stances when Use Stances is on, and the unassigned maneuvers. Each level also carries browse, the data-filters for that level (and strike, boost and counter when Use Stances is on) and the Initiator's available disciplines; browseStances carries stance, levels 0 to the reachable level and the disciplines. With Use Stances off, stance maneuvers are left out of every list. The states passed to each row carry the actor's known-maneuver tally. It adds animus ({points}, or null without an animus source) and element ({value, choices}, or null when the Initiator knows no Elemental Flux maneuver). It adds features, featureChoices, hasExpended, modifierCount (the initiating modifier, at least 1) and pick ({count, chosen}, or null when no recovery is being chosen).",
     ".descriptionSource": "reviewed",
-    ".line": 64,
+    ".line": 98,
     ".access": "module",
     ".parameters": [
       {
@@ -405,7 +426,7 @@
     ".type": "function",
     ".description": "Embedded IDs in all known and stances lists of an Initiator.",
     ".descriptionSource": "reviewed",
-    ".line": 124,
+    ".line": 167,
     ".access": "module",
     ".parameters": [
       {
@@ -424,7 +445,7 @@
     ".type": "function",
     ".description": "Returns null when the actor has no Initiator Items, so the tab is not shown. Otherwise the sheet modes, Use Stances setting, part ID, sub-tab group and one sub-tab per Initiator, with the sub-tab in the sheet's tab group, or the first, marked active. Adds browseCategory, the Maneuvers browser ID. With Use Stances off, stance maneuvers are left out of the unassigned list. Counts the actor's known maneuvers once (knownCounts) for every Initiator's rows.",
     ".descriptionSource": "reviewed",
-    ".line": 129,
+    ".line": 172,
     ".access": "module",
     ".parameters": [
       {
@@ -449,7 +470,7 @@
     ".type": "function",
     ".description": "Adds, updates or removes the Maneuvers tab through injectTab, placing its link after Spells, or after Skills when the sheet has no Spells tab.",
     ".descriptionSource": "reviewed",
-    ".line": 145,
+    ".line": 188,
     ".access": "module",
     ".parameters": [
       {
@@ -476,7 +497,7 @@
     ".type": "function",
     ".description": "Warns when the known or stances count of the path's list group is already at or over its calculated maximum.",
     ".descriptionSource": "reviewed",
-    ".line": 156,
+    ".line": 199,
     ".access": "module",
     ".parameters": [
       {
@@ -503,7 +524,7 @@
     ".type": "function",
     ".description": "Adds a maneuver to the Initiator's known or stances list for its kind and level through addManeuver, warning first when the list group is full. Learning over the maximum is allowed. Refuses with the NoStances warning and returns null when the maneuver has no owning path (a stance with Use Stances off). Refuses with the PrerequisiteNotMet warning and returns null when prerequisiteStatus, counted from the Initiator actor's known maneuvers, is not met.",
     ".descriptionSource": "reviewed",
-    ".line": 164,
+    ".line": 207,
     ".access": "module",
     ".parameters": [
       {
@@ -531,7 +552,7 @@
     ".type": "function",
     ".description": "Readies or unreadies a maneuver (the 10-minute readying, done in edit mode). Unreadying removes the ID from the readied, expended, granted and chosen lists (unreadyUpdate). Readying is refused with a warning and returns null when the readied list is at its calculated maximum, or when the maneuver's prerequisite is not met (prerequisiteStatus, prerequisiteMessage).",
     ".descriptionSource": "reviewed",
-    ".line": 180,
+    ".line": 223,
     ".access": "module",
     ".parameters": [
       {
@@ -567,7 +588,7 @@
     ".type": "function",
     ".description": "Adds a readied maneuver to, or removes it from, maneuvers.granted.initial: the maneuvers chosen to be granted at the start of an encounter. Adding returns null without a change when the maneuver is not readied, and is refused with a warning when the chosen list is at the calculated granted.initial maximum.",
     ".descriptionSource": "reviewed",
-    ".line": 197,
+    ".line": 240,
     ".access": "module",
     ".calls": [
       "Item#update",
@@ -600,7 +621,7 @@
     ".type": "function",
     ".description": "Edit-mode correction for an accidental expend: removes only this ID from maneuvers.expended, leaving readied, granted and chosen unchanged. Returns null when it is not expended.",
     ".descriptionSource": "reviewed",
-    ".line": 210,
+    ".line": 253,
     ".access": "module",
     ".parameters": [
       {
@@ -627,7 +648,7 @@
     ".type": "function",
     ".description": "Creates a Maneuver Item on the actor with the level and kind, learns it and opens its sheet.",
     ".descriptionSource": "reviewed",
-    ".line": 216,
+    ".line": 278,
     ".access": "module",
     ".parameters": [
       {
@@ -658,9 +679,9 @@
   "onAction": {
     ".name": "onAction",
     ".type": "function",
-    ".description": "Runs a data-pow-action control for the Initiator of its sub-tab: ready and choose checkboxes (unchecked again when refused), stance and use (both Item#use with the event and the sheet's active token, which ManeuverData#use handles), restore (edit mode, undoes an expend), learn, create and editInitiator. element sets the Initiator's active element from the select; animus adds the control's delta to the actor's pool.",
+    ".description": "Runs a data-pow-action control for the Initiator of its sub-tab: ready and choose checkboxes (unchecked again when refused), stance and use (both Item#use with the event and the sheet's active token, which ManeuverData#use handles), restore (edit mode, undoes an expend), learn, create and editInitiator. element sets the Initiator's active element from the select; animus adds the control's delta to the actor's pool. useFeature runs one action of a feature; addFeature and removeFeature change the Features box; recover recovers data-count maneuvers; pickExpended, finishPick and cancelPick drive a recovery being chosen on the Readied list.",
     ".descriptionSource": "reviewed",
-    ".line": 225,
+    ".line": 287,
     ".access": "module",
     ".parameters": [
       {
@@ -689,15 +710,20 @@
       "Item#use",
       "restoreManeuver",
       "learn",
-      "createManeuver"
+      "createManeuver",
+      "addFeature",
+      "removeFeature",
+      "InitiatorData#recover",
+      "togglePick",
+      "finishPick"
     ]
   },
   "onDrop": {
     ".name": "onDrop",
     ".type": "function",
-    ".description": "Drop on an Initiator sub-tab. When the sheet is editable and in edit mode and the dropped document is a Maneuver Item, learns it for that Initiator; warns for any other Item.",
+    ".description": "Drop on an Initiator sub-tab. When the sheet is editable and in edit mode and the dropped document is a Maneuver Item, learns it for that Initiator; warns for any other Item. A dropped feature is added to the Features box; other Item types are refused with a warning.",
     ".descriptionSource": "reviewed",
-    ".line": 247,
+    ".line": 316,
     ".access": "module",
     ".parameters": [
       {
@@ -731,7 +757,7 @@
     ".type": "function",
     ".description": "Reopens pf1 inline item summaries recorded for this tab in the sheet's expanded item set after a render, and drops entries whose row is gone.",
     ".descriptionSource": "reviewed",
-    ".line": 259,
+    ".line": 330,
     ".access": "module",
     ".parameters": [
       {
@@ -758,7 +784,7 @@
     ".type": "function",
     ".description": "Wires data-pow-action controls (disabled when the sheet is not editable), makes rows draggable with the Item's drag data, makes each Initiator sub-tab a drop target, and reopens summaries. Checkboxes and selects listen for change, other controls for click.",
     ".descriptionSource": "reviewed",
-    ".line": 269,
+    ".line": 340,
     ".access": "module",
     ".parameters": [
       {
@@ -781,5 +807,124 @@
       "onDrop",
       "reopenSummaries"
     ]
+  },
+  "FEATURE_TYPE": {
+    ".name": "FEATURE_TYPE",
+    ".type": "constant",
+    ".description": "pf1 Item type of features.",
+    ".valueType": "string",
+    ".initialExpression": "\"feat\"",
+    ".line": 14,
+    ".access": "module"
+  },
+  "recoversManeuvers": {
+    ".name": "recoversManeuvers",
+    ".type": "function",
+    ".description": "Whether any of the feature's use entries, or their options, recovers maneuvers.",
+    ".descriptionSource": "reviewed",
+    ".line": 71,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature Item."
+      }
+    ],
+    ".return": {
+      ".type": "boolean",
+      ".description": "True when one does."
+    }
+  },
+  "featureEntry": {
+    ".name": "featureEntry",
+    ".type": "function",
+    ".description": "Builds one feature's entry for the Features list, with {id, name} per action; a single action takes the feature's name.",
+    ".descriptionSource": "reviewed",
+    ".line": 76,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature Item."
+      }
+    ],
+    ".return": {
+      ".type": "object",
+      ".description": "{id, name, img, disabled, single, actions}."
+    }
+  },
+  "featureChoices": {
+    ".name": "featureChoices",
+    ".type": "function",
+    ".description": "Lists the actor's features that have an action and are not in the box, grouped into those that recover maneuvers and the rest.",
+    ".descriptionSource": "reviewed",
+    ".line": 88,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "actor",
+        ".type": "Actor",
+        ".description": "Sheet actor."
+      },
+      {
+        ".name": "added",
+        ".type": "string[]",
+        ".description": "Feature IDs already in the box."
+      }
+    ],
+    ".return": {
+      ".type": "object[]",
+      ".description": "{label, features} groups, without empty ones."
+    }
+  },
+  "addFeature": {
+    ".name": "addFeature",
+    ".type": "function",
+    ".description": "Adds a feature to settings.features. Refuses with a warning a feature that is not on the Initiator's actor or has no action.",
+    ".descriptionSource": "reviewed",
+    ".line": 259,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "item",
+        ".type": "Item",
+        ".description": "Feature Item."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Item>|null",
+      ".description": "The update, or null."
+    }
+  },
+  "removeFeature": {
+    ".name": "removeFeature",
+    ".type": "function",
+    ".description": "Removes a feature ID from settings.features.",
+    ".descriptionSource": "reviewed",
+    ".line": 273,
+    ".access": "module",
+    ".parameters": [
+      {
+        ".name": "initiator",
+        ".type": "Item",
+        ".description": "Initiator Item."
+      },
+      {
+        ".name": "id",
+        ".type": "string",
+        ".description": "Embedded Item ID."
+      }
+    ],
+    ".return": {
+      ".type": "Promise<Item>",
+      ".description": "The update."
+    }
   }
 }

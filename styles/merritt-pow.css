@@ -159,6 +159,64 @@
   margin-left: 3px;
 }
 
+.pf1.sheet.actor .merritt-pow-recover .value {
+  gap: 6px;
+}
+
+.pf1.sheet.actor .merritt-pow-recover .value.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.pf1.sheet.actor .merritt-pow-recover .divider {
+  color: var(--pf1-tan);
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .feature-add {
+  flex: 0 0 200px;
+  align-self: center;
+  padding: 0 2px;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .feature-add select {
+  width: 100%;
+  height: 20px;
+  padding: 0 4px;
+  font-size: var(--font-size-12);
+  font-weight: normal;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .feature-source {
+  flex: 0 1 auto;
+  align-self: center;
+  overflow: hidden;
+  padding: 0 6px;
+  color: var(--pf1-tan);
+  font-size: var(--font-size-12);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .item.feature-action.disabled .item-name {
+  opacity: 0.4;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .pick-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .pick-status h3 {
+  flex: 0 0 auto;
+}
+
+.pf1.sheet.actor .merritt-pow-initiator .item.expended.picked .item-name h4 {
+  color: inherit;
+  font-weight: bold;
+  text-decoration: none;
+}
+
 .pf1.sheet.actor .merritt-pow-initiator .item-groups-list {
   flex: 1;
   min-height: 0;

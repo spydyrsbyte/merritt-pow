@@ -3,7 +3,8 @@ import { importPackDisciplines, packDisciplines } from "../Disciplines/import.mj
 import { resetManeuverBrowser } from "../ManeuverBrowser/main.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
-const DEFAULT_SOURCEBOOKS = [`${MODULE_ID}.path-of-war`, `${MODULE_ID}.path-of-war-expanded`];
+const LIBRARY_ID = `${MODULE_ID}-library`;
+const DEFAULT_SOURCEBOOKS = [`${LIBRARY_ID}.path-of-war`, `${LIBRARY_ID}.path-of-war-expanded`];
 
 function sourcebookPacks() {
   return game.packs
@@ -45,6 +46,20 @@ export class SourcebooksConfig extends HandlebarsApplicationMixin(ApplicationV2)
     const chosen = [...form.querySelectorAll("input[data-pack]:checked")].map((input) => input.dataset.pack);
     await game.settings.set(MODULE_ID, ALLOWED_SOURCEBOOKS, chosen);
   }
+}
+
+function currentPackId(id) {
+  if (game.packs.has(id) || !id.startsWith(`${MODULE_ID}.`)) return id;
+  const moved = `${LIBRARY_ID}${id.slice(MODULE_ID.length)}`;
+  return game.packs.has(moved) ? moved : id;
+}
+
+export async function importSourcebooks() {
+  if (!game.users.activeGM?.isSelf) return;
+  const allowed = setting(ALLOWED_SOURCEBOOKS) ?? [];
+  const current = [...new Set(allowed.map(currentPackId))];
+  if (foundry.utils.equals(current, allowed)) return importPackDisciplines();
+  await game.settings.set(MODULE_ID, ALLOWED_SOURCEBOOKS, current);
 }
 
 export function registerSourcebooks() {

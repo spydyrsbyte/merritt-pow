@@ -1,5 +1,7 @@
 import { ALLOW_ZERO_LEVEL_INITIATORS, NON_INITIATOR_MULTIPLIER, USE_STANCES, setting } from "../settings.mjs";
 import { chooseExpended } from "../Recovery/dialog.mjs";
+import { pickOnSheet } from "../Recovery/inline.mjs";
+import { postRecovered } from "../Recovery/message.mjs";
 import { DISCIPLINES_FLAG, featureDisciplines, isPicked, tradedDisciplines } from "../Choices/data.mjs";
 
 export const MODULE_ID = "merritt-pow";
@@ -180,6 +182,7 @@ export class InitiatorData extends foundry.abstract.TypeDataModel {
           link: text()
         }),
         disciplines: idList(),
+        features: idList(),
         showInCombat: new fields.BooleanField({ required: true, initial: true }),
         access: new fields.StringField({ required: true, blank: false, choices: ACCESS_TYPES, initial: ACCESS_TYPES[0] }),
         animus: new fields.StringField({ required: true, blank: false, choices: ANIMUS_SOURCES, initial: ANIMUS_SOURCES[0] })
@@ -310,24 +313,25 @@ export class InitiatorData extends foundry.abstract.TypeDataModel {
     const item = this.parent;
     const actor = item?.actor;
     if (!actor) return [];
-    const expended = item._source.system.maneuvers.expended;
-    const items = expended.map((id) => actor.items.get(id)).filter((entry) => entry && (Number(entry.system.level) || 0) <= maxLevel);
+    const items = item._source.system.maneuvers.expended.map((id) => actor.items.get(id)).filter((entry) => entry && (Number(entry.system.level) || 0) <= maxLevel);
     if (!items.length) {
       ui.notifications.info("MERRITT_POW.Recovery.NoneExpended", { localize: true });
       return [];
     }
     const limit = count === undefined || count === null ? items.length : Math.max(0, Math.floor(Number(count)) || 0);
     if (!limit) return [];
-    const ids = limit >= items.length ? items.map((entry) => entry.id) : await chooseExpended(items, limit, RECOVER_TEMPLATE);
+    const ids = limit >= items.length ? items.map((entry) => entry.id) : await (pickOnSheet(item, items, limit) ?? chooseExpended(items, limit, RECOVER_TEMPLATE));
     if (!ids?.length) return [];
     const chosen = new Set(ids);
-    const update = { "system.maneuvers.expended": expended.filter((id) => !chosen.has(id)) };
+    const update = { "system.maneuvers.expended": item._source.system.maneuvers.expended.filter((id) => !chosen.has(id)) };
     if (this.usesGranted && this.inEncounter) {
       const current = item._source.system.maneuvers.granted.current;
       update["system.maneuvers.granted.current"] = [...new Set([...current, ...chosen])];
     }
     await item.update(update);
-    return items.filter((entry) => chosen.has(entry.id));
+    const recovered = items.filter((entry) => chosen.has(entry.id));
+    await postRecovered(actor, recovered);
+    return recovered;
   }
 
   #level() {

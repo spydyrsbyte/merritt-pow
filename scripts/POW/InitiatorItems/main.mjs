@@ -10,6 +10,7 @@ export function registerInitiatorItemType() {
   });
   Hooks.on("deleteItem", onDeleteManeuver);
   Hooks.on("deleteItem", onDeleteInitiator);
+  Hooks.on("deleteItem", onDeleteFeature);
   Hooks.on("updateItem", onUpdateManeuver);
 }
 
@@ -17,6 +18,16 @@ function onDeleteManeuver(item, options, userId) {
   if (userId !== game.user.id || item.type !== MANEUVER_TYPE || !item.actor) return;
   for (const initiator of item.actor.items) {
     if (initiator.type === ITEM_TYPE) stripManeuver(initiator, item.id);
+  }
+}
+
+function onDeleteFeature(item, options, userId) {
+  const actor = item.actor;
+  if (userId !== game.user.id || item.type !== "feat" || !actor) return;
+  for (const initiator of actor.items) {
+    if (initiator.type !== ITEM_TYPE) continue;
+    const { features } = initiator._source.system.settings;
+    if (features.includes(item.id)) initiator.update({ "system.settings.features": features.filter((id) => actor.items.has(id)) });
   }
 }
 

@@ -110,6 +110,20 @@
       ".contract": "scripts/.contracts/Internal/scripts/POW/Recovery/dialog.mjs.jsc"
     },
     {
+      ".name": "POW inline recovery",
+      ".type": "module",
+      ".description": "Choosing which expended maneuvers to recover on the Maneuvers tab's Readied list.",
+      ".source": "scripts/POW/Recovery/inline.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Recovery/inline.mjs.jsc"
+    },
+    {
+      ".name": "POW recovery message",
+      ".type": "module",
+      ".description": "Chat message naming the maneuvers an actor recovered.",
+      ".source": "scripts/POW/Recovery/message.mjs",
+      ".contract": "scripts/.contracts/Internal/scripts/POW/Recovery/message.mjs.jsc"
+    },
+    {
       ".name": "POW item meta",
       ".type": "module",
       ".description": "item.$meta links to an Item's class, Initiator and spellcasting profile.",
